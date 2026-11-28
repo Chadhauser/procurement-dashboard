@@ -2,6 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bid Radar &middot; Edwards Bros</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bid Radar"><meta name="theme-color" content="#14202b">
 <style>
 :root{--bg:#f5f6f8;--panel:#ffffff;--line:#d5dbe1;--ink:#14202b;--dim:#4f5d6a;--link:#0a5fbf;--match:#1b7f47;--build:#9a6200;--hard:#c0392b;--eb:#0d7466;--sub:#3b52c0;--chip:#eef1f4;--onink:#ffffff}
 html[data-theme=dark]{--bg:#0e1216;--panel:#161c22;--line:#2a343d;--ink:#eef2f4;--dim:#a3b0ba;--link:#83c0ff;--match:#5fd08a;--build:#f4c560;--hard:#f08a7a;--eb:#6fd0c0;--sub:#9db4ff;--chip:#1c242c;--onink:#0e1216}
@@ -67,7 +68,7 @@ h1{font-size:26px;margin:0 0 4px}.sub{color:var(--dim);font-size:14px;margin-bot
 </div>
 
 <div id="appView" class="wrap hidden">
-  <div class="topbar"><span id="who"></span><span><button class="out" id="themeBtn" type="button">Dark mode</button> <button class="out" id="signout">Sign out</button></span></div>
+  <div class="topbar"><span id="who"></span><span><button class="out" id="pushBtn" type="button">Phone alerts</button> <button class="out" id="themeBtn" type="button">Dark mode</button> <button class="out" id="signout">Sign out</button></span></div>
   <h1>Bid Radar</h1>
   <div class="sub"><b>Today</b>: what needs doing. <b>Our bids</b>: live bids, frameworks, who won, and the archive. <b>New work</b>: tenders that fit us, and everything open. <b>Search</b>: find any notice.</div>
   <div class="tabs" id="tabs">
@@ -87,6 +88,7 @@ h1{font-size:26px;margin:0 0 4px}.sub{color:var(--dim);font-size:14px;margin-bot
     <button data-m="expiring" class="extra">Re-tenders</button>
     <button data-m="check" class="extra">Check a tender</button>
   </div>
+  <div id="pushMsg" class="hint" style="display:none;margin:-6px 0 12px;font-size:14px"></div>
   <div id="list"><div class="state">Loading tenders&hellip;</div></div>
 </div>
 
@@ -1003,6 +1005,35 @@ function load(retried){
    });
 }
 
+
+// ---- Phone alerts (28 Nov 2026): installable app + push notifications ----
+var SWREG=null;
+if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").then(function(r){ SWREG=r; pushState(); }).catch(function(){}); }
+function isStandalone(){ return (window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)||window.navigator.standalone===true; }
+function isIOS(){ return /iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1); }
+function pushSay(t){ var m=document.getElementById("pushMsg"); if(!m) return; m.innerHTML=t; m.style.display=t?"block":"none"; }
+function b64u(s){ var p="=".repeat((4-s.length%4)%4), b=atob((s+p).replace(/-/g,"+").replace(/_/g,"/")), a=new Uint8Array(b.length); for(var i=0;i<b.length;i++) a[i]=b.charCodeAt(i); return a; }
+function pushState(){ var b=document.getElementById("pushBtn"); if(!b||!SWREG||!SWREG.pushManager) return; SWREG.pushManager.getSubscription().then(function(s){ if(s&&typeof Notification!=="undefined"&&Notification.permission==="granted") b.textContent="Phone alerts on"; }); }
+function pushOn(){
+  if(isIOS()&&!isStandalone()){ pushSay('<b>To get alerts on iPhone:</b> tap the Share button in Safari, choose <b>Add to Home Screen</b>, then open Bid Radar from the home screen and tap <b>Phone alerts</b> again.'); return; }
+  if(!SWREG||!SWREG.pushManager||typeof Notification==="undefined"){ pushSay("This browser can't show alerts. On iPhone, add Bid Radar to the home screen first."); return; }
+  pushSay("Turning on alerts…");
+  Notification.requestPermission().then(function(p){
+    if(p!=="granted") throw new Error("You chose not to allow alerts. Turn them on in Settings, Notifications, Bid Radar.");
+    return fetch(SUPABASE_URL+"/rest/v1/app_config?select=value&key=eq.vapid_public",{headers:authHeaders()}).then(function(r){ return r.ok?r.json():[]; });
+  }).then(function(rows){
+    var key=rows&&rows[0]&&rows[0].value; if(!key) throw new Error("Alerts aren't switched on at our end yet. Try again tomorrow.");
+    return SWREG.pushManager.getSubscription().then(function(s){ return s||SWREG.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(key)}); });
+  }).then(function(sub){
+    var j=sub.toJSON(), em=null; try{em=localStorage.getItem("sb_email");}catch(x){}
+    return fetch(SUPABASE_URL+"/rest/v1/push_subs?on_conflict=endpoint",{method:"POST",headers:{"Content-Type":"application/json",apikey:ANON,Authorization:"Bearer "+ACCESS,Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({endpoint:j.endpoint,keys:j.keys,user_email:em})});
+  }).then(function(r){
+    if(!r.ok) throw new Error("Couldn't save this phone ("+r.status+"). Try again.");
+    document.getElementById("pushBtn").textContent="Phone alerts on";
+    pushSay("Alerts are on for this device. You'll get one each morning only when a bid date is overdue or due within 3 days, or an award notice comes in on a tender we worked on.");
+  }).catch(function(e){ pushSay(esc(e.message||"Couldn't turn on alerts.")); });
+}
+document.getElementById("pushBtn").addEventListener("click",pushOn);
 document.getElementById("liGo").addEventListener("click",signin);
 document.getElementById("liPass").addEventListener("keydown",function(e){if(e.key==="Enter")signin();});
 document.getElementById("signout").addEventListener("click",signout);
