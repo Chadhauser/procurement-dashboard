@@ -56,6 +56,7 @@ h1{font-size:26px;margin:0 0 4px}.sub{color:var(--dim);font-size:14px;margin-bot
 .slt td.t a{color:var(--ink);font-weight:600;text-decoration:none}.slt td.t a:hover{text-decoration:underline}
 .slt .b{color:var(--dim);font-size:14px}.slt .soon{color:var(--hard);font-weight:700}.slt .nw{white-space:nowrap}
 .slt select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:6px 8px;font:inherit;font-size:13px}
+@media (max-width:720px){.wrap{padding:16px 16px 80px}.slt{table-layout:auto}.slt colgroup,.slt thead{display:none}.slt,.slt tbody,.slt tr,.slt td{display:block;width:100%}.slt tr{border-top:1px solid var(--line);padding:8px 0}.slt tr:first-child{border-top:0}.slt td{border-top:0;padding:4px 14px}.slt tr.detrow td{padding:0 14px}.edit{grid-template-columns:1fr}.edit .w2,.edit .w4{grid-column:auto}.subrow{grid-template-columns:1fr 1fr!important}.subrow input[data-s="name"],.subrow input[data-s="result"]{grid-column:span 2}}
 </style></head><body>
 
 <div id="loginView" class="login hidden">
@@ -68,13 +69,13 @@ h1{font-size:26px;margin:0 0 4px}.sub{color:var(--dim);font-size:14px;margin-bot
 <div id="appView" class="wrap hidden">
   <div class="topbar"><span id="who"></span><span><button class="out" id="themeBtn" type="button">Dark mode</button> <button class="out" id="signout">Sign out</button></span></div>
   <h1>Bid Radar</h1>
-  <div class="sub"><b>Our bids</b>: everything we are working on, with the next date and action. <b>New work</b>: tenders that fit us. <b>Search</b>: find any notice by title.</div>
+  <div class="sub"><b>Today</b>: what needs doing. <b>Our bids</b>: live bids, frameworks, who won, and the archive. <b>New work</b>: tenders that fit us, and everything open. <b>Search</b>: find any notice.</div>
   <div class="tabs" id="tabs">
-    <button data-m="bids" class="on">Our bids</button>
+    <button data-m="today" class="on">Today</button>
+    <button data-m="bids">Our bids</button>
     <button data-m="shortlist">New work</button>
     <button data-m="search">Search</button>
     <button id="moreBtn" class="keep" type="button">Advanced &#9662;</button>
-    <button data-m="today" class="extra">Today</button>
     <button data-m="premarket" class="extra">Pre-market</button>
     <button data-m="primeable" class="extra">Primeable</button>
     <button data-m="local" class="extra">Local</button>
@@ -120,7 +121,7 @@ var CFG={
   softwareBuy:/\berp\b|enterprise resource|hr (and|&) payroll|hr system|payroll (system|software|solution)|finance system replacement|case management system|software (licen|subscription|product|solution|system)|saas|emergency services network|telephony|network (services|infrastructure|contract)|data cent(re|er)|hardware|devices?\b/i
 };
 
-var ACCESS=null, ALLROWS=[], PMROWS=[], MODE="bids", LASTVISIT=null, RETENDERS=null, RET_ALL=false, WHATIF_CAP=null;
+var ACCESS=null, ALLROWS=[], PMROWS=[], MODE="today", LASTVISIT=null, RETENDERS=null, RET_ALL=false, WHATIF_CAP=null;
 function esc(s){return String(s==null?"":s).replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c];});}
 function show(id){document.getElementById(id).classList.remove("hidden");}
 function hide(id){document.getElementById(id).classList.add("hidden");}
@@ -292,8 +293,8 @@ function assessTender(){
 }
 
 // ONE set of status labels for every view (Tammy 10 Nov, fix 10). Stored stage -> label.
-var STAGES=[["preparing","Working on it"],["submitted","Applied"],["approved","On the list"],["won","Won"],["lost","Lost"],["not-pursuing","Not pursuing"],["no-bid","Not for us"]];
-var STAGE_LABEL={watching:"Working on it",preparing:"Working on it",submitted:"Applied",approved:"On the list",won:"Won",lost:"Lost","not-pursuing":"Not pursuing","no-bid":"Not for us",dropped:"Not for us"};
+var STAGES=[["deciding","Deciding"],["preparing","Working on it"],["submitted","Applied"],["approved","On the list"],["won","Won"],["lost","Lost"],["not-pursuing","Not pursuing"],["no-bid","Not for us"]];
+var STAGE_LABEL={deciding:"Deciding",watching:"Working on it",preparing:"Working on it",submitted:"Applied",approved:"On the list",won:"Won",lost:"Lost","not-pursuing":"Not pursuing","no-bid":"Not for us",dropped:"Not for us"};
 function normStage(s){ return s==="watching"?"preparing":(s==="dropped"?"no-bid":(s||"preparing")); }
 function stageSelect(id,cur){ cur=normStage(cur); var h='<select data-pid="'+esc(id)+'" class="pstage" style="background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:6px 8px;font:inherit;font-size:14px">'; for(var i=0;i<STAGES.length;i++){ h+='<option value="'+STAGES[i][0]+'"'+(STAGES[i][0]===cur?" selected":"")+'>'+STAGES[i][1]+'</option>'; } return h+'</select>'; }
 function pipelineUpsert(key,fields){
@@ -590,26 +591,32 @@ function renderToday(){
   markTabs();
   var list=document.getElementById("list"); list.innerHTML='<div class="state">Loading today&hellip;</div>';
   var soon=Date.now()+CFG.todayDays*86400000;
-  var pipeQ=fetch(SUPABASE_URL+"/rest/v1/pipeline?select=id,title,buyer,source_url,deadline,stage,portal&order=deadline.asc.nullslast",{headers:authHeaders()}).then(function(r){return r.ok?r.json():[];});
-  Promise.all([loadPremarket(), pipeQ]).then(function(res){
+  Promise.all([loadPremarket(), getPipeline(), getAwards()]).then(function(res){
     if(MODE!=="today") return;
-    var pms=res[0].filter(pmMatches), pipe=res[1]||[];
+    var pms=res[0].filter(pmMatches), pipe=res[1]||[], aws=res[2]||[]; BIDS={}; pipe.forEach(function(p){ BIDS[p.id]=p; });
     var respondSoon=pms.filter(function(p){ return p.respond_by && new Date(p.respond_by).getTime()<=soon; }).sort(sortPm);
     var newPm=pms.filter(function(p){ return pmNew(p) && respondSoon.indexOf(p)<0; }).sort(sortPm);
-    var mine=pipe.filter(function(p){ return (p.stage==="watching"||p.stage==="preparing") && p.deadline && new Date(p.deadline).getTime()<=soon && new Date(p.deadline).getTime()>=Date.now()-86400000; });
+    var live=pipe.filter(function(p){ return LIVE_ST.indexOf(normStage(p.stage))>=0; });
+    var dated=[]; live.forEach(function(p){ keyDates(p).forEach(function(k){ var n=daysTo(k.date); if(n!=null&&n<=7) dated.push({p:p,k:k,n:n}); }); });
+    var overdue=dated.filter(function(x){ return x.n<0; }).sort(function(a,b){ return a.n-b.n; });
+    var week=dated.filter(function(x){ return x.n>=0; }).sort(function(a,b){ return a.n-b.n; });
+    var since=LASTVISIT?new Date(LASTVISIT):new Date(Date.now()-14*86400000);
+    var byId={}; pipe.forEach(function(p){ byId[p.id]=p; });
+    var newAw=aws.filter(function(a){ return a.published_date && new Date(a.published_date)>=new Date(Math.min(since.getTime(),Date.now()-14*86400000)); });
     var prime=bucketRows("primeable"), newPrime=prime.filter(isNew);
     function section(title,count,body,empty){ return '<h2 style="font-size:15px;margin:18px 0 8px">'+title+(count!=null?(' <span class="hint">('+count+')</span>'):'')+'</h2>'+(count?body:'<div class="hint" style="margin-bottom:8px">'+empty+'</div>'); }
-    var html=findBox()+'<div class="sub">Everything that needs attention, in one place. Respond-by dates within '+CFG.todayDays+' days.</div>';
-    html+=section("Our applications with a deadline soon",mine.length,mine.map(function(p){ var wd=workingDays(p.deadline); return '<div class="card"><h3>'+(p.source_url?('<a href="'+esc(p.source_url)+'" target="_blank" rel="noopener">'+esc(p.title)+'</a>'):esc(p.title))+'</h3><div class="line"><b>'+esc(p.buyer||"")+'</b> &middot; '+esc(p.stage)+' &middot; due <b>'+fmtDate(p.deadline)+'</b>'+(wd!=null?(' ('+wd+' working day'+(wd===1?'':'s')+')'):'')+(p.portal?(' &middot; '+esc(p.portal)):'')+'</div></div>'; }).join(""),"Nothing we're working on is due in the next "+CFG.todayDays+" days.");
+    function dateCard(x){ var p=x.p; return '<div class="card" style="padding:12px 16px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><b>'+esc(x.k.label.replace(/^Next: /,""))+'</b> &middot; '+fmtDate(x.k.date)+'<div class="line" style="margin:2px 0 0">'+(p.source_url?('<a href="'+esc(p.source_url)+'" target="_blank" rel="noopener">'+esc(p.title)+'</a>'):esc(p.title))+(p.buyer?(' &middot; '+esc(p.buyer)):'')+'</div></div>'+flagChip(x.k.date)+'</div></div>'; }
+    var html=findBox()+'<div class="sub">What needs doing, in one place. Open <b>Our bids</b> to update a bid, or <b>New work</b> to browse everything open.</div>';
+    html+=section("Overdue",overdue.length,overdue.map(dateCard).join(""),"Nothing overdue.");
+    html+=section("Due in the next 7 days",week.length,week.map(dateCard).join(""),"Nothing due in the next 7 days.");
+    html+=section("Award notices on tenders we worked on",newAw.length,newAw.map(function(a){ var p=byId[a.pipeline_id]||{}; var s=awardSummary([a])[0]; return '<div class="card" style="padding:12px 16px"><b>'+esc(p.title||"")+'</b><div class="line">Won by <b>'+esc(s.text)+'</b>'+(s.date?(' &middot; published '+fmtDate(s.date)):'')+(s.url?(' &middot; <a href="'+esc(s.url)+'" target="_blank" rel="noopener">notice</a>'):'')+'</div></div>'; }).join(""),"No new award notices in the last 14 days.");
+    html+=section("New tenders we can bid for, since your last visit",newPrime.length,newPrime.map(card).join(""),"No new matches since your last visit. "+prime.length+" open under <b>New work</b>.");
     html+=section("Pre-market: respond soon",respondSoon.length,respondSoon.map(pmCard).join(""),"No matching pre-market notices close in the next "+CFG.todayDays+" days.");
-    html+=section("New tenders we can bid for",newPrime.length,newPrime.map(card).join(""),"No new primeable tenders since your last visit. "+prime.length+" open in <b>Primeable</b>.");
     html+=section("New pre-market notices",newPm.length,newPm.map(pmCard).join(""),"None new since your last visit.");
     list.innerHTML=html;
     wireTrackButtons(); wireFind();
   }).catch(function(e){ list.innerHTML='<div class="state">Could not load today ('+esc(e.message)+').</div>'; });
 }
-
-// ---- Full notice details (Tammy, 26 Oct: description, offer, requirements, location, all dates) ----
 function pick(o,path){ var p=path.split("."); for(var i=0;i<p.length;i++){ if(o==null) return null; o=o[p[i]]; } return o; }
 function arr(x){ return Array.isArray(x)?x:(x?[x]:[]); }
 function fmtDT(d){ if(!d) return null; var x=new Date(d); if(isNaN(x)) return esc(d); var s=x.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"}); if(/T\d\d:\d\d/.test(String(d)) && !/T00:00(:00)?/.test(String(d)) && !/T23:59/.test(String(d))) s+=" "+x.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}); return s; }
@@ -717,13 +724,33 @@ function runFind(q){
 
 // ---- Our bids / New work / Search (Tammy's fix list, 10 Nov) ----------------------------------------------
 var SLITEMS={}, BIDS={};
-var SL_STATUS=[["","Not started"],["preparing","Working on it"],["submitted","Applied"],["no-bid","Not for us"]];
-var BADGE={"":["Not started","var(--chip)","var(--dim)"],preparing:["Working on it","rgba(176,120,0,.14)","var(--build)"],submitted:["Applied","rgba(13,116,102,.14)","var(--eb)"],approved:["On the list","rgba(59,82,192,.14)","var(--sub)"],won:["Won","rgba(27,127,71,.16)","var(--match)"],lost:["Lost","var(--chip)","var(--dim)"],"not-pursuing":["Not pursuing","var(--chip)","var(--dim)"],"no-bid":["Not for us","var(--chip)","var(--dim)"]};
+var SL_STATUS=[["","Not started"],["deciding","Deciding"],["preparing","Working on it"],["submitted","Applied"],["no-bid","Not for us"]];
+var BADGE={"":["Not started","var(--chip)","var(--dim)"],deciding:["Deciding","rgba(59,82,192,.12)","var(--sub)"],preparing:["Working on it","rgba(176,120,0,.14)","var(--build)"],submitted:["Applied","rgba(13,116,102,.14)","var(--eb)"],approved:["On the list","rgba(59,82,192,.14)","var(--sub)"],won:["Won","rgba(27,127,71,.16)","var(--match)"],lost:["Lost","var(--chip)","var(--dim)"],"not-pursuing":["Not pursuing","var(--chip)","var(--dim)"],"no-bid":["Not for us","var(--chip)","var(--dim)"]};
 function slBadge(st){ var m=BADGE[st]||BADGE[""]; return '<span style="display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:'+m[1]+';color:'+m[2]+'">'+m[0]+'</span>'; }
 function todayISO(){ return new Date().toISOString().slice(0,10); }
 function moreLinks(alts){ return (alts&&alts.length)?('<div class="b">Also listed as: '+alts.map(function(u,i){ return '<a href="'+esc(u)+'" target="_blank" rel="noopener">notice '+(i+2)+'</a>'; }).join(", ")+'</div>'):''; }
-function getPipeline(){ return fetch(SUPABASE_URL+"/rest/v1/pipeline?select=id,tender_id,title,buyer,value_text,source_url,deadline,stage,notes,entity,portal,reference,submitted_on,contract_value,next_action,next_date,updated_at&order=updated_at.desc",{headers:authHeaders()})
+function getPipeline(){ return fetch(SUPABASE_URL+"/rest/v1/pipeline?select=id,tender_id,title,buyer,value_text,source_url,deadline,stage,notes,entity,portal,reference,submitted_on,contract_value,calloffs,next_action,next_date,updated_at,ocid,feedback,buyer_contact,clarify_date,sub_quote_date,signoff_date,subs,checklist&order=updated_at.desc",{headers:authHeaders()})
     .then(function(r){ if(!r.ok) throw new Error("bids "+r.status); return r.json(); }); }
+
+
+// ---- Our bids v2 (Tammy's feedback, 28 Nov 2026) ----
+var BIDVIEW="live", AWARDS={};
+var LIVE_ST=["deciding","preparing","submitted"], ARCH_ST=["lost","not-pursuing","no-bid","dropped"];
+function iso(d){ return d?String(d).slice(0,10):null; }
+function daysTo(d){ if(!d) return null; var a=new Date(todayISO()+"T00:00:00"), b=new Date(iso(d)+"T00:00:00"); return Math.round((b-a)/86400000); }
+// every dated step on a bid; once Applied only our own next date counts
+function keyDates(p){
+  var st=normStage(p.stage), out=[];
+  function add(label,d){ if(d) out.push({label:label,date:iso(d)}); }
+  if(st==="submitted"){ add(p.next_action?("Next: "+p.next_action):"Next date",p.next_date); return out; }
+  add("Questions close",p.clarify_date); add("Subcontractor quotes due",p.sub_quote_date); add("Internal sign-off",p.signoff_date);
+  add("Submit by",p.deadline); if(p.next_date) add(p.next_action?("Next: "+p.next_action):"Next date",p.next_date);
+  return out;
+}
+// red: overdue or within 3 days; amber: within 7 days
+function flagOf(d){ var n=daysTo(d); if(n==null) return ""; if(n<=3) return "red"; if(n<=7) return "amber"; return ""; }
+function nearest(p){ var ks=keyDates(p).filter(function(k){ return daysTo(k.date)>=-30; }).sort(function(a,b){ return a.date.localeCompare(b.date); }); return ks[0]||null; }
+function flagChip(d){ var f=flagOf(d), n=daysTo(d); if(n==null) return ''; var txt=n<0?("overdue "+(-n)+" day"+(n===-1?"":"s")):(n===0?"today":(n===1?"tomorrow":("in "+n+" days"))); var col=f==="red"?"var(--hard)":(f==="amber"?"var(--build)":"var(--dim)"); var bg=f==="red"?"rgba(192,57,43,.12)":(f==="amber"?"rgba(176,120,0,.14)":"var(--chip)"); return '<span style="display:inline-block;font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:999px;background:'+bg+';color:'+col+'">'+txt+'</span>'; }
 
 // next date and next action for a live bid; overdue ones go red and to the top
 function nextOf(p){
@@ -742,52 +769,109 @@ function nextOf(p){
   return {date:d,action:act,over:over};
 }
 function bidRow(p){
-  BIDS[p.id]=p; var st=normStage(p.stage), n=nextOf(p);
-  if(st!=="preparing"&&st!=="submitted"){ n={date:(p.deadline?String(p.deadline).slice(0,10):null),action:p.next_action||"",over:false}; }
+  BIDS[p.id]=p; var st=normStage(p.stage), n=nextOf(p), live=LIVE_ST.indexOf(st)>=0;
+  var kd=live?keyDates(p):[], nr=live?nearest(p):null, red=nr&&flagOf(nr.date)==="red";
   var meta=[]; if(p.entity) meta.push(esc(p.entity)); if(p.portal) meta.push(esc(p.portal)); if(p.reference) meta.push('Ref '+esc(p.reference)); if(p.value_text) meta.push(esc(p.value_text));
-  return '<tr class="'+(n.over?'over':'')+'"><td class="nw">'+slBadge(st)+'</td>'
+  var dates=kd.length?('<div class="b" style="margin-top:4px">'+kd.map(function(k){ var f=flagOf(k.date); return '<span style="display:inline-block;margin-right:12px'+(f==="red"?';color:var(--hard);font-weight:700':(f==="amber"?';color:var(--build);font-weight:700':''))+'">'+esc(k.label.replace(/^Next: .*/,"Next"))+': '+fmtDate(k.date)+'</span>'; }).join("")+'</div>'):'';
+  var subs=Array.isArray(p.subs)?p.subs:[]; var subTxt=subs.length?('<div class="b" style="margin-top:3px">Subcontractors: '+subs.map(function(x){ return esc(x.name||"?")+(x.result?(' ('+esc(x.result)+')'):(x.due?(' (quote due '+fmtDate(x.due)+')'):' (asked)')); }).join(", ")+'</div>'):'';
+  return '<tr class="'+(red?'over':'')+'"><td class="nw">'+slBadge(st)+'</td>'
    +'<td class="t">'+(p.source_url?('<a href="'+esc(p.source_url)+'" target="_blank" rel="noopener">'+esc(p.title||"(untitled)")+'</a>'):'<b>'+esc(p.title||"(untitled)")+'</b>')
-   +'<div class="b">'+esc(p.buyer||"")+(meta.length?(' &middot; '+meta.join(' &middot; ')):'')+'</div>'+(p.notes?('<div class="b" style="margin-top:3px">'+esc(String(p.notes).slice(0,160))+(String(p.notes).length>160?'&hellip;':'')+'</div>'):'')+'</td>'
-   +'<td>'+(n.date?('<div class="nw'+(n.over?' od':'')+'">'+fmtDate(n.date)+'</div><div class="b">'+(n.over?'overdue':(function(w){ return w===0?'today':(w+' working day'+(w===1?'':'s')); })(workingDays(n.date)))+'</div>'):'<span class="b">&ndash;</span>')+'</td>'
-   +'<td class="'+(n.over?'od':'')+'">'+esc(n.action)+'</td>'
+   +'<div class="b">'+esc(p.buyer||"")+(meta.length?(' &middot; '+meta.join(' &middot; ')):'')+'</div>'+dates+subTxt
+   +(p.feedback?('<div class="b" style="margin-top:3px"><b>Feedback:</b> '+esc(p.feedback)+'</div>'):'')
+   +(p.notes?('<div class="b" style="margin-top:3px">'+esc(String(p.notes).slice(0,160))+(String(p.notes).length>160?'&hellip;':'')+'</div>'):'')+'</td>'
+   +'<td>'+(live&&nr?('<div class="nw">'+fmtDate(nr.date)+'</div><div>'+flagChip(nr.date)+'</div>'):(n.date&&live?fmtDate(n.date):'<span class="b">&ndash;</span>'))+'</td>'
+   +'<td class="'+(red?'od':'')+'">'+esc(live&&nr?nr.label.replace(/^Next: /,""):(n.action||""))+'</td>'
    +'<td class="nw">'+stageSelect(p.id,st)+' <button class="btn" data-edit="'+esc(p.id)+'" style="margin-top:0">Edit</button><div class="hint bmsg" data-pid="'+esc(p.id)+'"></div></td></tr>'
    +'<tr class="detrow" id="e-'+esc(p.id)+'" style="display:none"><td colspan="5">'+editForm(p)+'</td></tr>';
 }
 function editForm(p){
-  function f(k,label,type,cls){ var v=p[k]; if(type==="date"&&v) v=String(v).slice(0,10); return '<div class="'+(cls||'')+'"><label>'+label+'</label><input data-f="'+k+'" type="'+(type||"text")+'" value="'+esc(v==null?"":v)+'"></div>'; }
+  var st=normStage(p.stage);
+  function f(k,label,type,cls,ph){ var v=p[k]; if(type==="date"&&v) v=String(v).slice(0,10); return '<div class="'+(cls||'')+'"><label>'+label+'</label><input data-f="'+k+'" type="'+(type||"text")+'" value="'+esc(v==null?"":v)+'"'+(ph?(' placeholder="'+esc(ph)+'"'):'')+'></div>'; }
+  var subs=Array.isArray(p.subs)?p.subs:[], ck=p.checklist||{};
+  function subRow(x){ x=x||{}; return '<div class="subrow" style="display:grid;grid-template-columns:2fr 1fr 1fr 2fr auto;gap:6px;margin-bottom:6px"><input data-s="name" placeholder="Who" value="'+esc(x.name||"")+'"><input data-s="asked" type="date" title="Asked on" value="'+esc(x.asked||"")+'"><input data-s="due" type="date" title="Quote due" value="'+esc(x.due||"")+'"><input data-s="result" placeholder="What came back, e.g. £3,980" value="'+esc(x.result||"")+'"><button class="btn" data-delsub style="margin-top:0">Remove</button></div>'; }
+  function cb(k,label){ return '<label style="display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink);margin:4px 0"><input type="checkbox" data-c="'+k+'"'+(ck[k]?" checked":"")+' style="width:auto"> '+label+'</label>'; }
   return '<div class="edit" data-pid="'+esc(p.id)+'">'
    +'<div><label>Entity</label><select data-f="entity">'+["Edwards Bros","IPP"].map(function(e){ return '<option'+(e===(p.entity||"Edwards Bros")?" selected":"")+'>'+e+'</option>'; }).join("")+'</select></div>'
-   +f("portal","Portal")+f("reference","Reference")+f("deadline","Closes / decision due","date")
-   +f("next_date","Next date","date")+f("next_action","Next action","text","w2")+(normStage(p.stage)==="won"?f("contract_value","Contract value £","number"):f("submitted_on","Date applied","date"))
-   +'<div class="w4"><label>Notes</label><textarea data-f="notes" rows="2">'+esc(p.notes||"")+'</textarea></div>'
-   +'<div class="w4"><button class="btn" data-save="'+esc(p.id)+'" style="margin-top:0">Save</button> <span class="hint smsg"></span></div></div>';
+   +f("portal","Portal")+f("reference","Reference")+f("buyer_contact","Buyer contact","text","","Name, email or phone")
+   +'<div class="w4" style="font-weight:600;font-size:13px;margin-top:4px">Key dates</div>'
+   +f("clarify_date","Questions close","date")+f("sub_quote_date","Subcontractor quotes due","date")+f("signoff_date","Internal sign-off","date")+f("deadline","Submit by / decision due","date")
+   +f("next_date","Next date","date")+f("next_action","Next action","text","w2")+(st==="won"?f("contract_value","Contract value £","number"):f("submitted_on","Date applied","date"))
+   +(st==="deciding"||st==="preparing"?('<div class="w4"><label>Bid or no-bid checklist</label>'+cb("eligible","We meet the pass/fail requirements (insurance, accreditations, turnover)")+cb("budget","Our price fits under the budget ceiling")+cb("accreditations","We hold every accreditation they ask for")+cb("sub","Any subcontractor we need is lined up with a quote")+'</div>'):'')
+   +'<div class="w4"><label>Subcontractor log</label><div class="subs">'+subs.map(subRow).join("")+'</div><button class="btn" data-addsub style="margin-top:0">+ Add a subcontractor</button></div>'
+   +f("ocid","Find a Tender / Contracts Finder ID (for award watching)","text","w2","ocds-...")
+   +'<div class="w4"><label>Feedback (why we weren\'t shortlisted, didn\'t meet the criteria, or didn\'t win)</label><textarea data-f="feedback" rows="2">'+esc(p.feedback||"")+'</textarea></div>'
+   +'<div class="w4"><label>Notes (what was asked for and what we submitted)</label><textarea data-f="notes" rows="2">'+esc(p.notes||"")+'</textarea></div>'
+   +'<div class="w4"><button class="btn" data-save="'+esc(p.id)+'" style="margin-top:0">Save</button> <span class="hint smsg"></span></div>'
+   +'<template class="subtpl">'+subRow({})+'</template></div>';
 }
 function wireBids(){
   var sel=document.querySelectorAll("#list .pstage"); for(var i=0;i<sel.length;i++){(function(x){ x.addEventListener("change",function(){ var f={stage:x.value, next_date:null, next_action:null}; if(x.value==="submitted"&&!(BIDS[x.getAttribute("data-pid")]||{}).submitted_on) f.submitted_on=todayISO(); x.disabled=true; pipelinePatch(x.getAttribute("data-pid"),f).then(function(){ renderList(); }); }); })(sel[i]);}
   var ed=document.querySelectorAll("#list .btn[data-edit]"); for(var j=0;j<ed.length;j++){(function(b){ b.addEventListener("click",function(){ var r=document.getElementById("e-"+b.getAttribute("data-edit")); var open=r.style.display==="none"; r.style.display=open?"table-row":"none"; b.textContent=open?"Close":"Edit"; }); })(ed[j]);}
+  document.querySelectorAll("#list .edit").forEach(function(box){
+    box.addEventListener("click",function(e){
+      if(e.target.matches("[data-addsub]")){ e.preventDefault(); var t=box.querySelector(".subtpl"); box.querySelector(".subs").insertAdjacentHTML("beforeend",t.innerHTML); }
+      if(e.target.matches("[data-delsub]")){ e.preventDefault(); e.target.closest(".subrow").remove(); }
+    });
+  });
   var sv=document.querySelectorAll("#list .btn[data-save]"); for(var k=0;k<sv.length;k++){(function(b){ b.addEventListener("click",function(){
     var box=b.closest(".edit"), f={}, els=box.querySelectorAll("[data-f]");
     for(var m=0;m<els.length;m++){ var key=els[m].getAttribute("data-f"), v=String(els[m].value||"").trim(); f[key]=(v===""?null:(key==="contract_value"?Number(v):v)); }
+    f.subs=[].slice.call(box.querySelectorAll(".subs .subrow")).map(function(r){ var o={}; r.querySelectorAll("[data-s]").forEach(function(x){ var v=String(x.value||"").trim(); if(v) o[x.getAttribute("data-s")]=v; }); return o; }).filter(function(o){ return o.name||o.result; });
+    var cks=box.querySelectorAll("[data-c]"); if(cks.length){ f.checklist={}; cks.forEach(function(c){ f.checklist[c.getAttribute("data-c")]=c.checked; }); }
     var msg=box.querySelector(".smsg"); b.disabled=true; msg.textContent="Saving…";
     pipelinePatch(b.getAttribute("data-save"),f).then(function(r){ if(r.ok){ renderList(); } else { b.disabled=false; msg.textContent="Not saved ("+r.status+")"; } }).catch(function(){ b.disabled=false; msg.textContent="Not saved"; });
   }); })(sv[k]);}
+  var vb=document.querySelectorAll("#list [data-bv]"); vb.forEach(function(b){ b.addEventListener("click",function(){ BIDVIEW=b.getAttribute("data-bv"); renderBids(); }); });
+  var ics=document.getElementById("icsBtn"); if(ics) ics.addEventListener("click",downloadIcs);
   wireApp();
 }
 function bidsTable(rows,head){ return '<table class="slt"><colgroup><col style="width:140px"><col><col style="width:150px"><col style="width:26%"><col style="width:240px"></colgroup><thead><tr><th>Status</th><th>Bid</th><th>Next date</th><th>Next action</th><th>'+(head||'Change status')+'</th></tr></thead><tbody>'+rows.map(bidRow).join("")+'</tbody></table>'; }
+function getAwards(){ return fetch(SUPABASE_URL+"/rest/v1/v_pipeline_awards?select=pipeline_id,source,source_url,published_date,awards&order=published_date.desc",{headers:authHeaders()}).then(function(r){ return r.ok?r.json():[]; }).catch(function(){ return []; }); }
+function awardSummary(rows){
+  // one line per award notice: supplier(s), value, date
+  return rows.map(function(a){ var aw=Array.isArray(a.awards)?a.awards:[]; var parts=aw.map(function(x){ var sup=(x.suppliers||[]).map(function(s){return s.name;}).filter(Boolean).join(", "); var v=x.value&&x.value.amount!=null?("£"+Number(x.value.amount).toLocaleString("en-GB")):"value not published"; return (sup||"supplier not named")+" · "+v; });
+    return {date:a.published_date, url:a.source_url, source:a.source, text:parts.length?parts.join("; "):"Award published (details not given)"}; });
+}
 function renderBids(){
   markTabs(); var list=document.getElementById("list"); list.innerHTML='<div class="state">Loading&hellip;</div>'; BIDS={};
-  getPipeline().then(function(rows){
+  Promise.all([getPipeline(),getAwards()]).then(function(res){
     if(MODE!=="bids") return;
-    var live=rows.filter(function(p){ var s=normStage(p.stage); return s==="preparing"||s==="submitted"; });
-    var done=rows.filter(function(p){ return live.indexOf(p)<0; });
-    live.sort(function(a,b){ var na=nextOf(a), nb=nextOf(b); if(na.over!==nb.over) return na.over?-1:1; return String(na.date||"9999").localeCompare(String(nb.date||"9999")); });
-    var over=live.filter(function(p){ return nextOf(p).over; }).length;
-    var html='<div class="sub">'+live.length+' live bid'+(live.length===1?'':'s')+(over?(' &middot; <b style="color:var(--hard)">'+over+' overdue</b>'):'')+'. Sorted by next date, overdue first. Use <b>Edit</b> to set the next date and action, entity, reference and notes.</div>'
-      +'<button class="btn" id="af_open" style="margin:0 0 12px">+ Record a bid from another portal</button>'+appForm()
-      +(live.length?bidsTable(live):'<div class="state">No live bids. Set something to Working on it under New work.</div>')
-      +'<details style="margin-top:18px"><summary style="cursor:pointer;font-weight:600">Finished and on lists ('+done.length+')</summary><div style="margin-top:10px">'+(done.length?bidsTable(done):'<div class="state">None yet.</div>')+'</div></details>';
+    var rows=res[0]; AWARDS={}; (res[1]||[]).forEach(function(a){ (AWARDS[a.pipeline_id]=AWARDS[a.pipeline_id]||[]).push(a); });
+    var live=rows.filter(function(p){ return LIVE_ST.indexOf(normStage(p.stage))>=0; });
+    var fw=rows.filter(function(p){ return normStage(p.stage)==="approved"; });
+    var arch=rows.filter(function(p){ return ARCH_ST.indexOf(normStage(p.stage))>=0||normStage(p.stage)==="won"; });
+    var watch=rows.filter(function(p){ var s=normStage(p.stage); return s!=="approved" && (p.ocid||AWARDS[p.id]||p.submitted_on||["submitted","lost","won","not-pursuing"].indexOf(s)>=0); });
+    function chip(v,label,n){ return '<button class="btn" data-bv="'+v+'" style="margin:0 6px 12px 0;'+(BIDVIEW===v?'background:var(--ink);color:var(--onink);border-color:var(--ink)':'')+'">'+label+' ('+n+')</button>'; }
+    var html=chip("live","Live",live.length)+chip("frameworks","Frameworks",fw.length)+chip("watching","Watching",watch.length)+chip("archive","Archive",arch.length);
+    if(BIDVIEW==="live"){
+      var red=live.filter(function(p){ var n=nearest(p); return n&&flagOf(n.date)==="red"; }).length;
+      html+='<div class="sub">'+live.length+' live bid'+(live.length===1?'':'s')+(red?(' &middot; <b style="color:var(--hard)">'+red+' due within 3 days or overdue</b>'):'')+'. Red is within 3 days, amber within 7. Flags clear once a bid is marked Applied. <button class="btn" id="icsBtn" style="margin:0 0 0 6px">Add all dates to my calendar</button></div>'
+        +'<button class="btn" id="af_open" style="margin:0 0 12px">+ Record a bid from another portal</button>'+appForm();
+      var groups=[["deciding","Deciding: bid or no-bid"],["preparing","Working on it"],["submitted","Applied: waiting for the decision"]];
+      groups.forEach(function(g){ var gr=live.filter(function(p){ return normStage(p.stage)===g[0]; }).sort(function(a,b){ var na=nearest(a),nb=nearest(b); return String(na?na.date:"9999").localeCompare(String(nb?nb.date:"9999")); });
+        html+='<h2 style="font-size:15px;margin:16px 0 8px">'+g[1]+' <span class="hint">('+gr.length+')</span></h2>'+(gr.length?bidsTable(gr):'<div class="hint" style="margin-bottom:8px">None.</div>'); });
+    } else if(BIDVIEW==="frameworks"){
+      html+='<div class="sub">Frameworks and DPS we are approved on. Call-offs usually arrive as invitations through the portal, or as direct awards, and are often not published. Record the portal and the buyer contact so we know where invitations will come from.</div>'
+        +(fw.length?bidsTable(fw):'<div class="state">None yet.</div>');
+    } else if(BIDVIEW==="watching"){
+      html+='<div class="sub">Every tender we worked on, whatever happened to it, and who won. Award notices are matched automatically from Find a Tender and Contracts Finder each morning. A bid recorded by hand needs its notice ID (ocds-…) under Edit before it can be matched.</div>';
+      html+='<table class="slt"><colgroup><col style="width:140px"><col><col style="width:38%"></colgroup><thead><tr><th>Our status</th><th>Tender</th><th>Who won</th></tr></thead><tbody>'
+        +watch.map(function(p){ var aw=AWARDS[p.id]?awardSummary(AWARDS[p.id]):[]; return '<tr><td>'+slBadge(normStage(p.stage))+'</td><td class="t">'+(p.source_url?('<a href="'+esc(p.source_url)+'" target="_blank" rel="noopener">'+esc(p.title)+'</a>'):'<b>'+esc(p.title)+'</b>')+'<div class="b">'+esc(p.buyer||"")+(p.value_text?(' &middot; '+esc(p.value_text)):'')+'</div></td><td>'
+          +(aw.length?aw.map(function(a){ return '<div><b>'+esc(a.text)+'</b><div class="b">'+(a.date?('Published '+fmtDate(a.date)):'')+(a.url?(' &middot; <a href="'+esc(a.url)+'" target="_blank" rel="noopener">notice</a>'):'')+'</div></div>'; }).join(""):(p.ocid?'<span class="b">No award notice yet. Checked every morning.</span>':'<span class="b">Add the notice ID under Our bids &gt; Edit to watch this one.</span>'))+'</td></tr>'; }).join("")+'</tbody></table>';
+    } else {
+      html+='<div class="sub">Won, lost, withdrawn, not pursuing and not for us. Nothing is deleted. Use Edit to record what was asked for, what we submitted and the feedback.</div>'+(arch.length?bidsTable(arch):'<div class="state">Nothing archived yet.</div>');
+    }
     list.innerHTML=html; wireBids();
   }).catch(function(e){ list.innerHTML='<div class="state">Could not load bids ('+esc(e.message)+').</div>'; });
+}
+function icsEsc(t){ return String(t||"").replace(/[\\,;]/g,function(c){return "\\"+c;}).replace(/\n/g,"\\n"); }
+function downloadIcs(){
+  var lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Edwards Bros//Bid Radar//EN","CALSCALE:GREGORIAN","X-WR-CALNAME:Bid Radar"], stamp=new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z", n=0;
+  Object.keys(BIDS).forEach(function(id){ var p=BIDS[id]; if(LIVE_ST.indexOf(normStage(p.stage))<0) return; keyDates(p).forEach(function(k,i){ var d=k.date.replace(/-/g,""); var e=new Date(k.date+"T00:00:00Z"); e.setUTCDate(e.getUTCDate()+1); var d2=e.toISOString().slice(0,10).replace(/-/g,"");
+    lines.push("BEGIN:VEVENT","UID:"+id+"-"+i+"-"+d+"@bidradar","DTSTAMP:"+stamp,"DTSTART;VALUE=DATE:"+d,"DTEND;VALUE=DATE:"+d2,"SUMMARY:"+icsEsc(k.label.replace(/^Next: /,"")+" – "+p.title),"DESCRIPTION:"+icsEsc((p.buyer||"")+(p.source_url?("\n"+p.source_url):"")),"END:VEVENT"); n++; }); });
+  lines.push("END:VCALENDAR");
+  var blob=new Blob([lines.join("\r\n")],{type:"text/calendar"}), a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="bid-radar-dates.ics"; document.body.appendChild(a); a.click(); a.remove();
+  var b=document.getElementById("icsBtn"); if(b) b.textContent=n+" dates downloaded. Open the file to add them";
 }
 function renderSearch(){
   markTabs(); var list=document.getElementById("list");
