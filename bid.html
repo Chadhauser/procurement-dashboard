@@ -292,8 +292,8 @@ function assessTender(){
 }
 
 // ONE set of status labels for every view (Tammy 10 Nov, fix 10). Stored stage -> label.
-var STAGES=[["preparing","Working on it"],["submitted","Applied"],["approved","On the list"],["won","Won"],["lost","Lost"],["no-bid","Not for us"]];
-var STAGE_LABEL={watching:"Working on it",preparing:"Working on it",submitted:"Applied",approved:"On the list",won:"Won",lost:"Lost","no-bid":"Not for us",dropped:"Not for us"};
+var STAGES=[["preparing","Working on it"],["submitted","Applied"],["approved","On the list"],["won","Won"],["lost","Lost"],["not-pursuing","Not pursuing"],["no-bid","Not for us"]];
+var STAGE_LABEL={watching:"Working on it",preparing:"Working on it",submitted:"Applied",approved:"On the list",won:"Won",lost:"Lost","not-pursuing":"Not pursuing","no-bid":"Not for us",dropped:"Not for us"};
 function normStage(s){ return s==="watching"?"preparing":(s==="dropped"?"no-bid":(s||"preparing")); }
 function stageSelect(id,cur){ cur=normStage(cur); var h='<select data-pid="'+esc(id)+'" class="pstage" style="background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:6px 8px;font:inherit;font-size:14px">'; for(var i=0;i<STAGES.length;i++){ h+='<option value="'+STAGES[i][0]+'"'+(STAGES[i][0]===cur?" selected":"")+'>'+STAGES[i][1]+'</option>'; } return h+'</select>'; }
 function pipelineUpsert(key,fields){
@@ -359,11 +359,11 @@ function renderPipeline(){
      rows=rows||[];
      var top='<button class="btn" id="af_open" style="margin:0 0 12px">+ Record an application</button>'+appForm();
      if(!rows.length){ list.innerHTML='<div class="sub">Every tender, DPS and framework we have applied for or are working on, whatever portal it was on.</div>'+top+'<div class="state">Nothing recorded yet. Set any card in the radar to <b>Applied</b>, set a Join now market to <b>applied</b>, or use <b>+ Record an application</b> for anything outside the feed.</div>'; wireApp(); return; }
-     var order=["submitted","preparing","watching","approved","won","lost","no-bid","dropped"];
+     var order=["submitted","preparing","watching","approved","won","lost","not-pursuing","no-bid","dropped"];
      rows.sort(function(a,b){ var d=order.indexOf(a.stage)-order.indexOf(b.stage); if(d) return d; return String(b.submitted_on||"")<String(a.submitted_on||"")?-1:1; });
      function cnt(s){ return rows.filter(function(p){return p.stage===s;}).length; }
      var wonVal=rows.filter(function(p){return p.stage==="won";}).reduce(function(a,p){return a+(Number(p.contract_value)||0);},0);
-     var html='<div class="sub">'+cnt("submitted")+' submitted &middot; '+cnt("preparing")+' preparing &middot; '+cnt("watching")+' watching &middot; '+cnt("approved")+' approved &middot; '+cnt("won")+' won (£'+wonVal.toLocaleString("en-GB")+') &middot; '+cnt("lost")+' lost &middot; '+cnt("no-bid")+' no-bid</div>'+top;
+     var html='<div class="sub">'+cnt("submitted")+' submitted &middot; '+cnt("preparing")+' preparing &middot; '+cnt("watching")+' watching &middot; '+cnt("approved")+' approved &middot; '+cnt("won")+' won (£'+wonVal.toLocaleString("en-GB")+') &middot; '+cnt("lost")+' lost &middot; '+cnt("not-pursuing")+' not pursuing &middot; '+cnt("no-bid")+' no-bid</div>'+top;
      var lastStage=null;
      html+=rows.map(function(p){
        var hdr=(p.stage!==lastStage)?('<div class="sub" style="margin:14px 0 6px;text-transform:uppercase;letter-spacing:.05em;font-weight:700">'+esc(p.stage==="approved"?"approved / on list":(p.stage||""))+'</div>'):''; lastStage=p.stage;
@@ -379,7 +379,7 @@ function renderPipeline(){
      list.innerHTML=html;
      wireApp();
      var sel=document.querySelectorAll(".pstage");
-     for(var i=0;i<sel.length;i++){(function(x){x.addEventListener("change",function(){pipelinePatch(x.getAttribute("data-pid"),{stage:x.value}).then(function(){renderPipeline();});});})(sel[i]);}
+     for(var i=0;i<sel.length;i++){(function(x){x.addEventListener("change",function(){pipelinePatch(x.getAttribute("data-pid"),{stage:x.value,next_date:null,next_action:null}).then(function(){renderPipeline();});});})(sel[i]);}
      var en=document.querySelectorAll(".pent");
      for(var e2=0;e2<en.length;e2++){(function(x){x.addEventListener("change",function(){pipelinePatch(x.getAttribute("data-pid"),{entity:x.value||null});});})(en[e2]);}
      var pv=document.querySelectorAll(".pval");
@@ -718,7 +718,7 @@ function runFind(q){
 // ---- Our bids / New work / Search (Tammy's fix list, 10 Nov) ----------------------------------------------
 var SLITEMS={}, BIDS={};
 var SL_STATUS=[["","Not started"],["preparing","Working on it"],["submitted","Applied"],["no-bid","Not for us"]];
-var BADGE={"":["Not started","var(--chip)","var(--dim)"],preparing:["Working on it","rgba(176,120,0,.14)","var(--build)"],submitted:["Applied","rgba(13,116,102,.14)","var(--eb)"],approved:["On the list","rgba(59,82,192,.14)","var(--sub)"],won:["Won","rgba(27,127,71,.16)","var(--match)"],lost:["Lost","var(--chip)","var(--dim)"],"no-bid":["Not for us","var(--chip)","var(--dim)"]};
+var BADGE={"":["Not started","var(--chip)","var(--dim)"],preparing:["Working on it","rgba(176,120,0,.14)","var(--build)"],submitted:["Applied","rgba(13,116,102,.14)","var(--eb)"],approved:["On the list","rgba(59,82,192,.14)","var(--sub)"],won:["Won","rgba(27,127,71,.16)","var(--match)"],lost:["Lost","var(--chip)","var(--dim)"],"not-pursuing":["Not pursuing","var(--chip)","var(--dim)"],"no-bid":["Not for us","var(--chip)","var(--dim)"]};
 function slBadge(st){ var m=BADGE[st]||BADGE[""]; return '<span style="display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:'+m[1]+';color:'+m[2]+'">'+m[0]+'</span>'; }
 function todayISO(){ return new Date().toISOString().slice(0,10); }
 function moreLinks(alts){ return (alts&&alts.length)?('<div class="b">Also listed as: '+alts.map(function(u,i){ return '<a href="'+esc(u)+'" target="_blank" rel="noopener">notice '+(i+2)+'</a>'; }).join(", ")+'</div>'):''; }
@@ -728,12 +728,17 @@ function getPipeline(){ return fetch(SUPABASE_URL+"/rest/v1/pipeline?select=id,t
 // next date and next action for a live bid; overdue ones go red and to the top
 function nextOf(p){
   var st=normStage(p.stage), d=null, act=p.next_action||"";
-  if(p.next_date){ d=p.next_date; }
-  else if(p.deadline){ d=String(p.deadline).slice(0,10); if(!act) act=(st==="submitted")?"Decision due: check the portal for the outcome":"Submit by this date"; }
-  else if(!act){ act=(st==="submitted")?"Awaiting decision: add the date it is due":"Add the closing date"; }
+  if(st==="submitted"){
+    // once applied, the closing date is history: only a next date someone set can go red
+    d=p.next_date?String(p.next_date).slice(0,10):null;
+    if(!act) act="Waiting for the decision";
+    return {date:d,action:act,over:!!(d&&d<todayISO())};
+  }
+  if(p.next_date){ d=String(p.next_date).slice(0,10); }
+  else if(p.deadline){ d=String(p.deadline).slice(0,10); if(!act) act="Submit by this date"; }
+  else if(!act){ act="Add the closing date"; }
   var over=!!(d&&d<todayISO());
-  if(over&&!p.next_date&&st==="submitted") act="Chase the outcome: the decision was due "+fmtDate(d);
-  else if(over&&!p.next_date&&st==="preparing") act="Deadline has passed: mark it Applied or Not for us";
+  if(over&&!p.next_date&&st==="preparing") act="Deadline has passed: mark it Applied or Not for us";
   return {date:d,action:act,over:over};
 }
 function bidRow(p){
@@ -758,7 +763,7 @@ function editForm(p){
    +'<div class="w4"><button class="btn" data-save="'+esc(p.id)+'" style="margin-top:0">Save</button> <span class="hint smsg"></span></div></div>';
 }
 function wireBids(){
-  var sel=document.querySelectorAll("#list .pstage"); for(var i=0;i<sel.length;i++){(function(x){ x.addEventListener("change",function(){ var f={stage:x.value}; if(x.value==="submitted"&&!(BIDS[x.getAttribute("data-pid")]||{}).submitted_on) f.submitted_on=todayISO(); x.disabled=true; pipelinePatch(x.getAttribute("data-pid"),f).then(function(){ renderList(); }); }); })(sel[i]);}
+  var sel=document.querySelectorAll("#list .pstage"); for(var i=0;i<sel.length;i++){(function(x){ x.addEventListener("change",function(){ var f={stage:x.value, next_date:null, next_action:null}; if(x.value==="submitted"&&!(BIDS[x.getAttribute("data-pid")]||{}).submitted_on) f.submitted_on=todayISO(); x.disabled=true; pipelinePatch(x.getAttribute("data-pid"),f).then(function(){ renderList(); }); }); })(sel[i]);}
   var ed=document.querySelectorAll("#list .btn[data-edit]"); for(var j=0;j<ed.length;j++){(function(b){ b.addEventListener("click",function(){ var r=document.getElementById("e-"+b.getAttribute("data-edit")); var open=r.style.display==="none"; r.style.display=open?"table-row":"none"; b.textContent=open?"Close":"Edit"; }); })(ed[j]);}
   var sv=document.querySelectorAll("#list .btn[data-save]"); for(var k=0;k<sv.length;k++){(function(b){ b.addEventListener("click",function(){
     var box=b.closest(".edit"), f={}, els=box.querySelectorAll("[data-f]");
@@ -813,7 +818,7 @@ function slSetStatus(sel){
   if(!x||!st) return;
   var f={stage:st, title:x.title, buyer:x.buyer||null, source_url:x.url||null, deadline:x.due?String(x.due).slice(0,10):null, entity:"Edwards Bros",
     value_text:(typeof x.value==="number")?("£"+Number(x.value).toLocaleString("en-GB")):null};
-  if(st==="submitted"){ f.submitted_on=todayISO(); }
+  if(st==="submitted"){ f.submitted_on=todayISO(); f.next_date=null; f.next_action=null; }
   if(x.kind==="Early chat with buyer"){ f.portal="Find a Tender (pre-market)"; f.notes="Pre-market engagement"; }
   sel.disabled=true; if(msg) msg.textContent="Saving…";
   pipelineUpsert(String(x.feedId),f)
