@@ -607,7 +607,8 @@ function renderToday(){
     var newAw=aws.filter(function(a){ return a.published_date && new Date(a.published_date)>=new Date(Math.min(since.getTime(),Date.now()-14*86400000)); });
     var prime=bucketRows("primeable"), newPrime=prime.filter(isNew);
     function section(title,count,body,empty){ return '<h2 style="font-size:15px;margin:18px 0 8px">'+title+(count!=null?(' <span class="hint">('+count+')</span>'):'')+'</h2>'+(count?body:'<div class="hint" style="margin-bottom:8px">'+empty+'</div>'); }
-    function dateCard(x){ var p=x.p; return '<div class="card" style="padding:12px 16px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><b>'+esc(x.k.label.replace(/^Next: /,""))+'</b> &middot; '+fmtDate(x.k.date)+'<div class="line" style="margin:2px 0 0">'+(p.source_url?('<a href="'+esc(p.source_url)+'" target="_blank" rel="noopener">'+esc(p.title)+'</a>'):esc(p.title))+(p.buyer?(' &middot; '+esc(p.buyer)):'')+'</div></div>'+flagChip(x.k.date)+'</div></div>'; }
+    function dateCard(x){ var p=x.p, f=x.k.field; return '<div class="card" style="padding:12px 16px" data-dc="'+esc(p.id)+'|'+f+'"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div style="min-width:0"><b>'+esc(x.k.label.replace(/^Next: /,""))+'</b> &middot; '+fmtDate(x.k.date)+'<div class="line" style="margin:2px 0 0">'+(p.source_url?('<a href="'+esc(p.source_url)+'" target="_blank" rel="noopener">'+esc(p.title)+'</a>'):esc(p.title))+(p.buyer?(' &middot; '+esc(p.buyer)):'')+'</div></div>'+flagChip(x.k.date)+'</div>'
+  +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><button class="btn" data-dcdone style="margin-top:0">'+(f==="deadline"?'Submitted, mark Applied':'Done, clear it')+'</button><button class="btn" data-dcmove style="margin-top:0">New date</button><input type="date" data-dcdate style="display:none;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:6px 8px;font:inherit;font-size:14px"><button class="btn" data-dcopen style="margin-top:0">Open bid</button><span class="hint dcmsg"></span></div></div>'; }
     var html=findBox()+'<div class="sub">What needs doing, in one place. Open <b>Our bids</b> to update a bid, or <b>New work</b> to browse everything open.</div>';
     html+=section("Overdue",overdue.length,overdue.map(dateCard).join(""),"Nothing overdue.");
     html+=section("Due in the next 7 days",week.length,week.map(dateCard).join(""),"Nothing due in the next 7 days.");
@@ -616,7 +617,7 @@ function renderToday(){
     html+=section("Pre-market: respond soon",respondSoon.length,respondSoon.map(pmCard).join(""),"No matching pre-market notices close in the next "+CFG.todayDays+" days.");
     html+=section("New pre-market notices",newPm.length,newPm.map(pmCard).join(""),"None new since your last visit.");
     list.innerHTML=html;
-    wireTrackButtons(); wireFind();
+    wireTrackButtons(); wireFind(); wireDateCards();
   }).catch(function(e){ list.innerHTML='<div class="state">Could not load today ('+esc(e.message)+').</div>'; });
 }
 function pick(o,path){ var p=path.split("."); for(var i=0;i<p.length;i++){ if(o==null) return null; o=o[p[i]]; } return o; }
@@ -743,10 +744,10 @@ function daysTo(d){ if(!d) return null; var a=new Date(todayISO()+"T00:00:00"), 
 // every dated step on a bid; once Applied only our own next date counts
 function keyDates(p){
   var st=normStage(p.stage), out=[];
-  function add(label,d){ if(d) out.push({label:label,date:iso(d)}); }
-  if(st==="submitted"){ add(p.next_action?("Next: "+p.next_action):"Next date",p.next_date); return out; }
-  add("Questions close",p.clarify_date); add("Subcontractor quotes due",p.sub_quote_date); add("Internal sign-off",p.signoff_date);
-  add("Submit by",p.deadline); if(p.next_date) add(p.next_action?("Next: "+p.next_action):"Next date",p.next_date);
+  function add(label,d,field){ if(d) out.push({label:label,date:iso(d),field:field}); }
+  if(st==="submitted"){ add(p.next_action?("Next: "+p.next_action):"Next date",p.next_date,"next_date"); return out; }
+  add("Questions close",p.clarify_date,"clarify_date"); add("Subcontractor quotes due",p.sub_quote_date,"sub_quote_date"); add("Internal sign-off",p.signoff_date,"signoff_date");
+  add("Submit by",p.deadline,"deadline"); if(p.next_date) add(p.next_action?("Next: "+p.next_action):"Next date",p.next_date,"next_date");
   return out;
 }
 // red: overdue or within 3 days; amber: within 7 days
@@ -865,6 +866,23 @@ function renderBids(){
     }
     list.innerHTML=html; wireBids();
   }).catch(function(e){ list.innerHTML='<div class="state">Could not load bids ('+esc(e.message)+').</div>'; });
+}
+
+// Today: clear a date that's done or no longer relevant, move it, or jump to the bid (Tammy, 30 Nov)
+function wireDateCards(){
+  document.querySelectorAll("#list [data-dc]").forEach(function(c){
+    var pr=c.getAttribute("data-dc").split("|"), id=pr[0], field=pr[1], msg=c.querySelector(".dcmsg");
+    function save(f,done){ msg.textContent="Saving…"; c.querySelectorAll("button").forEach(function(b){b.disabled=true;});
+      pipelinePatch(id,f).then(function(r){ if(r.ok){ msg.textContent=done; setTimeout(renderToday,500); } else { msg.textContent="Not saved ("+r.status+")"; c.querySelectorAll("button").forEach(function(b){b.disabled=false;}); } })
+       .catch(function(){ msg.textContent="Not saved"; c.querySelectorAll("button").forEach(function(b){b.disabled=false;}); }); }
+    c.querySelector("[data-dcdone]").addEventListener("click",function(){
+      if(field==="deadline"){ var p=BIDS[id]||{}; var f={stage:"submitted",next_date:null,next_action:null}; if(!p.submitted_on) f.submitted_on=todayISO(); return save(f,"Marked Applied"); }
+      var f={}; f[field]=null; if(field==="next_date") f.next_action=null; save(f,"Cleared"); });
+    var inp=c.querySelector("[data-dcdate]");
+    c.querySelector("[data-dcmove]").addEventListener("click",function(){ inp.style.display="inline-block"; inp.focus(); if(inp.showPicker){ try{inp.showPicker();}catch(x){} } });
+    inp.addEventListener("change",function(){ if(!inp.value) return; var f={}; f[field]=inp.value; save(f,"Moved to "+fmtDate(inp.value)); });
+    c.querySelector("[data-dcopen]").addEventListener("click",function(){ BIDVIEW="live"; setMode("bids"); setTimeout(function(){ var b=document.querySelector('button[data-edit="'+id+'"]'); if(b){ b.click(); b.scrollIntoView({block:"center"}); } },900); });
+  });
 }
 function icsEsc(t){ return String(t||"").replace(/[\\,;]/g,function(c){return "\\"+c;}).replace(/\n/g,"\\n"); }
 function downloadIcs(){
