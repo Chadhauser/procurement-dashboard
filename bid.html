@@ -78,6 +78,7 @@ h1{font-size:26px;margin:0 0 4px}.sub{color:var(--dim);font-size:14px;margin-bot
     <button data-m="search">Search</button>
     <button id="moreBtn" class="keep" type="button">Advanced &#9662;</button>
     <button data-m="premarket" class="extra">Pre-market</button>
+    <button data-m="systems" class="extra">System replacements</button>
     <button data-m="primeable" class="extra">Primeable</button>
     <button data-m="local" class="extra">Local</button>
     <button data-m="needssub" class="extra">Needs a sub</button>
@@ -123,7 +124,7 @@ var CFG={
   softwareBuy:/\berp\b|enterprise resource|hr (and|&) payroll|hr system|payroll (system|software|solution)|finance system replacement|case management system|software (licen|subscription|product|solution|system)|saas|emergency services network|telephony|network (services|infrastructure|contract)|data cent(re|er)|hardware|devices?\b/i
 };
 
-var ACCESS=null, ALLROWS=[], PMROWS=[], MODE="today", LASTVISIT=null, RETENDERS=null, RET_ALL=false, WHATIF_CAP=null;
+var ACCESS=null, ALLROWS=[], PMROWS=[], SRROWS=[], MODE="today", LASTVISIT=null, RETENDERS=null, RET_ALL=false, WHATIF_CAP=null;
 function esc(s){return String(s==null?"":s).replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c];});}
 function show(id){document.getElementById(id).classList.remove("hidden");}
 function hide(id){document.getElementById(id).classList.add("hidden");}
@@ -313,11 +314,14 @@ function pipelineAdd(btn,id,stage){
   var t=null; for(var i=0;i<ALLROWS.length;i++){ if(String(ALLROWS[i].id)===String(id)){ t=ALLROWS[i]; break; } }
   var pm=null; if(!t){ for(var i2=0;i2<PMROWS.length;i2++){ if(String(PMROWS[i2].id)===String(id)){ pm=PMROWS[i2]; break; } } }
   if(!t && pm){ t={id:pm.id,title:pm.title,buyer_name:pm.buyer_name,source_url:pm.source_url,deadline_date:pm.respond_by,value_max:pm.value_max,value_min:pm.value_min,value_known:(pm.value_max!=null||pm.value_min!=null)}; }
+  var sr=null; if(!t){ for(var i3=0;i3<SRROWS.length;i3++){ if(String(SRROWS[i3].id)===String(id)){ sr=SRROWS[i3]; break; } } }
+  if(!t && sr){ t={id:sr.id,title:sr.title,buyer_name:sr.buyer_name,source_url:sr.source_url,deadline_date:sr.deadline_date,value_max:sr.value_max,value_min:sr.value_min,value_known:(sr.value_max!=null||sr.value_min!=null)}; }
   if(!t){ return; }
   var applied=(stage==="submitted");
   btn.disabled=true; btn.textContent=applied?"Recording…":"Tracking…";
   var body={ title:t.title, buyer:t.buyer_name, value_text:money(t), source_url:t.source_url, deadline:(t.deadline_date?String(t.deadline_date).slice(0,10):null), stage:(stage||"preparing"), entity:"Edwards Bros" };
   if(pm){ body.portal="Find a Tender (pre-market)"; body.notes="Pre-market engagement"+(pm.notice_type?(" ("+pm.notice_type+")"):""); }
+  if(sr){ body.title="Data cleanup lead: "+sr.title; body.notes=(sr.system_kind||"System")+" replacement. Not bidding for the software; offer data cleanup and migration. Ask whether it is inside the system contract."; }
   if(applied){ body.submitted_on=new Date().toISOString().slice(0,10); body.entity="Edwards Bros"; }
   pipelineUpsert(String(t.id),body)
    .then(function(r){ btn.textContent=(r&&r.ok)?(applied?"Applied ✓":"Added to Our bids ✓"):(applied?"Record failed":"Not saved"); })
@@ -588,12 +592,47 @@ function renderPremarket(){
   }).catch(function(e){ list.innerHTML='<div class="state">Could not load pre-market notices ('+esc(e.message)+').</div>'; });
 }
 
+// ---- System replacements: data cleanup leads (7 Dec 2026) -----------------------------
+// Buyers replacing a finance / HR / payroll / CRM / ERP system. We don't bid for the
+// software (CFG.softwareBuy keeps those out of the bid lists); the lead is the data
+// cleanup and migration around the switch. Rule lives in the v_system_replacements view.
+function loadSystems(){
+  var q=SUPABASE_URL+"/rest/v1/v_system_replacements?select=id,title,buyer_name,stage,published_date,deadline_date,source_url,value_min,value_max,region,system_kind&order=published_date.desc&limit=500";
+  return fetch(q,{headers:authHeaders()}).then(function(r){ if(!r.ok) throw new Error("system replacements "+r.status); return r.json(); })
+   .then(function(rows){ SRROWS=rows||[]; return SRROWS; });
+}
+function srNew(p){ var since=LASTVISIT||(Date.now()-14*86400000); return p.published_date && new Date(p.published_date).getTime()>since; }
+function srCard(p){
+  var v=(p.value_max!=null?p.value_max:p.value_min);
+  var tags='<span class="tag subt">'+esc(p.system_kind||"System")+' replacement</span><span class="tag subt">'+(p.stage==="planning"?"Early (pre-market)":"Out to tender")+'</span>'+(srNew(p)?'<span class="tag new">New</span>':'');
+  return '<div class="card"><h3>'+(p.source_url?('<a href="'+esc(p.source_url)+'" target="_blank" rel="noopener">'+esc(p.title)+'</a>'):esc(p.title))+'</h3>'
+   +'<div class="line">'+tags+'</div>'
+   +'<div class="line"><b>'+esc(p.buyer_name||"Unknown buyer")+'</b>'+(v!=null?(' &middot; system contract £'+Number(v).toLocaleString("en-GB")):'')+' &middot; published '+fmtDate(p.published_date)+(p.deadline_date?(' &middot; closes '+fmtDate(p.deadline_date)):'')+'</div>'
+   +'<div class="line hint">Not ours to bid. The lead is data cleanup and migration around the switch: ask whether it sits inside the system contract or is bought separately.</div>'
+   +'<button class="btn" data-srtrack="'+esc(p.id)+'">+ Track as a lead</button></div>';
+}
+function wireSrButtons(){
+  var b=document.querySelectorAll(".btn[data-srtrack]");
+  for(var i=0;i<b.length;i++){(function(btn){ if(btn.dataset.wired) return; btn.dataset.wired="1"; btn.addEventListener("click",function(){ pipelineAdd(btn,btn.getAttribute("data-srtrack"),"deciding"); }); })(b[i]);}
+}
+var SR_SHOW_ALL=false;
+function renderSystems(){
+  markTabs();
+  var list=document.getElementById("list"); list.innerHTML='<div class="state">Loading system replacements&hellip;</div>';
+  loadSystems().then(function(rows){
+    if(MODE!=="systems") return;
+    var html='<div class="sub">Public buyers replacing a finance, HR / payroll, CRM or ERP system in the last 90 days. The software goes to a vendor; the data cleanup and migration around it is what we sell. '+rows.length+' open'+(rows.filter(srNew).length?(' &middot; '+rows.filter(srNew).length+' new'):'')+'.</div>';
+    html+=rows.length?rows.map(srCard).join(""):'<div class="state">None right now.</div>';
+    list.innerHTML=html; wireSrButtons();
+  }).catch(function(e){ list.innerHTML='<div class="state">Could not load system replacements ('+esc(e.message)+').</div>'; });
+}
+
 // ---- Today: the one screen to open each morning --------------------------------------
 function renderToday(){
   markTabs();
   var list=document.getElementById("list"); list.innerHTML='<div class="state">Loading today&hellip;</div>';
   var soon=Date.now()+CFG.todayDays*86400000;
-  Promise.all([loadPremarket(), getPipeline(), getAwards()]).then(function(res){
+  Promise.all([loadPremarket(), getPipeline(), getAwards(), loadSystems().catch(function(){ return []; })]).then(function(res){
     if(MODE!=="today") return;
     var pms=res[0].filter(pmMatches), pipe=res[1]||[], aws=res[2]||[]; BIDS={}; pipe.forEach(function(p){ BIDS[p.id]=p; });
     var respondSoon=pms.filter(function(p){ return p.respond_by && new Date(p.respond_by).getTime()<=soon; }).sort(sortPm);
@@ -616,8 +655,10 @@ function renderToday(){
     html+=section("New tenders we can bid for, since your last visit",newPrime.length,newPrime.map(card).join(""),"No new matches since your last visit. "+prime.length+" open under <b>New work</b>.");
     html+=section("Pre-market: respond soon",respondSoon.length,respondSoon.map(pmCard).join(""),"No matching pre-market notices close in the next "+CFG.todayDays+" days.");
     html+=section("New pre-market notices",newPm.length,newPm.map(pmCard).join(""),"None new since your last visit.");
+    var newSr=(res[3]||[]).filter(srNew);
+    html+=section("System replacements: data cleanup leads",newSr.length,newSr.map(srCard).join(""),"None new since your last visit. "+(res[3]||[]).length+" in the last 90 days under <b>Advanced &rarr; System replacements</b>.");
     list.innerHTML=html;
-    wireTrackButtons(); wireFind(); wireDateCards();
+    wireTrackButtons(); wireFind(); wireDateCards(); wireSrButtons();
   }).catch(function(e){ list.innerHTML='<div class="state">Could not load today ('+esc(e.message)+').</div>'; });
 }
 function pick(o,path){ var p=path.split("."); for(var i=0;i<p.length;i++){ if(o==null) return null; o=o[p[i]]; } return o; }
@@ -958,6 +999,7 @@ function renderList(){
   if(MODE==="shortlist"){ return renderShortlist(); }
   if(MODE==="today"){ return renderToday(); }
   if(MODE==="premarket"){ return renderPremarket(); }
+  if(MODE==="systems"){ return renderSystems(); }
   if(MODE==="gaps"){ return renderGaps(); }
   if(MODE==="expiring"){ return renderExpiring(); }
   if(MODE==="check"){ return renderCheck(); }
