@@ -74,6 +74,7 @@ h1{font-size:26px;margin:0 0 4px}.sub{color:var(--dim);font-size:14px;margin-bot
   <div class="tabs" id="tabs">
     <button data-m="today" class="on">Today</button>
     <button data-m="bids">Our bids</button>
+    <button data-m="primes">Primes</button>
     <button data-m="shortlist">New work</button>
     <button data-m="search">Search</button>
     <button id="moreBtn" class="keep" type="button">Advanced &#9662;</button>
@@ -627,12 +628,135 @@ function renderSystems(){
   }).catch(function(e){ list.innerHTML='<div class="state">Could not load system replacements ('+esc(e.message)+').</div>'; });
 }
 
+// ---- Primes: who wins work in our lines, and Tammy's approach tracker (9 Dec 2026) -----
+// Data: v_prime_targets (award_history grouped by supplier, merged with prime_tracker).
+// award_history fills daily from award notices and back to Jan 2023 via the server backfill.
+var PRIMES=null, PR_F={line:"",local:false,renew:false,status:"",q:"",large:false}, PR_SHOW=60;
+var PR_STATUSES=["to approach","registered on portal","contacted","follow-up due","in conversation","not for us"];
+var PR_LINES=["Cyber / IT","Contract / procurement management","Project management","Finance / audit","Land / environmental / BNG"];
+function prKey(name,ch){ ch=String(ch||"").replace(/\s/g,""); if(/^[A-Z0-9]{8}$/i.test(ch)) return ch.toUpperCase(); return String(name||"").trim().replace(/\s+(ltd|limited|plc|llp)\.?$/i,"").toLowerCase(); }
+function loadPrimes(){
+  // Supabase returns at most 1,000 rows per request, so read in pages until a short page.
+  var all=[], size=1000;
+  function page(from){
+    return fetch(SUPABASE_URL+"/rest/v1/v_prime_targets?select=*&order=supplier_key.asc&offset="+from+"&limit="+size,{headers:authHeaders()})
+     .then(function(r){ if(!r.ok) throw new Error("primes "+r.status); return r.json(); })
+     .then(function(rows){ all=all.concat(rows||[]); return (rows&&rows.length===size&&from<50000)?page(from+size):all; });
+  }
+  return page(0).then(function(rows){ PRIMES=rows; return PRIMES; });
+}
+function prSort(a,b){ var ta=a.tracked&&a.status!=="not for us"?0:1, tb=b.tracked&&b.status!=="not for us"?0:1; if(ta!==tb) return ta-tb;
+  var la=a.scale==="large"?0:1, lb=b.scale==="large"?0:1; if(la!==lb) return la-lb; return (Number(b.total_value)||0)-(Number(a.total_value)||0); }
+function prFilter(p){
+  if(PR_F.line && (p.service_lines||[]).indexOf(PR_F.line)<0) return false;
+  if(PR_F.local && !(p.local_wins>0)) return false;
+  if(PR_F.renew && !(p.renewals_due>0)) return false;
+  if(PR_F.large && p.scale!=="large") return false;
+  if(PR_F.status && p.status!==PR_F.status) return false;
+  if(PR_F.q && String(p.supplier_name||"").toLowerCase().indexOf(PR_F.q.toLowerCase())<0) return false;
+  return true;
+}
+function prCard(p){
+  var k=esc(p.supplier_key), v=p.total_value!=null?("£"+Math.round(Number(p.total_value)).toLocaleString("en-GB")):"value not stated";
+  var tags=(p.scale==="large"?'<span class="tag amber">Large</span>':(p.scale==="sme"?'<span class="tag cat">SME</span>':''))
+    +(p.local_wins>0?'<span class="tag local">'+p.local_wins+' local</span>':'')
+    +(p.renewals_due>0?'<span class="tag new">'+p.renewals_due+' renewing '+(p.next_renewal?('from '+fmtDate(p.next_renewal)):'')+'</span>':'')
+    +(p.added_from&&p.added_from!=="awards"?'<span class="tag subt">'+esc(p.added_from)+'</span>':'')
+    +(p.service_lines||[]).map(function(l){ return '<span class="tag cat">'+esc(l)+'</span>'; }).join("");
+  var ch=p.supplier_ch?(' &middot; <a href="https://find-and-update.company-information.service.gov.uk/company/'+esc(p.supplier_ch)+'" target="_blank" rel="noopener">Companies House '+esc(p.supplier_ch)+'</a>'):'';
+  var opts=PR_STATUSES.map(function(s){ return '<option'+(s===p.status?' selected':'')+'>'+s+'</option>'; }).join("");
+  function inp(f,type,val,ph){ return '<input data-prf="'+f+'" type="'+type+'" value="'+esc(val||"")+'" placeholder="'+(ph||"")+'" '+FIN+'>'; }
+  return '<div class="card" data-prime="'+k+'"><h3>'+esc(p.supplier_name)+'</h3><div class="line">'+tags+'</div>'
+   +'<div class="line"><b>'+p.wins+'</b> win'+(p.wins===1?'':'s')+' in our lines &middot; '+v+ch+'</div>'
+   +(p.latest_title?('<div class="line hint">Latest: '+esc(p.latest_title)+(p.latest_buyer?(' for '+esc(p.latest_buyer)):'')+(p.latest_award?(' ('+fmtDate(p.latest_award)+')'):'')+'</div>'):'')
+   +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:8px">'
+   +'<label class="hint" style="font-size:12px">Status<select data-prf="status" '+FIN+'>'+opts+'</select></label>'
+   +'<label class="hint" style="font-size:12px">Contact name'+inp("contact_name","text",p.contact_name,"Name, role")+'</label>'
+   +'<label class="hint" style="font-size:12px">Date contacted'+inp("date_contacted","date",p.date_contacted)+'</label>'
+   +'<label class="hint" style="font-size:12px">Follow-up due'+inp("follow_up_due","date",p.follow_up_due)+'</label>'
+   +'<label class="hint" style="font-size:12px">Supplier portal link'+inp("portal_url","url",p.portal_url,"https://")+'</label></div>'
+   +'<label class="hint" style="display:block;font-size:12px;margin-top:8px">Notes<textarea data-prf="notes" rows="2" '+FIN+'>'+esc(p.notes||"")+'</textarea></label>'
+   +'<button class="btn" data-prsave>Save</button> <button class="btn" data-prawards>Their contracts</button> <span class="hint prmsg"></span>'
+   +'<div class="det" data-prlist style="display:none"></div></div>';
+}
+function prSave(card,p){
+  var body={supplier_key:p.supplier_key,supplier_name:p.supplier_name,added_from:p.added_from||"awards",updated_at:new Date().toISOString()};
+  var f=card.querySelectorAll("[data-prf]"); for(var i=0;i<f.length;i++){ var v=f[i].value; body[f[i].getAttribute("data-prf")]=(v===""?null:v); }
+  if(!body.status) body.status="to approach";
+  var msg=card.querySelector(".prmsg"); msg.textContent="Saving…";
+  return fetch(SUPABASE_URL+"/rest/v1/prime_tracker?on_conflict=supplier_key",{method:"POST",headers:{"Content-Type":"application/json",apikey:ANON,Authorization:"Bearer "+ACCESS,Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(body)})
+   .then(function(r){ if(!r.ok) throw new Error(r.status); msg.textContent="Saved ✓"; Object.assign(p,body,{tracked:true}); })
+   .catch(function(e){ msg.textContent="Not saved ("+e.message+")"; });
+}
+function prAwards(card,p){
+  var box=card.querySelector("[data-prlist]"); if(box.style.display==="block"){ box.style.display="none"; return; }
+  box.style.display="block"; box.innerHTML='<div class="hint">Loading…</div>';
+  var q=p.supplier_ch?("supplier_ch=eq."+encodeURIComponent(p.supplier_ch)):("supplier_name=ilike."+encodeURIComponent(p.supplier_name));
+  fetch(SUPABASE_URL+"/rest/v1/award_history?select=title,buyer,value,published_date,end_date,service_line,url,is_local&"+q+"&order=published_date.desc&limit=50",{headers:authHeaders()})
+   .then(function(r){ return r.ok?r.json():[]; })
+   .then(function(rows){ box.innerHTML=rows.length?rows.map(function(a){ return '<div class="line" style="margin:6px 0">'+(a.url?('<a href="'+esc(a.url)+'" target="_blank" rel="noopener">'+esc(a.title||"Contract")+'</a>'):esc(a.title||"Contract"))+' &middot; '+esc(a.buyer||"")+(a.is_local?' <span class="tag local">Local</span>':'')+'<br><span class="hint">'+(a.value!=null?('£'+Math.round(a.value).toLocaleString("en-GB")+' &middot; '):'')+'awarded '+fmtDate(a.published_date)+(a.end_date?(' &middot; ends <b>'+fmtDate(a.end_date)+'</b>'):'')+' &middot; '+esc(a.service_line)+'</span></div>'; }).join(""):'<div class="hint">No contracts on record (added from a framework list).</div>'; });
+}
+function prPaste(){
+  var txt=document.getElementById("prPasteTxt").value, fw=document.getElementById("prPasteFw").value.trim(), msg=document.getElementById("prPasteMsg");
+  var seen={}, rows=[];
+  txt.split(/\n/).forEach(function(line){ line=line.trim(); if(!line) return; var parts=line.split(/\t|,(?=[^,]*$)/); var name=parts[0].trim(), ch=(parts[1]||"").trim();
+    if(!/^[A-Z0-9]{8}$/i.test(ch.replace(/\s/g,""))){ name=line.replace(/\t/g," ").trim(); ch=""; }
+    var key=prKey(name,ch); if(!name||seen[key]) return; seen[key]=1;
+    rows.push({supplier_key:key,supplier_name:name,status:"to approach",added_from:fw?("framework: "+fw):"pasted list",updated_at:new Date().toISOString()}); });
+  if(!rows.length){ msg.textContent="Nothing to add."; return; }
+  msg.textContent="Adding "+rows.length+"…";
+  // ignore-duplicates: a prime Tammy is already working keeps its status and notes.
+  fetch(SUPABASE_URL+"/rest/v1/prime_tracker?on_conflict=supplier_key",{method:"POST",headers:{"Content-Type":"application/json",apikey:ANON,Authorization:"Bearer "+ACCESS,Prefer:"resolution=ignore-duplicates,return=minimal"},body:JSON.stringify(rows)})
+   .then(function(r){ if(!r.ok) throw new Error(r.status); msg.textContent="Added "+rows.length+" (any already on the list were left as they were)."; PRIMES=null; renderPrimes(); })
+   .catch(function(e){ msg.textContent="Not added ("+e.message+")"; });
+}
+function renderPrimes(){
+  markTabs();
+  var list=document.getElementById("list"); if(!PRIMES) list.innerHTML='<div class="state">Loading primes&hellip;</div>';
+  (PRIMES?Promise.resolve(PRIMES):loadPrimes()).then(function(rows){
+    if(MODE!=="primes") return;
+    var hits=rows.filter(prFilter).sort(prSort), tracked=rows.filter(function(p){ return p.tracked; }).length;
+    var due=rows.filter(function(p){ return p.follow_up_due && new Date(p.follow_up_due)<=new Date(Date.now()+86400000); }).length;
+    var ctl='<div class="sub">Firms that win public contracts in our service lines: who to approach as a subcontractor. Large firms first. '+rows.length+' firms &middot; '+tracked+' on Tammy\'s list'+(due?(' &middot; <b>'+due+' follow-up'+(due===1?'':'s')+' due</b>'):'')+'.</div>'
+     +'<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 12px">'
+     +'<input id="prQ" placeholder="Find a firm" value="'+esc(PR_F.q)+'" '+FIN.replace('width:100%','width:180px')+'>'
+     +'<select id="prLine" '+FIN.replace('width:100%','width:auto')+'><option value="">All service lines</option>'+PR_LINES.map(function(l){ return '<option'+(l===PR_F.line?' selected':'')+'>'+l+'</option>'; }).join("")+'</select>'
+     +'<select id="prStatus" '+FIN.replace('width:100%','width:auto')+'><option value="">Any status</option>'+PR_STATUSES.map(function(l){ return '<option'+(l===PR_F.status?' selected':'')+'>'+l+'</option>'; }).join("")+'</select>'
+     +'<label class="hint"><input type="checkbox" id="prLocal"'+(PR_F.local?' checked':'')+'> Won locally</label>'
+     +'<label class="hint"><input type="checkbox" id="prRenew"'+(PR_F.renew?' checked':'')+'> Renewing in 6&ndash;18 months</label>'
+     +'<label class="hint"><input type="checkbox" id="prLarge"'+(PR_F.large?' checked':'')+'> Large firms only</label></div>'
+     +'<details style="margin:0 0 12px"><summary class="hint" style="cursor:pointer">Add firms from a framework supplier list</summary>'
+     +'<div class="card" style="margin-top:8px"><div class="hint" style="margin-bottom:6px">Paste one firm per line. Add a Companies House number after a comma if you have it.</div>'
+     +'<input id="prPasteFw" placeholder="Framework name, e.g. CCS RM6187 Management Consultancy" '+FIN+'>'
+     +'<textarea id="prPasteTxt" rows="5" placeholder="Acme Consulting Ltd, 01234567&#10;Example Services Limited" style="margin-top:6px;'+FIN.slice(7)+'></textarea>'
+     +'<button class="btn" id="prPasteBtn">Add to the list</button> <span class="hint" id="prPasteMsg"></span></div></details>';
+    var body=hits.slice(0,PR_SHOW).map(prCard).join("")||'<div class="state">No firms match these filters.</div>';
+    if(hits.length>PR_SHOW) body+='<button class="btn" id="prMore">Show more ('+(hits.length-PR_SHOW)+' left)</button>';
+    list.innerHTML=ctl+'<div class="hint" style="margin-bottom:8px">'+hits.length+' shown by these filters.</div>'+body;
+    function on(id,ev,fn){ var el=document.getElementById(id); if(el) el.addEventListener(ev,fn); }
+    on("prQ","change",function(e){ PR_F.q=e.target.value; PR_SHOW=60; renderPrimes(); });
+    on("prLine","change",function(e){ PR_F.line=e.target.value; PR_SHOW=60; renderPrimes(); });
+    on("prStatus","change",function(e){ PR_F.status=e.target.value; PR_SHOW=60; renderPrimes(); });
+    on("prLocal","change",function(e){ PR_F.local=e.target.checked; PR_SHOW=60; renderPrimes(); });
+    on("prRenew","change",function(e){ PR_F.renew=e.target.checked; PR_SHOW=60; renderPrimes(); });
+    on("prLarge","change",function(e){ PR_F.large=e.target.checked; PR_SHOW=60; renderPrimes(); });
+    on("prMore","click",function(){ PR_SHOW+=60; renderPrimes(); });
+    on("prPasteBtn","click",prPaste);
+    var byKey={}; rows.forEach(function(p){ byKey[p.supplier_key]=p; });
+    var cards=list.querySelectorAll("[data-prime]");
+    for(var i=0;i<cards.length;i++){(function(card){ var p=byKey[card.getAttribute("data-prime")];
+      card.querySelector("[data-prsave]").addEventListener("click",function(){ prSave(card,p); });
+      card.querySelector("[data-prawards]").addEventListener("click",function(){ prAwards(card,p); }); })(cards[i]);}
+  }).catch(function(e){ list.innerHTML='<div class="state">Could not load primes ('+esc(e.message)+').</div>'; });
+}
+
 // ---- Today: the one screen to open each morning --------------------------------------
 function renderToday(){
   markTabs();
   var list=document.getElementById("list"); list.innerHTML='<div class="state">Loading today&hellip;</div>';
   var soon=Date.now()+CFG.todayDays*86400000;
-  Promise.all([loadPremarket(), getPipeline(), getAwards(), loadSystems().catch(function(){ return []; })]).then(function(res){
+  var prDue=fetch(SUPABASE_URL+"/rest/v1/prime_tracker?select=supplier_key,supplier_name,status,follow_up_due,contact_name&follow_up_due=lte."+new Date(Date.now()+86400000).toISOString().slice(0,10)+"&status=neq.not%20for%20us&order=follow_up_due.asc",{headers:authHeaders()}).then(function(r){ return r.ok?r.json():[]; }).catch(function(){ return []; });
+  Promise.all([loadPremarket(), getPipeline(), getAwards(), loadSystems().catch(function(){ return []; }), prDue]).then(function(res){
     if(MODE!=="today") return;
     var pms=res[0].filter(pmMatches), pipe=res[1]||[], aws=res[2]||[]; BIDS={}; pipe.forEach(function(p){ BIDS[p.id]=p; });
     var respondSoon=pms.filter(function(p){ return p.respond_by && new Date(p.respond_by).getTime()<=soon; }).sort(sortPm);
@@ -651,6 +775,8 @@ function renderToday(){
     var html=findBox()+'<div class="sub">What needs doing, in one place. Open <b>Our bids</b> to update a bid, or <b>New work</b> to browse everything open.</div>';
     html+=section("Overdue",overdue.length,overdue.map(dateCard).join(""),"Nothing overdue.");
     html+=section("Due in the next 7 days",week.length,week.map(dateCard).join(""),"Nothing due in the next 7 days.");
+    var fu=res[4]||[];
+    html+=section("Prime follow-ups due",fu.length,fu.map(function(f){ return '<div class="card" style="padding:12px 16px"><b>'+esc(f.supplier_name)+'</b> &middot; follow-up '+fmtDate(f.follow_up_due)+flagChip(f.follow_up_due)+'<div class="line hint" style="margin:2px 0 0">'+esc(f.status)+(f.contact_name?(' &middot; '+esc(f.contact_name)):'')+' &middot; update it under <b>Primes</b></div></div>'; }).join(""),"No prime follow-ups due.");
     html+=section("Award notices on tenders we worked on",newAw.length,newAw.map(function(a){ var p=byId[a.pipeline_id]||{}; var s=awardSummary([a])[0]; return '<div class="card" style="padding:12px 16px"><b>'+esc(p.title||"")+'</b><div class="line">Won by <b>'+esc(s.text)+'</b>'+(s.date?(' &middot; published '+fmtDate(s.date)):'')+(s.url?(' &middot; <a href="'+esc(s.url)+'" target="_blank" rel="noopener">notice</a>'):'')+'</div></div>'; }).join(""),"No new award notices in the last 14 days.");
     html+=section("New tenders we can bid for, since your last visit",newPrime.length,newPrime.map(card).join(""),"No new matches since your last visit. "+prime.length+" open under <b>New work</b>.");
     html+=section("Pre-market: respond soon",respondSoon.length,respondSoon.map(pmCard).join(""),"No matching pre-market notices close in the next "+CFG.todayDays+" days.");
@@ -1000,6 +1126,7 @@ function renderList(){
   if(MODE==="today"){ return renderToday(); }
   if(MODE==="premarket"){ return renderPremarket(); }
   if(MODE==="systems"){ return renderSystems(); }
+  if(MODE==="primes"){ return renderPrimes(); }
   if(MODE==="gaps"){ return renderGaps(); }
   if(MODE==="expiring"){ return renderExpiring(); }
   if(MODE==="check"){ return renderCheck(); }
