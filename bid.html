@@ -302,14 +302,32 @@ var STAGE_LABEL={deciding:"Deciding",watching:"Working on it",preparing:"Working
 function normStage(s){ return s==="watching"?"preparing":(s==="dropped"?"no-bid":(s||"preparing")); }
 function stageSelect(id,cur){ cur=normStage(cur); var h='<select data-pid="'+esc(id)+'" class="pstage" style="background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:6px 8px;font:inherit;font-size:14px">'; for(var i=0;i<STAGES.length;i++){ h+='<option value="'+STAGES[i][0]+'"'+(STAGES[i][0]===cur?" selected":"")+'>'+STAGES[i][1]+'</option>'; } return h+'</select>'; }
 function pipelineUpsert(key,fields){
-  // one row per tender: update the existing row if we already have it, otherwise create it
-  return fetch(SUPABASE_URL+"/rest/v1/pipeline?select=id&tender_id=eq."+encodeURIComponent(key),{headers:authHeaders()})
+  // one row per tender: update the existing row if we already have it, otherwise create it.
+  // The response carries .undo, a function that puts things back as they were (21 Dec 2026).
+  return fetch(SUPABASE_URL+"/rest/v1/pipeline?select=*&tender_id=eq."+encodeURIComponent(key),{headers:authHeaders()})
    .then(function(r){ return r.ok?r.json():[]; })
    .then(function(ex){
-     if(ex&&ex.length){ return pipelinePatch(ex[0].id,fields); }
+     if(ex&&ex.length){ var id=ex[0].id, prev=snap(ex[0],fields); return pipelinePatch(id,fields).then(function(r){ r.undo=function(){ return pipelinePatch(id,prev); }; return r; }); }
      fields.tender_id=key;
-     return fetch(SUPABASE_URL+"/rest/v1/pipeline",{method:"POST",headers:{"Content-Type":"application/json",apikey:ANON,Authorization:"Bearer "+ACCESS,Prefer:"return=minimal"},body:JSON.stringify(fields)});
+     return fetch(SUPABASE_URL+"/rest/v1/pipeline",{method:"POST",headers:{"Content-Type":"application/json",apikey:ANON,Authorization:"Bearer "+ACCESS,Prefer:"return=representation"},body:JSON.stringify(fields)})
+      .then(function(r){ if(!r.ok) return r; return r.clone().json().then(function(rows){ var id=rows&&rows[0]&&rows[0].id; if(id!=null) r.undo=function(){ return pipelineRemove(id); }; return r; }).catch(function(){ return r; }); });
    });
+}
+// Take a tracked row back off Our bids. If the database will not let us delete it, mark it Not for us instead.
+function pipelineRemove(id){
+  return fetch(SUPABASE_URL+"/rest/v1/pipeline?id=eq."+encodeURIComponent(id),{method:"DELETE",headers:{apikey:ANON,Authorization:"Bearer "+ACCESS,Prefer:"return=representation"}})
+   .then(function(r){ if(!r.ok) return pipelinePatch(id,{stage:"no-bid",next_date:null,next_action:null}); return r.json().then(function(rows){ return (rows&&rows.length)?r:pipelinePatch(id,{stage:"no-bid",next_date:null,next_action:null}); }); });
+}
+// ---- Undo (21 Dec 2026, Peter: "once you select something you can't change your mind") ----
+// Every status change, Track, Done, New date and Not pursuing can be put back for 10 minutes.
+var UNDO=null;
+function snap(p,fields){ var o={}; Object.keys(fields).forEach(function(k){ if(k==="updated_at") return; o[k]=(p&&p[k]!==undefined)?p[k]:null; }); return o; }
+function setUndo(text,run){ UNDO={text:text,run:run,at:Date.now()}; }
+function undoBar(){ if(!UNDO||Date.now()-UNDO.at>600000) return ''; return '<div class="card" id="undoBar" style="padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span>'+esc(UNDO.text)+'</span><button class="btn" id="undoBtn" style="margin-top:0">Undo</button></div>'; }
+function wireUndo(){ var b=document.getElementById("undoBtn"); if(!b) return; b.addEventListener("click",function(){ var u=UNDO; if(!u) return; b.disabled=true; b.textContent="Undoing…"; Promise.resolve(u.run()).then(function(r){ if(r&&r.ok===false) throw new Error(r.status); UNDO=null; renderList(); }).catch(function(){ b.disabled=false; b.textContent="Undo failed, try again"; }); }); }
+function inlineUndo(btn,run,label){
+  var u=document.createElement("button"); u.className="btn"; u.textContent="Undo"; u.style.marginLeft="6px"; btn.insertAdjacentElement("afterend",u);
+  u.addEventListener("click",function(){ u.disabled=true; u.textContent="Undoing…"; Promise.resolve(run()).then(function(r){ if(r&&r.ok===false) throw new Error(r.status); u.remove(); btn.disabled=false; btn.textContent=label; }).catch(function(){ u.disabled=false; u.textContent="Undo failed, try again"; }); });
 }
 function pipelineAdd(btn,id,stage){
   var t=null; for(var i=0;i<ALLROWS.length;i++){ if(String(ALLROWS[i].id)===String(id)){ t=ALLROWS[i]; break; } }
@@ -319,13 +337,14 @@ function pipelineAdd(btn,id,stage){
   if(!t && sr){ t={id:sr.id,title:sr.title,buyer_name:sr.buyer_name,source_url:sr.source_url,deadline_date:sr.deadline_date,value_max:sr.value_max,value_min:sr.value_min,value_known:(sr.value_max!=null||sr.value_min!=null)}; }
   if(!t){ return; }
   var applied=(stage==="submitted");
+  if(!btn.getAttribute("data-label")) btn.setAttribute("data-label",btn.textContent);
   btn.disabled=true; btn.textContent=applied?"Recording…":"Tracking…";
   var body={ title:t.title, buyer:t.buyer_name, value_text:money(t), source_url:t.source_url, deadline:(t.deadline_date?String(t.deadline_date).slice(0,10):null), stage:(stage||"preparing"), entity:"Edwards Bros" };
   if(pm){ body.portal="Find a Tender (pre-market)"; body.notes="Pre-market engagement"+(pm.notice_type?(" ("+pm.notice_type+")"):""); }
   if(sr){ body.title="Data cleanup lead: "+sr.title; body.notes=(sr.system_kind||"System")+" replacement. Not bidding for the software; offer data cleanup and migration. Ask whether it is inside the system contract."; }
   if(applied){ body.submitted_on=new Date().toISOString().slice(0,10); body.entity="Edwards Bros"; }
   pipelineUpsert(String(t.id),body)
-   .then(function(r){ btn.textContent=(r&&r.ok)?(applied?"Applied ✓":"Added to Our bids ✓"):(applied?"Record failed":"Not saved"); })
+   .then(function(r){ var label=btn.getAttribute("data-label")||(applied?"Mark as applied":"+ Track"); btn.textContent=(r&&r.ok)?(applied?"Applied ✓":"Added to Our bids ✓"):(applied?"Record failed":"Not saved"); if(r&&r.ok&&r.undo) inlineUndo(btn,r.undo,label); })
    .catch(function(){ btn.disabled=false; btn.textContent=applied?"Record failed":"Track failed"; });
 }
 function pipelinePatch(id,fields){
@@ -771,12 +790,12 @@ function renderToday(){
     var prime=bucketRows("primeable"), newPrime=prime.filter(isNew);
     function section(title,count,body,empty){ return '<h2 style="font-size:15px;margin:18px 0 8px">'+title+(count!=null?(' <span class="hint">('+count+')</span>'):'')+'</h2>'+(count?body:'<div class="hint" style="margin-bottom:8px">'+empty+'</div>'); }
     function dateCard(x){ var p=x.p, f=x.k.field; return '<div class="card" style="padding:12px 16px" data-dc="'+esc(p.id)+'|'+f+'"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div style="min-width:0"><b>'+esc(x.k.label.replace(/^Next: /,""))+'</b> &middot; '+fmtDate(x.k.date)+'<div class="line" style="margin:2px 0 0">'+(p.source_url?('<a href="'+esc(p.source_url)+'" target="_blank" rel="noopener">'+esc(p.title)+'</a>'):esc(p.title))+(p.buyer?(' &middot; '+esc(p.buyer)):'')+'</div></div>'+flagChip(x.k.date)+'</div>'
-  +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><button class="btn" data-dcdone style="margin-top:0">'+(f==="deadline"?'Submitted, mark Applied':'Done, clear it')+'</button><button class="btn" data-dcmove style="margin-top:0">New date</button><input type="date" data-dcdate style="display:none;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:6px 8px;font:inherit;font-size:14px"><button class="btn" data-dcopen style="margin-top:0">Open bid</button><span class="hint dcmsg"></span></div></div>'; }
-    var html=findBox()+'<div class="sub">What needs doing, in one place. Open <b>Our bids</b> to update a bid, or <b>New work</b> to browse everything open.</div>';
+  +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><button class="btn" data-dcdone style="margin-top:0">'+(f==="deadline"?'Submitted, mark Applied':'Done, clear it')+'</button><button class="btn" data-dcmove style="margin-top:0">New date</button><input type="date" data-dcdate style="display:none;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:6px 8px;font:inherit;font-size:14px"><button class="btn" data-dcopen style="margin-top:0">Open bid</button><button class="btn" data-dcdrop style="margin-top:0">Not pursuing</button><span class="hint dcmsg"></span></div></div>'; }
+    var html=undoBar()+findBox()+'<div class="sub">What needs doing, in one place. Open <b>Our bids</b> to update a bid, or <b>New work</b> to browse everything open.</div>';
     html+=section("Overdue",overdue.length,overdue.map(dateCard).join(""),"Nothing overdue.");
     html+=section("Due in the next 7 days",week.length,week.map(dateCard).join(""),"Nothing due in the next 7 days.");
     var fu=res[4]||[];
-    html+=section("Prime follow-ups due",fu.length,fu.map(function(f){ return '<div class="card" style="padding:12px 16px"><b>'+esc(f.supplier_name)+'</b> &middot; follow-up '+fmtDate(f.follow_up_due)+flagChip(f.follow_up_due)+'<div class="line hint" style="margin:2px 0 0">'+esc(f.status)+(f.contact_name?(' &middot; '+esc(f.contact_name)):'')+' &middot; update it under <b>Primes</b></div></div>'; }).join(""),"No prime follow-ups due.");
+    html+=section("Prime follow-ups due",fu.length,fu.map(function(f){ PRDUE[f.supplier_key]=f; return '<div class="card" style="padding:12px 16px" data-prdue="'+esc(f.supplier_key)+'"><b>'+esc(f.supplier_name)+'</b> &middot; follow-up '+fmtDate(f.follow_up_due)+flagChip(f.follow_up_due)+'<div class="line hint" style="margin:2px 0 0">'+esc(f.status)+(f.contact_name?(' &middot; '+esc(f.contact_name)):'')+' &middot; update it under <b>Primes</b></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><button class="btn" data-prclear style="margin-top:0">Done, clear it</button><button class="btn" data-prnot style="margin-top:0">Not for us</button><span class="hint prdmsg"></span></div></div>'; }).join(""),"No prime follow-ups due.");
     html+=section("Award notices on tenders we worked on",newAw.length,newAw.map(function(a){ var p=byId[a.pipeline_id]||{}; var s=awardSummary([a])[0]; return '<div class="card" style="padding:12px 16px"><b>'+esc(p.title||"")+'</b><div class="line">Won by <b>'+esc(s.text)+'</b>'+(s.date?(' &middot; published '+fmtDate(s.date)):'')+(s.url?(' &middot; <a href="'+esc(s.url)+'" target="_blank" rel="noopener">notice</a>'):'')+'</div></div>'; }).join(""),"No new award notices in the last 14 days.");
     html+=section("New tenders we can bid for, since your last visit",newPrime.length,newPrime.map(card).join(""),"No new matches since your last visit. "+prime.length+" open under <b>New work</b>.");
     html+=section("Pre-market: respond soon",respondSoon.length,respondSoon.map(pmCard).join(""),"No matching pre-market notices close in the next "+CFG.todayDays+" days.");
@@ -784,7 +803,7 @@ function renderToday(){
     var newSr=(res[3]||[]).filter(srNew);
     html+=section("System replacements: data cleanup leads",newSr.length,newSr.map(srCard).join(""),"None new since your last visit. "+(res[3]||[]).length+" in the last 90 days under <b>Advanced &rarr; System replacements</b>.");
     list.innerHTML=html;
-    wireTrackButtons(); wireFind(); wireDateCards(); wireSrButtons();
+    wireTrackButtons(); wireFind(); wireDateCards(); wireSrButtons(); wirePrDue(); wireUndo();
   }).catch(function(e){ list.innerHTML='<div class="state">Could not load today ('+esc(e.message)+').</div>'; });
 }
 function pick(o,path){ var p=path.split("."); for(var i=0;i<p.length;i++){ if(o==null) return null; o=o[p[i]]; } return o; }
@@ -951,7 +970,7 @@ function bidRow(p){
    +(p.notes?('<div class="b" style="margin-top:3px">'+esc(String(p.notes).slice(0,160))+(String(p.notes).length>160?'&hellip;':'')+'</div>'):'')+'</td>'
    +'<td>'+(live&&nr?('<div class="nw">'+fmtDate(nr.date)+'</div><div>'+flagChip(nr.date)+'</div>'):(n.date&&live?fmtDate(n.date):'<span class="b">&ndash;</span>'))+'</td>'
    +'<td class="'+(red?'od':'')+'">'+esc(live&&nr?nr.label.replace(/^Next: /,""):(n.action||""))+'</td>'
-   +'<td class="nw">'+stageSelect(p.id,st)+' <button class="btn" data-edit="'+esc(p.id)+'" style="margin-top:0">Edit</button><div class="hint bmsg" data-pid="'+esc(p.id)+'"></div></td></tr>'
+   +'<td class="nw">'+stageSelect(p.id,st)+' <button class="btn" data-edit="'+esc(p.id)+'" style="margin-top:0">Edit</button>'+(live?(' <button class="btn" data-drop="'+esc(p.id)+'" style="margin-top:6px">Not pursuing</button>'):(ARCH_ST.indexOf(st)>=0?(' <button class="btn" data-revive="'+esc(p.id)+'" style="margin-top:6px">Bring back</button>'):''))+'<div class="hint bmsg" data-pid="'+esc(p.id)+'"></div></td></tr>'
    +'<tr class="detrow" id="e-'+esc(p.id)+'" style="display:none"><td colspan="5">'+editForm(p)+'</td></tr>';
 }
 function editForm(p){
@@ -975,7 +994,11 @@ function editForm(p){
    +'<template class="subtpl">'+subRow({})+'</template></div>';
 }
 function wireBids(){
-  var sel=document.querySelectorAll("#list .pstage"); for(var i=0;i<sel.length;i++){(function(x){ x.addEventListener("change",function(){ var f={stage:x.value, next_date:null, next_action:null}; if(x.value==="submitted"&&!(BIDS[x.getAttribute("data-pid")]||{}).submitted_on) f.submitted_on=todayISO(); x.disabled=true; pipelinePatch(x.getAttribute("data-pid"),f).then(function(){ renderList(); }); }); })(sel[i]);}
+  function setStage(id,f,el){ var p=BIDS[id]||{}, prev=snap(p,f); if(el) el.disabled=true; return pipelinePatch(id,f).then(function(r){ if(!r.ok) throw new Error(r.status); setUndo((STAGE_LABEL[f.stage]||f.stage)+": "+(p.title||""),function(){ return pipelinePatch(id,prev); }); renderList(); }).catch(function(){ if(el) el.disabled=false; var m=document.querySelector('.bmsg[data-pid="'+id+'"]'); if(m) m.textContent="Not saved, try again"; }); }
+  var sel=document.querySelectorAll("#list .pstage"); for(var i=0;i<sel.length;i++){(function(x){ x.addEventListener("change",function(){ var id=x.getAttribute("data-pid"), f={stage:x.value, next_date:null, next_action:null}; if(x.value==="submitted"&&!(BIDS[id]||{}).submitted_on) f.submitted_on=todayISO(); setStage(id,f,x); }); })(sel[i]);}
+  document.querySelectorAll("#list .btn[data-drop]").forEach(function(b){ b.addEventListener("click",function(){ setStage(b.getAttribute("data-drop"),{stage:"not-pursuing",next_date:null,next_action:null},b); }); });
+  document.querySelectorAll("#list .btn[data-revive]").forEach(function(b){ b.addEventListener("click",function(){ setStage(b.getAttribute("data-revive"),{stage:"deciding"},b); }); });
+  wireUndo();
   var ed=document.querySelectorAll("#list .btn[data-edit]"); for(var j=0;j<ed.length;j++){(function(b){ b.addEventListener("click",function(){ var r=document.getElementById("e-"+b.getAttribute("data-edit")); var open=r.style.display==="none"; r.style.display=open?"table-row":"none"; b.textContent=open?"Close":"Edit"; }); })(ed[j]);}
   document.querySelectorAll("#list .edit").forEach(function(box){
     box.addEventListener("click",function(e){
@@ -1012,7 +1035,7 @@ function renderBids(){
     var arch=rows.filter(function(p){ return ARCH_ST.indexOf(normStage(p.stage))>=0||normStage(p.stage)==="won"; });
     var watch=rows.filter(function(p){ var s=normStage(p.stage); return s!=="approved" && (p.ocid||AWARDS[p.id]||p.submitted_on||["submitted","lost","won","not-pursuing"].indexOf(s)>=0); });
     function chip(v,label,n){ return '<button class="btn" data-bv="'+v+'" style="margin:0 6px 12px 0;'+(BIDVIEW===v?'background:var(--ink);color:var(--onink);border-color:var(--ink)':'')+'">'+label+' ('+n+')</button>'; }
-    var html=chip("live","Live",live.length)+chip("frameworks","Frameworks",fw.length)+chip("watching","Watching",watch.length)+chip("archive","Archive",arch.length);
+    var html=undoBar()+chip("live","Live",live.length)+chip("frameworks","Frameworks",fw.length)+chip("watching","Watching",watch.length)+chip("archive","Archive",arch.length);
     if(BIDVIEW==="live"){
       var red=live.filter(function(p){ var n=nearest(p); return n&&flagOf(n.date)==="red"; }).length;
       html+='<div class="sub">'+live.length+' live bid'+(live.length===1?'':'s')+(red?(' &middot; <b style="color:var(--hard)">'+red+' due within 3 days or overdue</b>'):'')+'. Red is within 3 days, amber within 7. Flags clear once a bid is marked Applied. <button class="btn" id="icsBtn" style="margin:0 0 0 6px">Add all dates to my calendar</button></div>'
@@ -1036,11 +1059,23 @@ function renderBids(){
 }
 
 // Today: clear a date that's done or no longer relevant, move it, or jump to the bid (Tammy, 30 Nov)
+var PRDUE={};
+function primePatch(key,f){ f.updated_at=new Date().toISOString(); return fetch(SUPABASE_URL+"/rest/v1/prime_tracker?supplier_key=eq."+encodeURIComponent(key),{method:"PATCH",headers:{"Content-Type":"application/json",apikey:ANON,Authorization:"Bearer "+ACCESS,Prefer:"return=minimal"},body:JSON.stringify(f)}); }
+function wirePrDue(){
+  document.querySelectorAll("#list [data-prdue]").forEach(function(c){
+    var key=c.getAttribute("data-prdue"), p=PRDUE[key]||{}, msg=c.querySelector(".prdmsg");
+    function save(f,done){ var prev=snap(p,f); msg.textContent="Saving…"; c.querySelectorAll("button").forEach(function(b){b.disabled=true;});
+      primePatch(key,f).then(function(r){ if(!r.ok) throw new Error(r.status); setUndo(done+": "+(p.supplier_name||""),function(){ return primePatch(key,prev); }); renderToday(); })
+       .catch(function(e){ msg.textContent="Not saved ("+e.message+")"; c.querySelectorAll("button").forEach(function(b){b.disabled=false;}); }); }
+    c.querySelector("[data-prclear]").addEventListener("click",function(){ save({follow_up_due:null},"Follow-up cleared"); });
+    c.querySelector("[data-prnot]").addEventListener("click",function(){ save({status:"not for us",follow_up_due:null},"Marked Not for us"); });
+  });
+}
 function wireDateCards(){
   document.querySelectorAll("#list [data-dc]").forEach(function(c){
     var pr=c.getAttribute("data-dc").split("|"), id=pr[0], field=pr[1], msg=c.querySelector(".dcmsg");
-    function save(f,done){ msg.textContent="Saving…"; c.querySelectorAll("button").forEach(function(b){b.disabled=true;});
-      pipelinePatch(id,f).then(function(r){ if(r.ok){ msg.textContent=done; setTimeout(renderToday,500); } else { msg.textContent="Not saved ("+r.status+")"; c.querySelectorAll("button").forEach(function(b){b.disabled=false;}); } })
+    function save(f,done){ var prev=snap(BIDS[id]||{},f), title=(BIDS[id]||{}).title||""; msg.textContent="Saving…"; c.querySelectorAll("button").forEach(function(b){b.disabled=true;});
+      pipelinePatch(id,f).then(function(r){ if(r.ok){ setUndo(done+": "+title,function(){ return pipelinePatch(id,prev); }); renderToday(); } else { msg.textContent="Not saved ("+r.status+")"; c.querySelectorAll("button").forEach(function(b){b.disabled=false;}); } })
        .catch(function(){ msg.textContent="Not saved"; c.querySelectorAll("button").forEach(function(b){b.disabled=false;}); }); }
     c.querySelector("[data-dcdone]").addEventListener("click",function(){
       if(field==="deadline"){ var p=BIDS[id]||{}; var f={stage:"submitted",next_date:null,next_action:null}; if(!p.submitted_on) f.submitted_on=todayISO(); return save(f,"Marked Applied"); }
@@ -1048,6 +1083,7 @@ function wireDateCards(){
     var inp=c.querySelector("[data-dcdate]");
     c.querySelector("[data-dcmove]").addEventListener("click",function(){ inp.style.display="inline-block"; inp.focus(); if(inp.showPicker){ try{inp.showPicker();}catch(x){} } });
     inp.addEventListener("change",function(){ if(!inp.value) return; var f={}; f[field]=inp.value; save(f,"Moved to "+fmtDate(inp.value)); });
+    c.querySelector("[data-dcdrop]").addEventListener("click",function(){ save({stage:"not-pursuing",next_date:null,next_action:null},"Moved to Not pursuing"); });
     c.querySelector("[data-dcopen]").addEventListener("click",function(){ BIDVIEW="live"; setMode("bids"); setTimeout(function(){ var b=document.querySelector('button[data-edit="'+id+'"]'); if(b){ b.click(); b.scrollIntoView({block:"center"}); } },900); });
   });
 }
@@ -1093,7 +1129,7 @@ function slSetStatus(sel){
   if(x.kind==="Early chat with buyer"){ f.portal="Find a Tender (pre-market)"; f.notes="Pre-market engagement"; }
   sel.disabled=true; if(msg) msg.textContent="Saving…";
   pipelineUpsert(String(x.feedId),f)
-   .then(function(r){ if(r&&r.ok===false) throw new Error(r.status); if(msg) msg.textContent=(st==="no-bid"?"Hidden":"Moved to Our bids"); setTimeout(renderShortlist,700); })
+   .then(function(r){ if(r&&r.ok===false) throw new Error(r.status); if(r&&r.undo) setUndo((st==="no-bid"?"Hidden":"Moved to Our bids")+": "+x.title,r.undo); if(msg) msg.textContent=(st==="no-bid"?"Hidden":"Moved to Our bids"); setTimeout(renderShortlist,700); })
    .catch(function(){ sel.disabled=false; if(msg) msg.textContent="Not saved, try again"; });
 }
 function renderShortlist(){
@@ -1112,10 +1148,10 @@ function renderShortlist(){
     items.sort(function(a,b){ return String(a.due||"9999").localeCompare(String(b.due||"9999")); });
     var fresh=items.filter(function(x){return x.isNew;}), older=items.filter(function(x){return !x.isNew;});
     function head(t,n){ return '<h2 style="font-size:18px;margin:18px 0 6px">'+t+' <span class="hint" style="font-weight:400">('+n+')</span></h2>'; }
-    var html='<div class="sub">Tenders that fit us, soonest deadline first. Anything already in Our bids is left out. Set a status to move it to Our bids, or <b>Not for us</b> to hide it. &ldquo;Early chat with buyer&rdquo; means the buyer wants suppliers&rsquo; views before tendering: free to answer.</div>'
+    var html=undoBar()+'<div class="sub">Tenders that fit us, soonest deadline first. Anything already in Our bids is left out. Set a status to move it to Our bids, or <b>Not for us</b> to hide it. &ldquo;Early chat with buyer&rdquo; means the buyer wants suppliers&rsquo; views before tendering: free to answer.</div>'
       +head("New this week",fresh.length)+(fresh.length?slTable(fresh):'<div class="state">Nothing new this week yet. New work arrives each morning.</div>')
       +head("Earlier, still open",older.length)+(older.length?slTable(older):'<div class="state">Nothing else open.</div>');
-    list.innerHTML=html; wireTrackButtons();
+    list.innerHTML=html; wireTrackButtons(); wireUndo();
     var ss=document.querySelectorAll(".slst"); for(var i=0;i<ss.length;i++){(function(x){x.addEventListener("change",function(){slSetStatus(x);});})(ss[i]);}
   }).catch(function(e){ list.innerHTML='<div class="state">Could not load ('+esc(e.message)+').</div>'; });
 }
