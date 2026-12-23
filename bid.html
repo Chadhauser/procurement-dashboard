@@ -26,7 +26,7 @@ h1{font-size:26px;margin:0 0 4px}.sub{color:var(--dim);font-size:14px;margin-bot
 .box{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13px}
 .det{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.5}
 .det h4{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin:12px 0 4px}.det h4:first-child{margin-top:0}
-.det .dt{display:grid;grid-template-columns:max-content 1fr;gap:3px 12px}.det .dt b{font-weight:600}
+.det .dt,.slt .dt{display:grid;grid-template-columns:max-content 1fr;gap:3px 12px}.det .dt b{font-weight:600}
 .det .desc{white-space:pre-wrap;max-height:260px;overflow:auto}
 .find{display:flex;gap:8px;margin:0 0 14px}.find input{flex:1;min-width:0;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 11px;font:inherit;font-size:14px}
 .v{font-weight:700;font-size:14px}.v.bid{color:var(--match)}.v.prime{color:var(--match)}.v.sub{color:var(--sub)}.v.watch{color:var(--build)}.v.nobid{color:var(--hard)}
@@ -100,18 +100,23 @@ var ANON="sb_publishable_J77Yt-cHJ5M9plyww-UFdg_8IBds-MI"; // publishable key (l
 
 // ---- Editable settings ----
 var CFG={
-  capGBP:90000,
+  capGBP:90000,          // above this a tender is still shown, marked OVER £90K (23 Dec 2026: flagged, not dropped)
+  flagCapGBP:500000,     // Tammy 10 Nov: cap at about £500k. Over this it is not shown as one to bid for
   categories:["consulting","professional_services","accounting","data_services","software","cyber"],
   minWorkingDays:10,
   frameworksWeAreOn:["bloom"],
   subCategories:[ {re:/tree works|arboricultur|grounds maintenance|landscap|grass cutting|hedge|verge|green space/i, name:"grounds maintenance", sub:"none yet"} ],
-  profile:{ piHeld:1000000, heldAccreditations:["cyber essentials"] },
+  profile:{ piHeld:1000000, liabilityHeld:10000000, heldAccreditations:["cyber essentials"] },
   soldConsulting:/project management|programme management|pmo|contract management|commercial management|procurement support|bid support|business case/i,
-  notSoldConsulting:/evaluation|research|survey|organisational development|training design|strategy|policy|feasibility|environmental assessment/i,
+  notSoldConsulting:/evaluation|research|survey|feasibility|environmental assessment/i,
   // R8.2: what we sell or can prime, for tenders tagged PROFESSIONAL SERVICES or SOFTWARE (one list, used by the screen)
   soldAny:/project management|programme management|pmo|contract management|commercial management|procurement (support|consultancy|services)|bid (support|writing|management)|business case|monitoring officer|project supervision|project monitoring|energy (efficiency|project)|renewable|net zero project|internal audit|audit services|grounds maintenance|land management|estate management|cyber security|cyber essentials/i,
+  // 23 Dec 2026 (Tammy: tenders ingested and not flagged): cyber, AI and data, training, workshops and consultancy count whatever category
+  // the classifier gave. wideNope keeps out the trades and clinical work that also use those words.
+  wide:/\bcyber|penetration test|\bpen test|information (security|governance)|artificial intelligence|\bA\.?I\.?\b|automation|data (analysis|analytics|quality|cleans|migration|strategy|protection)|\btraining\b|\bworkshops?\b|facilitat(ion|or)|masterclass|e-?learning|consultan(cy|ts?)\b|\badvis(ory|er|or)s?\b|business support|programme support/i,
+  wideNope:/architect|structural|civil engineer|mechanical|electrical|quantity survey|building survey|surveyor|highways?\b|geotechnic|ecolog|arboricult|town planning|clinical|medical|nursing|surg|dental|patient|occupational health|locum|recruitment|agency staff|apprentice|driv(er|ing)|fitness|sports? coach|swimming|first aid|manual handling|dog |firearms|vehicle|aircraft|flight|pilot|simulator|legal (services|advice)|solicitor|pension|treasury advis|catering|cleaning|construction works|refurbish|demolition|asbestos/i,
   // R8.2: never primeable, whatever the category tag says
-  notSoldGoods:/training courses?|accredited training|certification|city ?& ?guilds|licen[cs]es?\b|licen[cs]ing|subscriptions?|resale|reseller|supply (and|&) deliver/i,
+  notSoldGoods:/city ?& ?guilds|awarding body|licen[cs]es?\b|licen[cs]ing|subscriptions?|resale|reseller|supply (and|&) deliver/i,
   checkedCategories:["professional_services","software","cyber"],
   // PassCyber (Tammy 10 Nov): cyber work counts as ours even when the classifier calls it consulting
   cyberMatch:/cyber ?essentials|cyber ?security|cyber ?resilience|penetration test|pen test|information security|72800000|80533100/i,
@@ -167,8 +172,10 @@ function isDpsRow(t){ return t.is_dps===true || /dynamic purchasing system|dynam
 function classify(t){
   var tags=[], reasons=[], amber=[];
   if(isFrameworkOrDps(t)){ return {bucket:"frameworks", tags:[], reasons:[], amber:[], sub:null, scopeLabel:null}; }
-  if(t.value_known===false){ reasons.push("value unknown"); tags.push("VALUE UNKNOWN"); }
-  else { var cap=(WHATIF_CAP||CFG.capGBP); var v=val(t); if(v!=null && v>cap){ reasons.push("over £"+Math.round(cap/1000)+"k"); tags.push("OVER CAP"); } }
+  // 23 Dec 2026: no published value is shown and marked, never dropped; there is no lower limit.
+  var v=val(t);
+  if(t.value_known===false||v==null){ amber.push("VALUE NOT STATED"); }
+  else { var cap=(WHATIF_CAP||CFG.flagCapGBP); if(v>cap){ reasons.push("over £"+Math.round(cap/1000)+"k"); tags.push("OVER CAP"); } else if(v>CFG.capGBP){ amber.push("OVER £"+Math.round(CFG.capGBP/1000)+"K"); } }
   if(t.buyer_type==="private"){ reasons.push("not a public buyer"); tags.push("NOT A PUBLIC BUYER"); }
   else if(t.buyer_type==="unsure"){ amber.push("CHECK BUYER"); }
   if(t.nation==="Overseas"){ reasons.push("overseas delivery"); tags.push("OVERSEAS DELIVERY"); }
@@ -187,11 +194,14 @@ function classify(t){
     else { ours=true; scopeLabel="Consulting — check scope"; amber.push("CHECK SCOPE"); }
   }
   var ttext=((t.title||"")+" "+(t.description||""));
+  var wideHit=CFG.wide.test(t.title||"") && !CFG.wideNope.test(t.title||"") && !(t.cls_category==="consulting"&&ours===false);
   if(CFG.notSoldGoods.test(t.title||"")||CFG.softwareBuy.test(t.title||"")){ ours=false; scopeLabel="Goods, licences or training"; }
   else if(CFG.checkedCategories.indexOf(t.cls_category)>=0){
     if(CFG.soldAny.test(ttext)){ ours=true; scopeLabel="Matches what we sell"; }
+    else if(wideHit){ ours=true; scopeLabel="Cyber, AI, training or consultancy"; }
     else { ours=false; scopeLabel="Generic "+String(t.cls_category).replace(/_/g," "); }
   }
+  else if(!ours && wideHit){ ours=true; scopeLabel="Cyber, AI, training or consultancy"; }
   var sub = (t.category==="grounds_maintenance") ? CFG.subCategories[0] : null;
   if(gatesPass && ours) return {bucket:"primeable", tags:tags, reasons:reasons, amber:amber, sub:null, scopeLabel:scopeLabel};
   if(gatesPass && sub) return {bucket:"needssub", tags:tags, reasons:reasons, amber:amber, sub:sub, scopeLabel:scopeLabel};
@@ -329,6 +339,27 @@ function inlineUndo(btn,run,label){
   var u=document.createElement("button"); u.className="btn"; u.textContent="Undo"; u.style.marginLeft="6px"; btn.insertAdjacentElement("afterend",u);
   u.addEventListener("click",function(){ u.disabled=true; u.textContent="Undoing…"; Promise.resolve(run()).then(function(r){ if(r&&r.ok===false) throw new Error(r.status); u.remove(); btn.disabled=false; btn.textContent=label; }).catch(function(){ u.disabled=false; u.textContent="Undo failed, try again"; }); });
 }
+// 23 Dec 2026 (Tammy): "not bidding" asks why, one tap. The reason is kept with the bid (Archive) and teaches the prescreen.
+var WHY=["Not our kind of work","Too big for us","Too small to be worth it","Cannot meet a requirement","Not enough time","Too far away","Current supplier will win","Price too low"];
+function askWhy(title){
+  return new Promise(function(done){
+    var d=document.createElement("div"); d.id="whyBox"; d.setAttribute("role","dialog"); d.setAttribute("aria-modal","true"); d.setAttribute("aria-label","Why are we not bidding?");
+    d.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50;padding:12px";
+    d.innerHTML='<div class="card" style="max-width:460px;width:100%;margin:0;max-height:90vh;overflow:auto"><h3 style="margin-top:0">Why are we not bidding?</h3><div class="line">'+esc(title||"")+'</div>'
+      +WHY.map(function(w){ return '<button class="btn" data-why="'+esc(w)+'" style="display:block;width:100%;text-align:left;padding:11px 12px">'+esc(w)+'</button>'; }).join("")
+      +'<input id="whyText" placeholder="Or type a reason" style="width:100%;margin-top:8px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:10px;font:inherit;font-size:16px">'
+      +'<div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="whyGo">Save</button><button class="btn" id="whyNo">Cancel, keep it</button></div></div>';
+    function end(v){ document.removeEventListener("keydown",key); d.remove(); done(v); }
+    function key(e){ if(e.key==="Escape") end(null); }
+    document.addEventListener("keydown",key); document.body.appendChild(d);
+    d.querySelectorAll("[data-why]").forEach(function(b){ b.addEventListener("click",function(){ end(b.getAttribute("data-why")); }); });
+    d.querySelector("#whyGo").addEventListener("click",function(){ var t=d.querySelector("#whyText").value.trim(); if(t) end(t); else d.querySelector("#whyText").focus(); });
+    d.querySelector("#whyNo").addEventListener("click",function(){ end(null); });
+    d.querySelector("[data-why]").focus();
+  });
+}
+function isNo(st){ return st==="no-bid"||st==="not-pursuing"; }
+function withWhy(old,why){ return "Not bidding: "+why+(old&&String(old).indexOf("Not bidding: ")!==0?(". "+old):""); }
 function pipelineAdd(btn,id,stage){
   var t=null; for(var i=0;i<ALLROWS.length;i++){ if(String(ALLROWS[i].id)===String(id)){ t=ALLROWS[i]; break; } }
   var pm=null; if(!t){ for(var i2=0;i2<PMROWS.length;i2++){ if(String(PMROWS[i2].id)===String(id)){ pm=PMROWS[i2]; break; } } }
@@ -472,7 +503,7 @@ function runSelfTest(){
 function renderGaps(){
   var btns=document.querySelectorAll("#tabs button"); for(var j=0;j<btns.length;j++){ btns[j].classList.toggle("on", btns[j].getAttribute("data-m")===MODE); }
   var scope=(ALLROWS||[]).filter(function(t){ return (CFG.categories.indexOf(t.cls_category)>=0 || t.category==="grounds_maintenance") && t.nation==="England" && t.buyer_type!=="private"; });
-  var n=scope.length, reasons={"OVER CAP":0,"VALUE UNKNOWN":0,"FRAMEWORK / DPS":0,"CHECK BUYER":0}, under150=0, under250=0, shortWin=0, seenLate=0, windows=[];
+  var n=scope.length, reasons={"OVER CAP":0,"VALUE NOT STATED":0,"FRAMEWORK / DPS":0,"CHECK BUYER":0}, under150=0, under250=0, shortWin=0, seenLate=0, windows=[];
   scope.forEach(function(t){ var c=classify(t); c.tags.forEach(function(tg){ if(reasons.hasOwnProperty(tg)) reasons[tg]++; }); (c.amber||[]).forEach(function(tg){ if(reasons.hasOwnProperty(tg)) reasons[tg]++; });
     var v=val(t); if(t.value_known!==false && v!=null && v>CFG.capGBP){ if(v<=150000) under150++; if(v<=250000) under250++; }
     var wl=workingDays(t.deadline_date), wo=wdBetween(t.published_date,t.deadline_date); if(wo!=null) windows.push(wo);
@@ -497,8 +528,8 @@ function renderGaps(){
      function bump(label,ttl){ if(!tally[label]) tally[label]={c:0,t:[]}; tally[label].c++; if(tally[label].t.length<6) tally[label].t.push(ttl); }
      var listing=rows.map(function(a){ return '<div class="fl fl-na"><b>'+esc(a.title||"(untitled)")+'</b> <button class="btn" data-del="'+esc(a.id)+'" style="margin:0 0 0 8px;padding:2px 8px">remove</button></div>'; }).join("");
      rows.forEach(function(a){ var rq=a.requirements||{}, ttl=a.title||"(untitled)";
-       if(rq.public_liability&&rq.public_liability.required) bump("Public liability (we hold none)",ttl);
-       if(rq.employers_liability&&rq.employers_liability.required) bump("Employers liability (we hold none)",ttl);
+       if(rq.public_liability&&rq.public_liability.required&&parseLimit(rq.public_liability.limit)>CFG.profile.liabilityHeld) bump("Public liability above our £10m",ttl);
+       if(rq.employers_liability&&rq.employers_liability.required&&parseLimit(rq.employers_liability.limit)>CFG.profile.liabilityHeld) bump("Employers liability above our £10m",ttl);
        if(rq.professional_indemnity&&rq.professional_indemnity.required&&parseLimit(rq.professional_indemnity.limit)>CFG.profile.piHeld) bump("PI above our £1m",ttl);
        (rq.accreditations||[]).forEach(function(ac){ if(CFG.profile.heldAccreditations.indexOf(String(ac).toLowerCase())<0) bump(String(ac),ttl); });
        if(rq.references&&rq.references.required) bump("Comparable references (we have none public-sector)",ttl);
@@ -790,7 +821,7 @@ function renderToday(){
     var prime=bucketRows("primeable"), newPrime=prime.filter(isNew);
     function section(title,count,body,empty){ return '<h2 style="font-size:15px;margin:18px 0 8px">'+title+(count!=null?(' <span class="hint">('+count+')</span>'):'')+'</h2>'+(count?body:'<div class="hint" style="margin-bottom:8px">'+empty+'</div>'); }
     function dateCard(x){ var p=x.p, f=x.k.field; return '<div class="card" style="padding:12px 16px" data-dc="'+esc(p.id)+'|'+f+'"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div style="min-width:0"><b>'+esc(x.k.label.replace(/^Next: /,""))+'</b> &middot; '+fmtDate(x.k.date)+'<div class="line" style="margin:2px 0 0">'+(p.source_url?('<a href="'+esc(p.source_url)+'" target="_blank" rel="noopener">'+esc(p.title)+'</a>'):esc(p.title))+(p.buyer?(' &middot; '+esc(p.buyer)):'')+'</div></div>'+flagChip(x.k.date)+'</div>'
-  +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><button class="btn" data-dcdone style="margin-top:0">'+(f==="deadline"?'Submitted, mark Applied':'Done, clear it')+'</button><button class="btn" data-dcmove style="margin-top:0">New date</button><input type="date" data-dcdate style="display:none;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:6px 8px;font:inherit;font-size:14px"><button class="btn" data-dcopen style="margin-top:0">Open bid</button><button class="btn" data-dcdrop style="margin-top:0">Not pursuing</button><span class="hint dcmsg"></span></div></div>'; }
+  +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><button class="btn" data-dcdone style="margin-top:0">'+(f==="deadline"?'Submitted, mark Applied':'Done, clear it')+'</button><button class="btn" data-dcmove style="margin-top:0">New date</button><input type="date" data-dcdate style="display:none;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:6px 8px;font:inherit;font-size:14px"><button class="btn" data-dcopen style="margin-top:0">Open bid</button><button class="btn" data-dcdrop style="margin-top:0">Not bidding</button><span class="hint dcmsg"></span></div></div>'; }
     var html=undoBar()+findBox()+'<div class="sub">What needs doing, in one place. Open <b>Our bids</b> to update a bid, or <b>New work</b> to browse everything open.</div>';
     html+=section("Overdue",overdue.length,overdue.map(dateCard).join(""),"Nothing overdue.");
     html+=section("Due in the next 7 days",week.length,week.map(dateCard).join(""),"Nothing due in the next 7 days.");
@@ -913,7 +944,7 @@ function runFind(q){
 
 // ---- Our bids / New work / Search (Tammy's fix list, 10 Nov) ----------------------------------------------
 var SLITEMS={}, BIDS={};
-var SL_STATUS=[["","Not started"],["deciding","Deciding"],["preparing","Working on it"],["submitted","Applied"],["no-bid","Not for us"]];
+var SL_STATUS=[["","Not started"],["deciding","Deciding"],["preparing","Working on it"],["submitted","Applied"],["no-bid","Not bidding"]];
 var BADGE={"":["Not started","var(--chip)","var(--dim)"],deciding:["Deciding","rgba(59,82,192,.12)","var(--sub)"],preparing:["Working on it","rgba(176,120,0,.14)","var(--build)"],submitted:["Applied","rgba(13,116,102,.14)","var(--eb)"],approved:["On the list","rgba(59,82,192,.14)","var(--sub)"],won:["Won","rgba(27,127,71,.16)","var(--match)"],lost:["Lost","var(--chip)","var(--dim)"],"not-pursuing":["Not pursuing","var(--chip)","var(--dim)"],"no-bid":["Not for us","var(--chip)","var(--dim)"]};
 function slBadge(st){ var m=BADGE[st]||BADGE[""]; return '<span style="display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:'+m[1]+';color:'+m[2]+'">'+m[0]+'</span>'; }
 function todayISO(){ return new Date().toISOString().slice(0,10); }
@@ -970,7 +1001,7 @@ function bidRow(p){
    +(p.notes?('<div class="b" style="margin-top:3px">'+esc(String(p.notes).slice(0,160))+(String(p.notes).length>160?'&hellip;':'')+'</div>'):'')+'</td>'
    +'<td>'+(live&&nr?('<div class="nw">'+fmtDate(nr.date)+'</div><div>'+flagChip(nr.date)+'</div>'):(n.date&&live?fmtDate(n.date):'<span class="b">&ndash;</span>'))+'</td>'
    +'<td class="'+(red?'od':'')+'">'+esc(live&&nr?nr.label.replace(/^Next: /,""):(n.action||""))+'</td>'
-   +'<td class="nw">'+stageSelect(p.id,st)+' <button class="btn" data-edit="'+esc(p.id)+'" style="margin-top:0">Edit</button>'+(live?(' <button class="btn" data-drop="'+esc(p.id)+'" style="margin-top:6px">Not pursuing</button>'):(ARCH_ST.indexOf(st)>=0?(' <button class="btn" data-revive="'+esc(p.id)+'" style="margin-top:6px">Bring back</button>'):''))+'<div class="hint bmsg" data-pid="'+esc(p.id)+'"></div></td></tr>'
+   +'<td class="nw">'+stageSelect(p.id,st)+' <button class="btn" data-edit="'+esc(p.id)+'" style="margin-top:0">Edit</button>'+(live?(' <button class="btn" data-drop="'+esc(p.id)+'" style="margin-top:6px">Not bidding</button>'):(ARCH_ST.indexOf(st)>=0?(' <button class="btn" data-revive="'+esc(p.id)+'" style="margin-top:6px">Bring back</button>'):''))+'<div class="hint bmsg" data-pid="'+esc(p.id)+'"></div></td></tr>'
    +'<tr class="detrow" id="e-'+esc(p.id)+'" style="display:none"><td colspan="5">'+editForm(p)+'</td></tr>';
 }
 function editForm(p){
@@ -995,8 +1026,9 @@ function editForm(p){
 }
 function wireBids(){
   function setStage(id,f,el){ var p=BIDS[id]||{}, prev=snap(p,f); if(el) el.disabled=true; return pipelinePatch(id,f).then(function(r){ if(!r.ok) throw new Error(r.status); setUndo((STAGE_LABEL[f.stage]||f.stage)+": "+(p.title||""),function(){ return pipelinePatch(id,prev); }); renderList(); }).catch(function(){ if(el) el.disabled=false; var m=document.querySelector('.bmsg[data-pid="'+id+'"]'); if(m) m.textContent="Not saved, try again"; }); }
-  var sel=document.querySelectorAll("#list .pstage"); for(var i=0;i<sel.length;i++){(function(x){ x.addEventListener("change",function(){ var id=x.getAttribute("data-pid"), f={stage:x.value, next_date:null, next_action:null}; if(x.value==="submitted"&&!(BIDS[id]||{}).submitted_on) f.submitted_on=todayISO(); setStage(id,f,x); }); })(sel[i]);}
-  document.querySelectorAll("#list .btn[data-drop]").forEach(function(b){ b.addEventListener("click",function(){ setStage(b.getAttribute("data-drop"),{stage:"not-pursuing",next_date:null,next_action:null},b); }); });
+  function setNo(id,st,el,cancel){ var p=BIDS[id]||{}; askWhy(p.title).then(function(w){ if(w) setStage(id,{stage:st,next_date:null,next_action:null,feedback:withWhy(p.feedback,w)},el); else if(cancel) cancel(); }); }
+  var sel=document.querySelectorAll("#list .pstage"); for(var i=0;i<sel.length;i++){(function(x){ x.addEventListener("change",function(){ var id=x.getAttribute("data-pid"), f={stage:x.value, next_date:null, next_action:null}; if(isNo(x.value)){ setNo(id,x.value,x,function(){ x.value=normStage((BIDS[id]||{}).stage); }); return; } if(x.value==="submitted"&&!(BIDS[id]||{}).submitted_on) f.submitted_on=todayISO(); setStage(id,f,x); }); })(sel[i]);}
+  document.querySelectorAll("#list .btn[data-drop]").forEach(function(b){ b.addEventListener("click",function(){ setNo(b.getAttribute("data-drop"),"not-pursuing",b); }); });
   document.querySelectorAll("#list .btn[data-revive]").forEach(function(b){ b.addEventListener("click",function(){ setStage(b.getAttribute("data-revive"),{stage:"deciding"},b); }); });
   wireUndo();
   var ed=document.querySelectorAll("#list .btn[data-edit]"); for(var j=0;j<ed.length;j++){(function(b){ b.addEventListener("click",function(){ var r=document.getElementById("e-"+b.getAttribute("data-edit")); var open=r.style.display==="none"; r.style.display=open?"table-row":"none"; b.textContent=open?"Close":"Edit"; }); })(ed[j]);}
@@ -1019,7 +1051,17 @@ function wireBids(){
   wireApp();
 }
 function bidsTable(rows,head){ return '<table class="slt"><colgroup><col style="width:140px"><col><col style="width:150px"><col style="width:26%"><col style="width:240px"></colgroup><thead><tr><th>Status</th><th>Bid</th><th>Next date</th><th>Next action</th><th>'+(head||'Change status')+'</th></tr></thead><tbody>'+rows.map(bidRow).join("")+'</tbody></table>'; }
-function getAwards(){ return fetch(SUPABASE_URL+"/rest/v1/v_pipeline_awards?select=pipeline_id,source,source_url,published_date,awards&order=published_date.desc",{headers:authHeaders()}).then(function(r){ return r.ok?r.json():[]; }).catch(function(){ return []; }); }
+function getAwards(){ return fetch(SUPABASE_URL+"/rest/v1/v_pipeline_awards?select=pipeline_id,source,source_url,published_date,awards&order=published_date.desc",{headers:authHeaders()}).then(function(r){ return r.ok?r.json():[]; }).then(addPrices).catch(function(){ return []; }); }
+// Find a Tender often puts the price on the contract, not the award: fill it in from there.
+function addPrices(rows){
+  function bare(a){ return !!a.source_url && (Array.isArray(a.awards)?a.awards:[]).some(function(x){ return !(x&&x.value&&x.value.amount!=null); }); }
+  var need=(rows||[]).filter(bare).slice(0,40); if(!need.length) return rows||[];
+  var q=need.map(function(a){ return '"'+String(a.source_url).replace(/"/g,"")+'"'; }).join(",");
+  return fetch(SUPABASE_URL+"/rest/v1/tenders?select=source_url,contracts:raw->contracts&source_url=in.("+encodeURIComponent(q)+")",{headers:authHeaders()}).then(function(r){ return r.ok?r.json():[]; }).then(function(cs){
+    var by={}; cs.forEach(function(c){ by[c.source_url]=arr(c.contracts); });
+    need.forEach(function(a){ a.awards.forEach(function(x){ if(x.value&&x.value.amount!=null) return; var c=(by[a.source_url]||[]).filter(function(k){ return k&&k.awardID===x.id&&k.value; })[0]; if(c) x.value={amount:c.value.amount!=null?c.value.amount:c.value.amountGross,currency:c.value.currency}; }); });
+    return rows; }).catch(function(){ return rows; });
+}
 function awardSummary(rows){
   // one line per award notice: supplier(s), value, date
   return rows.map(function(a){ var aw=Array.isArray(a.awards)?a.awards:[]; var parts=aw.map(function(x){ var sup=(x.suppliers||[]).map(function(s){return s.name;}).filter(Boolean).join(", "); var v=x.value&&x.value.amount!=null?("£"+Number(x.value.amount).toLocaleString("en-GB")):"value not published"; return (sup||"supplier not named")+" · "+v; });
@@ -1033,7 +1075,8 @@ function renderBids(){
     var live=rows.filter(function(p){ return LIVE_ST.indexOf(normStage(p.stage))>=0; });
     var fw=rows.filter(function(p){ return normStage(p.stage)==="approved"; });
     var arch=rows.filter(function(p){ return ARCH_ST.indexOf(normStage(p.stage))>=0||normStage(p.stage)==="won"; });
-    var watch=rows.filter(function(p){ var s=normStage(p.stage); return s!=="approved" && (p.ocid||AWARDS[p.id]||p.submitted_on||["submitted","lost","won","not-pursuing"].indexOf(s)>=0); });
+    // 23 Dec 2026: every tender she has marked, whatever the status; ones with a winner first
+    var watch=rows.filter(function(p){ return normStage(p.stage)!=="approved"; }).sort(function(a,b){ return (AWARDS[b.id]?1:0)-(AWARDS[a.id]?1:0); });
     function chip(v,label,n){ return '<button class="btn" data-bv="'+v+'" style="margin:0 6px 12px 0;'+(BIDVIEW===v?'background:var(--ink);color:var(--onink);border-color:var(--ink)':'')+'">'+label+' ('+n+')</button>'; }
     var html=undoBar()+chip("live","Live",live.length)+chip("frameworks","Frameworks",fw.length)+chip("watching","Watching",watch.length)+chip("archive","Archive",arch.length);
     if(BIDVIEW==="live"){
@@ -1047,10 +1090,10 @@ function renderBids(){
       html+='<div class="sub">Frameworks and DPS we are approved on. Call-offs usually arrive as invitations through the portal, or as direct awards, and are often not published. Record the portal and the buyer contact so we know where invitations will come from.</div>'
         +(fw.length?bidsTable(fw):'<div class="state">None yet.</div>');
     } else if(BIDVIEW==="watching"){
-      html+='<div class="sub">Every tender we worked on, whatever happened to it, and who won. Award notices are matched automatically from Find a Tender and Contracts Finder each morning. A bid recorded by hand needs its notice ID (ocds-…) under Edit before it can be matched.</div>';
+      html+='<div class="sub">Every tender you have marked, whatever happened to it, with who won and the price once the award is published. Award notices are matched automatically from Find a Tender and Contracts Finder each morning. A bid recorded by hand needs its notice ID (ocds-…) under Edit before it can be matched.</div>';
       html+='<table class="slt"><colgroup><col style="width:140px"><col><col style="width:38%"></colgroup><thead><tr><th>Our status</th><th>Tender</th><th>Who won</th></tr></thead><tbody>'
         +watch.map(function(p){ var aw=AWARDS[p.id]?awardSummary(AWARDS[p.id]):[]; return '<tr><td>'+slBadge(normStage(p.stage))+'</td><td class="t">'+(p.source_url?('<a href="'+esc(p.source_url)+'" target="_blank" rel="noopener">'+esc(p.title)+'</a>'):'<b>'+esc(p.title)+'</b>')+'<div class="b">'+esc(p.buyer||"")+(p.value_text?(' &middot; '+esc(p.value_text)):'')+'</div></td><td>'
-          +(aw.length?aw.map(function(a){ return '<div><b>'+esc(a.text)+'</b><div class="b">'+(a.date?('Published '+fmtDate(a.date)):'')+(a.url?(' &middot; <a href="'+esc(a.url)+'" target="_blank" rel="noopener">notice</a>'):'')+'</div></div>'; }).join(""):(p.ocid?'<span class="b">No award notice yet. Checked every morning.</span>':'<span class="b">Add the notice ID under Our bids &gt; Edit to watch this one.</span>'))+'</td></tr>'; }).join("")+'</tbody></table>';
+          +(aw.length?aw.map(function(a){ return '<div><b>'+esc(a.text)+'</b><div class="b">'+(a.date?('Published '+fmtDate(a.date)):'')+(a.url?(' &middot; <a href="'+esc(a.url)+'" target="_blank" rel="noopener">notice</a>'):'')+'</div></div>'; }).join(""):((p.ocid||(p.tender_id&&String(p.tender_id).indexOf("manual-")!==0))?'<span class="b">No award notice yet. Checked every morning.</span>':'<span class="b">Add the notice ID under Our bids &gt; Edit to watch this one.</span>'))+'</td></tr>'; }).join("")+'</tbody></table>';
     } else {
       html+='<div class="sub">Won, lost, withdrawn, not pursuing and not for us. Nothing is deleted. Use Edit to record what was asked for, what we submitted and the feedback.</div>'+(arch.length?bidsTable(arch):'<div class="state">Nothing archived yet.</div>');
     }
@@ -1083,7 +1126,7 @@ function wireDateCards(){
     var inp=c.querySelector("[data-dcdate]");
     c.querySelector("[data-dcmove]").addEventListener("click",function(){ inp.style.display="inline-block"; inp.focus(); if(inp.showPicker){ try{inp.showPicker();}catch(x){} } });
     inp.addEventListener("change",function(){ if(!inp.value) return; var f={}; f[field]=inp.value; save(f,"Moved to "+fmtDate(inp.value)); });
-    c.querySelector("[data-dcdrop]").addEventListener("click",function(){ save({stage:"not-pursuing",next_date:null,next_action:null},"Moved to Not pursuing"); });
+    c.querySelector("[data-dcdrop]").addEventListener("click",function(){ var p=BIDS[id]||{}; askWhy(p.title).then(function(w){ if(w) save({stage:"not-pursuing",next_date:null,next_action:null,feedback:withWhy(p.feedback,w)},"Moved to Not pursuing"); }); });
     c.querySelector("[data-dcopen]").addEventListener("click",function(){ BIDVIEW="live"; setMode("bids"); setTimeout(function(){ var b=document.querySelector('button[data-edit="'+id+'"]'); if(b){ b.click(); b.scrollIntoView({block:"center"}); } },900); });
   });
 }
@@ -1102,6 +1145,29 @@ function renderSearch(){
   wireFind(); var q=document.getElementById("findQ"); if(q) q.focus(); if(FIND_Q) runFind(FIND_Q);
 }
 
+// ---- Verdict on the radar (23 Dec 2026, Tammy): the step she used to do in her own Claude. Written overnight by the daily job
+// (procurement-intel src/verdict) from the notice and any documents it can open; read here. No verdict yet = "Being read tonight".
+var VERD={}, V_MODEL="radar-verdict-1";
+function loadVerdicts(){
+  return fetch(SUPABASE_URL+"/rest/v1/tenders?select=id,build_core&build_model=eq."+V_MODEL+"&stage=eq.tender&or=(deadline_date.gte."+encodeURIComponent(new Date().toISOString())+",deadline_date.is.null)&limit=1000",{headers:authHeaders()})
+   .then(function(r){ return r.ok?r.json():[]; }).then(function(rows){ VERD={}; rows.forEach(function(x){ try{ VERD[String(x.id)]=JSON.parse(x.build_core); }catch(e){} }); return VERD; }).catch(function(){ return VERD; });
+}
+var V_CHIP={BID:["Worth bidding","rgba(27,127,71,.16)","var(--match)"],MAYBE:["Look at this one","rgba(176,120,0,.14)","var(--build)"],NO:["Not worth bidding","var(--chip)","var(--dim)"]};
+function vRank(id){ var v=VERD[String(id)]; return !v?2:(v.v==="BID"?0:(v.v==="MAYBE"?1:3)); }
+function verdictHtml(id,kind){
+  var v=VERD[String(id)];
+  if(!v) return kind==="Early chat with buyer"?"":'<div class="b" style="margin-top:4px">Verdict: being read tonight</div>';
+  var c=V_CHIP[v.v]||V_CHIP.MAYBE, P={pass:["Yes","var(--match)"],fail:["No","var(--hard)"],check:["Check","var(--build)"]};
+  function row(k,x){ return x?'<b>'+k+'</b><span>'+x+'</span>':''; }
+  var pf=arr(v.requirements).map(function(q){ var m=P[q.result]||P.check; return '<div style="margin:3px 0"><b style="color:'+m[1]+'">'+m[0]+'</b> &middot; '+esc(q.item)+(q.asked?': '+esc(q.asked):'')+(q.held?' <span class="hint">('+esc(q.held)+')</span>':'')+'</div>'; }).join("");
+  return '<div style="margin-top:6px"><span style="display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:'+c[1]+';color:'+c[2]+'">'+c[0]+'</span> '+esc(arr(v.why)[0]||"")+'</div>'
+   +'<details style="margin-top:4px"><summary class="hint" style="cursor:pointer;padding:6px 0">Why, requirements and how to apply</summary>'
+   +(arr(v.why).length>1?'<div>'+arr(v.why).slice(1).map(function(w){ return '<div style="margin:3px 0">'+esc(w)+'</div>'; }).join("")+'</div>':'')
+   +'<div class="dt" style="margin-top:6px">'+row("Buying",esc(v.what||""))+row("Value",esc(v.value||""))+row("Deadline",esc(v.deadline||""))+row("How to apply",v.apply?linkify(v.apply):"")+'</div>'
+   +(pf?'<div style="margin-top:6px"><b>Can we meet it?</b>'+pf+'</div>':'<div class="hint" style="margin-top:6px">The notice sets no pass or fail requirements.</div>')
+   +'<div class="hint" style="margin-top:6px">'+esc(v.read||"Read from the notice only.")+'</div></details>';
+}
+
 // New work: tenders and early-chat notices that fit us and are not already in Our bids
 function slRow(x){
   SLITEMS[x.key]=x;
@@ -1110,7 +1176,7 @@ function slRow(x){
   var opts=SL_STATUS.map(function(o){ return '<option value="'+o[0]+'">'+o[1]+'</option>'; }).join("");
   var due=x.due?('<div class="nw'+(soon?' soon':'')+'">'+fmtDate(x.due)+'</div><div class="b">'+(x.verb==="Reply by"?"reply by":"closes")+(wd!=null?(' &middot; '+(wd===0?'today or past':wd+' working day'+(wd===1?'':'s'))):'')+'</div>'):'<span class="b">No date given</span>';
   return '<tr><td class="t">'+(x.isNew?'<span class="tag new">New this week</span> ':'')+(x.url?('<a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.title)+'</a>'):'<b>'+esc(x.title)+'</b>')
-   +'<div class="b">'+esc(x.buyer||"")+'</div>'+moreLinks(x.alts)+'</td>'
+   +'<div class="b">'+esc(x.buyer||"")+'</div>'+moreLinks(x.alts)+(x.amber&&x.amber.length?'<div>'+x.amber.map(function(a){ return '<span class="tag amber">'+esc(a)+'</span>'; }).join(" ")+'</div>':'')+verdictHtml(x.feedId,x.kind)+'</td>'
    +'<td class="b">'+esc(x.kind)+(x.local?'<div><span class="tag local">Near us</span></div>':'')+'</td>'
    +'<td class="nw">'+(v||'<span class="b">&ndash;</span>')+'</td>'
    +'<td>'+due+'</td>'
@@ -1120,12 +1186,14 @@ function slRow(x){
    +(x.feedId?'<tr class="detrow"><td colspan="5"><div class="det" id="d-'+esc(x.feedId)+'" style="display:none"></div></td></tr>':'');
 }
 function slTable(items){ return '<table class="slt"><colgroup><col><col style="width:170px"><col style="width:110px"><col style="width:190px"><col style="width:250px"></colgroup><thead><tr><th>Opportunity</th><th>Type</th><th>Value</th><th>Deadline</th><th>Set status</th></tr></thead><tbody>'+items.map(slRow).join("")+'</tbody></table>'; }
-function slSetStatus(sel){
+function slSetStatus(sel,why){
   var x=SLITEMS[sel.getAttribute("data-key")], st=sel.value, msg=document.querySelector('.slmsg[data-key="'+sel.getAttribute("data-key")+'"]');
   if(!x||!st) return;
+  if(isNo(st)&&!why){ askWhy(x.title).then(function(w){ if(w) slSetStatus(sel,w); else sel.value=""; }); return; }
   var f={stage:st, title:x.title, buyer:x.buyer||null, source_url:x.url||null, deadline:x.due?String(x.due).slice(0,10):null, entity:"Edwards Bros",
     value_text:(typeof x.value==="number")?("£"+Number(x.value).toLocaleString("en-GB")):null};
   if(st==="submitted"){ f.submitted_on=todayISO(); f.next_date=null; f.next_action=null; }
+  if(why) f.feedback=withWhy(null,why);
   if(x.kind==="Early chat with buyer"){ f.portal="Find a Tender (pre-market)"; f.notes="Pre-market engagement"; }
   sel.disabled=true; if(msg) msg.textContent="Saving…";
   pipelineUpsert(String(x.feedId),f)
@@ -1135,22 +1203,24 @@ function slSetStatus(sel){
 function renderShortlist(){
   markTabs();
   var list=document.getElementById("list"); list.innerHTML='<div class="state">Loading&hellip;</div>';
-  Promise.all([loadPremarket(),getPipeline()]).then(function(res){
+  Promise.all([loadPremarket(),getPipeline(),loadVerdicts()]).then(function(res){
     if(MODE!=="shortlist") return;
     var pms=res[0]||[], prow=res[1]||[], tracked={}, trackedKey={};
     prow.forEach(function(p){ if(p.tender_id) tracked[String(p.tender_id)]=1; trackedKey[dupKey(p.buyer,p.title)]=1; });
     SLITEMS={};
     var week=Date.now()-7*86400000, seen={}, items=[];
     function add(it,pub){ var k=dupKey(it.buyer,it.title); if(tracked[String(it.feedId)]||trackedKey[k]||seen[k]) return; seen[k]=1; it.isNew=!!(pub&&new Date(pub).getTime()>=week); items.push(it); }
-    bucketRows("primeable").forEach(function(t){ add({key:"t-"+t.id,feedId:t.id,kind:"Tender",title:t.title,buyer:t.buyer_name,value:val(t),due:t.deadline_date,verb:"Closes",url:t.source_url,alts:t.alts,local:t.is_local===true},t.published_date); });
+    bucketRows("primeable").forEach(function(t){ add({key:"t-"+t.id,feedId:t.id,kind:"Tender",title:t.title,buyer:t.buyer_name,value:val(t),due:t.deadline_date,verb:"Closes",url:t.source_url,alts:t.alts,local:t.is_local===true,amber:classify(t).amber},t.published_date); });
     bucketRows("needssub").forEach(function(t){ add({key:"t-"+t.id,feedId:t.id,kind:"Tender (with a partner)",title:t.title,buyer:t.buyer_name,value:val(t),due:t.deadline_date,verb:"Closes",url:t.source_url,alts:t.alts,local:t.is_local===true},t.published_date); });
     pms.filter(pmMatches).forEach(function(p){ add({key:"t-"+p.id,feedId:p.id,kind:"Early chat with buyer",title:p.title,buyer:p.buyer_name,value:(p.value_max!=null?p.value_max:p.value_min),due:p.respond_by,verb:"Reply by",url:p.source_url,alts:p.alts,local:p.is_local===true},p.published_date); });
-    items.sort(function(a,b){ return String(a.due||"9999").localeCompare(String(b.due||"9999")); });
+    items.sort(function(a,b){ return vRank(a.feedId)-vRank(b.feedId) || String(a.due||"9999").localeCompare(String(b.due||"9999")); });
+    var outs=items.filter(function(x){ return vRank(x.feedId)===3; }); items=items.filter(function(x){ return vRank(x.feedId)!==3; });
     var fresh=items.filter(function(x){return x.isNew;}), older=items.filter(function(x){return !x.isNew;});
     function head(t,n){ return '<h2 style="font-size:18px;margin:18px 0 6px">'+t+' <span class="hint" style="font-weight:400">('+n+')</span></h2>'; }
-    var html=undoBar()+'<div class="sub">Tenders that fit us, soonest deadline first. Anything already in Our bids is left out. Set a status to move it to Our bids, or <b>Not for us</b> to hide it. &ldquo;Early chat with buyer&rdquo; means the buyer wants suppliers&rsquo; views before tendering: free to answer.</div>'
+    var html=undoBar()+'<div class="sub">Every tender flagged for us, worth bidding first, then soonest deadline. Anything already in Our bids is left out. Set a status to move it to Our bids, or <b>Not bidding</b> to take it off. &ldquo;Early chat with buyer&rdquo; means the buyer wants suppliers&rsquo; views before tendering: free to answer.</div>'
       +head("New this week",fresh.length)+(fresh.length?slTable(fresh):'<div class="state">Nothing new this week yet. New work arrives each morning.</div>')
-      +head("Earlier, still open",older.length)+(older.length?slTable(older):'<div class="state">Nothing else open.</div>');
+      +head("Earlier, still open",older.length)+(older.length?slTable(older):'<div class="state">Nothing else open.</div>')
+      +(outs.length?'<details style="margin-top:18px"><summary style="cursor:pointer;font-weight:600;padding:8px 0">Read and not worth bidding ('+outs.length+')</summary>'+slTable(outs)+'</details>':'');
     list.innerHTML=html; wireTrackButtons(); wireUndo();
     var ss=document.querySelectorAll(".slst"); for(var i=0;i<ss.length;i++){(function(x){x.addEventListener("change",function(){slSetStatus(x);});})(ss[i]);}
   }).catch(function(e){ list.innerHTML='<div class="state">Could not load ('+esc(e.message)+').</div>'; });
