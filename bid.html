@@ -125,6 +125,9 @@ var CFG={
   pmeMatch:/project management|programme management|\bpmo\b|contract management|commercial management|procurement (support|consultancy|services)|bid (support|writing|management)|business case|monitoring officer|project (supervision|monitoring)|energy (efficiency|project|advice)|renewable|net zero|internal audit|audit services|grounds maintenance|land management|estate management|cyber|data (tool|platform|management|analytics|analysis|services|warehouse|migration|cleansing)|dashboard|business intelligence|\banalytics\b|population health|segmentation|reporting (tool|solution|system)|finance (system|support|transformation)|financial services|accountancy|bookkeeping|payroll/i,
   pmeNope:/training courses?|accredited training|licen[cs]es?\b|subscriptions?|resale|reseller|supply (and|&) deliver|construction|works contract|building works|refurbishment works|vehicles?\b|catering|cleaning|security guard|care (home|services)|domiciliary|supported living|transport services|waste collection|\bbread\b|\bfood\b|groceries|morning goods/i,
   todayDays:14,
+  // 23 Dec 2026 (Tammy): buyers outside government. The privately owned utilities, airports and ports that must publish on Find a Tender,
+  // matched by name because the feed often marks them public or unsure. Anything the feed itself marks private counts too.
+  privateBuyer:/\b(anglian water|affinity water|thames water|severn trent|united utilities|yorkshire water|southern water|south west water|wessex water|northumbrian water|south east water|south staffordshire water|south staffs water|cambridge water|portsmouth water|bristol water|sutton and east surrey water|ses water|pennon group|uk power networks|(eastern|london|south eastern) power networks|national grid( group)?( plc| electricity| gas| uk| limited| ltd| energy|$)|northern powergrid|electricity north west|sp energy networks|sp manweb|scottish and southern electricity|cadent gas|southern gas networks|northern gas networks|wales (and|&) west utilities|heathrow airport|gatwick airport|associated british ports|peel ports|port of felixstowe)\b/i,
   // Tammy 10 Nov: cap at about £500k and leave out software products we can't lead as prime
   noiseCap:500000,
   softwareBuy:/\berp\b|enterprise resource|hr (and|&) payroll|hr system|payroll (system|software|solution)|finance system replacement|case management system|software (licen|subscription|product|solution|system)|saas|emergency services network|telephony|network (services|infrastructure|contract)|data cent(re|er)|hardware|devices?\b/i
@@ -176,7 +179,8 @@ function classify(t){
   var v=val(t);
   if(t.value_known===false||v==null){ amber.push("VALUE NOT STATED"); }
   else { var cap=(WHATIF_CAP||CFG.flagCapGBP); if(v>cap){ reasons.push("over £"+Math.round(cap/1000)+"k"); tags.push("OVER CAP"); } else if(v>CFG.capGBP){ amber.push("OVER £"+Math.round(CFG.capGBP/1000)+"K"); } }
-  if(t.buyer_type==="private"){ reasons.push("not a public buyer"); tags.push("NOT A PUBLIC BUYER"); }
+  // 23 Dec 2026 (Tammy): a private buyer is shown and marked, no longer dropped.
+  if(t.buyer_type==="private"||CFG.privateBuyer.test(t.buyer_name||"")){ amber.push("PRIVATE BUYER"); }
   else if(t.buyer_type==="unsure"){ amber.push("CHECK BUYER"); }
   if(t.nation==="Overseas"){ reasons.push("overseas delivery"); tags.push("OVERSEAS DELIVERY"); }
   else if(t.nation && t.nation!=="England"){ reasons.push("outside England ("+t.nation+")"); tags.push("OUTSIDE ENGLAND ("+t.nation+")"); }
@@ -591,7 +595,7 @@ function renderJoinNow(){
 // ---- Pre-market engagement notices (Find a Tender UK2 etc.) -------------------------
 function linkify(txt){ return esc(txt).replace(/(https?:\/\/[^\s<]+)/g,function(u){ return '<a href="'+u+'" target="_blank" rel="noopener">'+(u.length>60?u.slice(0,57)+'&hellip;':u)+'</a>'; }); }
 function pmMatches(p){ var txt=(p.title||"")+" "+String(p.description||"").slice(0,600); var v=(p.value_max!=null?p.value_max:p.value_min); if(v!=null&&Number(v)>CFG.noiseCap) return false; if(CFG.softwareBuy.test(p.title||"")) return false; return CFG.pmeMatch.test(txt) && !CFG.pmeNope.test(p.title||""); }
-function pmEligible(p){ return (p.nation==="England") && p.buyer_type!=="private" && (!p.main_category || p.main_category==="services"); }
+function pmEligible(p){ return (p.nation==="England") && (!p.main_category || p.main_category==="services"); }
 function pmNew(p){ return LASTVISIT && p.published_date && (new Date(p.published_date).getTime()>LASTVISIT); }
 function loadPremarket(){
   var now=new Date(), recent=new Date(Date.now()-21*86400000);
@@ -1169,6 +1173,17 @@ function verdictHtml(id,kind){
 }
 
 // New work: tenders and early-chat notices that fit us and are not already in Our bids
+// Public / private split on New work (23 Dec 2026, Tammy)
+var SL_BUYER="all";
+function isPrivateBuyer(t){ return t.buyer_type==="private"||CFG.privateBuyer.test(t.buyer_name||""); }
+var PRIVATE_ROUTES=[
+  ["Anglian Water (head office in Huntingdon)","https://www.anglianwater.co.uk/corporate/about-us/suppliers/opportunities/how-to-work-with-us","Smaller jobs are quoted by invitation, so suppliers need to be known to them first."],
+  ["CompeteFor / Delta Supply Chain","https://www.competefor.com/","Free. Work from large contractors and their supply chains."],
+  ["Cadent Gas: IT consultancy list","https://supplierregistration.cabinetoffice.gov.uk/dps/cg","Check it is still open before starting."],
+  ["Achilles UVDB","https://www.achilles.com/uvdb/","One list used by many water and energy companies. Yearly fee: ask Peter first."]
+];
+function privateHelp(){ return '<div class="card" style="padding:12px 16px"><b>Found a private tender somewhere else?</b><div class="line" style="margin:4px 0 0">Most private companies never publish their tenders, so they will not arrive here on their own. Paste the text and get the same bid or no-bid check.</div><button class="btn" id="slPaste">Paste a private tender</button>'
+  +'<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:600;padding:6px 0">Where private buyers take on suppliers ('+PRIVATE_ROUTES.length+')</summary>'+PRIVATE_ROUTES.map(function(r){ return '<div class="line"><a href="'+r[1]+'" target="_blank" rel="noopener">'+esc(r[0])+'</a><div class="hint">'+esc(r[2])+'</div></div>'; }).join("")+'</details></div>'; }
 function slRow(x){
   SLITEMS[x.key]=x;
   var wd=workingDays(x.due), soon=(wd!=null&&wd<=5);
@@ -1210,18 +1225,24 @@ function renderShortlist(){
     SLITEMS={};
     var week=Date.now()-7*86400000, seen={}, items=[];
     function add(it,pub){ var k=dupKey(it.buyer,it.title); if(tracked[String(it.feedId)]||trackedKey[k]||seen[k]) return; seen[k]=1; it.isNew=!!(pub&&new Date(pub).getTime()>=week); items.push(it); }
-    bucketRows("primeable").forEach(function(t){ add({key:"t-"+t.id,feedId:t.id,kind:"Tender",title:t.title,buyer:t.buyer_name,value:val(t),due:t.deadline_date,verb:"Closes",url:t.source_url,alts:t.alts,local:t.is_local===true,amber:classify(t).amber},t.published_date); });
-    bucketRows("needssub").forEach(function(t){ add({key:"t-"+t.id,feedId:t.id,kind:"Tender (with a partner)",title:t.title,buyer:t.buyer_name,value:val(t),due:t.deadline_date,verb:"Closes",url:t.source_url,alts:t.alts,local:t.is_local===true},t.published_date); });
-    pms.filter(pmMatches).forEach(function(p){ add({key:"t-"+p.id,feedId:p.id,kind:"Early chat with buyer",title:p.title,buyer:p.buyer_name,value:(p.value_max!=null?p.value_max:p.value_min),due:p.respond_by,verb:"Reply by",url:p.source_url,alts:p.alts,local:p.is_local===true},p.published_date); });
+    bucketRows("primeable").forEach(function(t){ add({key:"t-"+t.id,feedId:t.id,kind:"Tender",title:t.title,buyer:t.buyer_name,value:val(t),due:t.deadline_date,verb:"Closes",url:t.source_url,alts:t.alts,local:t.is_local===true,priv:isPrivateBuyer(t),amber:classify(t).amber},t.published_date); });
+    bucketRows("needssub").forEach(function(t){ add({key:"t-"+t.id,feedId:t.id,kind:"Tender (with a partner)",title:t.title,buyer:t.buyer_name,value:val(t),due:t.deadline_date,verb:"Closes",url:t.source_url,alts:t.alts,local:t.is_local===true,priv:isPrivateBuyer(t),amber:isPrivateBuyer(t)?["PRIVATE BUYER"]:[]},t.published_date); });
+    pms.filter(pmMatches).forEach(function(p){ add({key:"t-"+p.id,feedId:p.id,kind:"Early chat with buyer",title:p.title,buyer:p.buyer_name,value:(p.value_max!=null?p.value_max:p.value_min),due:p.respond_by,verb:"Reply by",url:p.source_url,alts:p.alts,local:p.is_local===true,priv:isPrivateBuyer(p),amber:isPrivateBuyer(p)?["PRIVATE BUYER"]:[]},p.published_date); });
     items.sort(function(a,b){ return vRank(a.feedId)-vRank(b.feedId) || String(a.due||"9999").localeCompare(String(b.due||"9999")); });
+    var nAll=items.length, nPriv=items.filter(function(x){ return x.priv; }).length;
+    if(SL_BUYER!=="all") items=items.filter(function(x){ return !!x.priv===(SL_BUYER==="private"); });
+    function bchip(v,l,n){ return '<button class="btn" data-slb="'+v+'" style="margin:0 6px 10px 0;'+(SL_BUYER===v?'background:var(--ink);color:var(--onink);border-color:var(--ink)':'')+'">'+l+' ('+n+')</button>'; }
+    var chips='<div>'+bchip("all","All",nAll)+bchip("public","Public sector",nAll-nPriv)+bchip("private","Private sector",nPriv)+'</div>'+(SL_BUYER==="private"?privateHelp():'');
     var outs=items.filter(function(x){ return vRank(x.feedId)===3; }); items=items.filter(function(x){ return vRank(x.feedId)!==3; });
     var fresh=items.filter(function(x){return x.isNew;}), older=items.filter(function(x){return !x.isNew;});
     function head(t,n){ return '<h2 style="font-size:18px;margin:18px 0 6px">'+t+' <span class="hint" style="font-weight:400">('+n+')</span></h2>'; }
-    var html=undoBar()+'<div class="sub">Every tender flagged for us, worth bidding first, then soonest deadline. Anything already in Our bids is left out. Set a status to move it to Our bids, or <b>Not bidding</b> to take it off. &ldquo;Early chat with buyer&rdquo; means the buyer wants suppliers&rsquo; views before tendering: free to answer.</div>'
+    var html=undoBar()+chips+'<div class="sub">Every tender flagged for us, worth bidding first, then soonest deadline. Anything already in Our bids is left out. Set a status to move it to Our bids, or <b>Not bidding</b> to take it off. &ldquo;Early chat with buyer&rdquo; means the buyer wants suppliers&rsquo; views before tendering: free to answer.</div>'
       +head("New this week",fresh.length)+(fresh.length?slTable(fresh):'<div class="state">Nothing new this week yet. New work arrives each morning.</div>')
       +head("Earlier, still open",older.length)+(older.length?slTable(older):'<div class="state">Nothing else open.</div>')
       +(outs.length?'<details style="margin-top:18px"><summary style="cursor:pointer;font-weight:600;padding:8px 0">Read and not worth bidding ('+outs.length+')</summary>'+slTable(outs)+'</details>':'');
     list.innerHTML=html; wireTrackButtons(); wireUndo();
+    document.querySelectorAll("#list [data-slb]").forEach(function(b){ b.addEventListener("click",function(){ SL_BUYER=b.getAttribute("data-slb"); renderShortlist(); }); });
+    var sp=document.getElementById("slPaste"); if(sp) sp.addEventListener("click",function(){ setMode("check"); });
     var ss=document.querySelectorAll(".slst"); for(var i=0;i<ss.length;i++){(function(x){x.addEventListener("change",function(){slSetStatus(x);});})(ss[i]);}
   }).catch(function(e){ list.innerHTML='<div class="state">Could not load ('+esc(e.message)+').</div>'; });
 }

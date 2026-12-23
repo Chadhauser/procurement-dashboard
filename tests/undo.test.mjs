@@ -121,4 +121,14 @@ await run('12 (d) award watch: every marked tender, winner and price, price take
   DB.contracts=[{source_url:'https://example.com/aw1',contracts:[{awardID:'A1',value:{amount:41000}}]}];
   const {pg,errs,ctx}=await open('bids'); await pg.locator('[data-bv="watching"]').click(); await pg.waitForTimeout(700); const txt=await pg.locator('#list').innerText();
   for(const x of ['Invented Winner Ltd · £41,000','Other Winner Ltd · £12,000','Invented Trust payroll check','No award notice yet. Checked every morning.']) if(!txt.includes(x)) throw new Error('missing: '+x+' in '+txt); eq(errs,[],'no page errors'); await ctx.close(); });
+const CF=(id,title,buyer,type)=>({id,title,buyer_name:buyer,buyer_type:type,cls_category:'other',nation:'England',value_known:true,value_max:30000,published_date:add(-2),deadline_date:add(40),source_url:'https://example.com/'+id});
+await run('Private buyers: shown, marked and split from public; paste route opens the checker', async()=>{ DB=seed();
+  DB.cf=[CF('c1','Data quality workshops','Invented Borough Council','public'),CF('c2','Cyber awareness training','Invented Foods Ltd','private'),CF('c3','AI training','ANGLIAN WATER SERVICES LIMITED','public'),CF('c4','Leadership training','Invented National Grid Primary School','public'),CF('c6','Risk workshops','National Grid Electricity Transmission plc','public'),CF('c5','Catering','Invented Foods Ltd','private')];
+  const {pg,errs,ctx}=await open('shortlist'); const has=async t=>(await pg.locator('#list').innerText()).includes(t);
+  eq(await pg.locator('[data-slb]').allInnerTexts(),['All (5)','Public sector (2)','Private sector (3)'],'counts');
+  await pg.click('[data-slb="private"]'); await pg.waitForTimeout(600);
+  eq([await has('Cyber awareness training'),await has('AI training'),await has('Data quality workshops'),await has('Catering')],[true,true,false,false],'private list');
+  eq((await pg.locator('.tag.amber').allInnerTexts()).filter(x=>x==='PRIVATE BUYER').length,3,'marked'); await pg.screenshot({path:'/tmp/priv.png'});
+  await pg.click('[data-slb="public"]'); await pg.waitForTimeout(600); eq([await has('Data quality workshops'),await has('AI training')],[true,false],'public list');
+  await pg.click('[data-slb="private"]'); await pg.waitForTimeout(600); await pg.click('#slPaste'); await pg.waitForTimeout(400); eq(await pg.locator('#chkText').count(),1,'checker open'); eq(errs,[],'no page errors'); await ctx.close(); });
 await b.close();
