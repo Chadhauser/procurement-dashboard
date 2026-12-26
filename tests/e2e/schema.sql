@@ -1,0 +1,10 @@
+create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
+create role authenticator login password 'x' noinherit; grant anon, authenticated, service_role to authenticator;
+create schema cron;
+create table dashboard_allow(email text primary key); insert into dashboard_allow values ('tammy@example.com');
+create function is_dashboard_user() returns boolean language sql stable security definer as $$ select exists(select 1 from public.dashboard_allow where email = current_setting('request.jwt.claims',true)::json->>'email') $$;
+create table app_config(key text primary key, value text); alter table app_config enable row level security;
+create table pipeline(id uuid primary key default gen_random_uuid(), tender_id text, title text, buyer text, value_text text, source_url text, deadline date, stage text, notes text, entity text, portal text, reference text, submitted_on date, contract_value numeric, calloffs int, next_action text, next_date date, updated_at timestamptz default now());
+alter table pipeline enable row level security;
+create policy p on pipeline for all to authenticated using (is_dashboard_user()) with check (is_dashboard_user());
+grant select,insert,update,delete on pipeline to authenticated;
