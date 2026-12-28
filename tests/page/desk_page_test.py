@@ -8,7 +8,12 @@ s = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, direc
 URL = f'http://127.0.0.1:{s.server_port}/desk.html'
 ROWS = [dict(id='email-glebe-1', kind='email', business='glebe', decision=None, decided_at=None, body=dict(buyer='Invented Town Council', why='An invented fact.', sample=True, to='clerk@example.org', subject='A question', text='Hello')),
         dict(id='counts-all', kind='counts', business='all', decision=None, decided_at=None, body=dict(week={}, month={})),
-        dict(id='batch-1', kind='batch', business='all', decision=None, decided_at=None, body=dict(date='2027-01-05', practice=True)),
+        dict(id='batch-1', kind='batch', business='all', decision=None, decided_at=None, body=dict(date='2027-01-05', practice=True, waiting=['Glebe Assurance'])),
+        dict(id='offer-glebe-1', kind='reply', business='glebe', decision=None, decided_at=None, body=dict(offer=True, buyer='Glebe Assurance', result='An invented result.', speed='By the day we agree.', included=['One thing', 'Two things', 'Three things'], you_do='Send the records once.', guarantee='Our own invented promise.', line="Reply yes and I'll send the plan.", price='', held=None)),
+        dict(id='offer-contracts-1', kind='reply', business='contracts', decision=None, decided_at=None, body=dict(offer=True, buyer='Contracts', result='An invented result.', speed='By the day we agree.', included=['One thing', 'Two things', 'Three things'], you_do='Send the records once.', guarantee='Our own invented promise.', line="Reply yes and I'll send the plan.", price='', held=None)),
+        dict(id='view-1', kind='reply', business='charity', decision=None, decided_at=None, body=dict(view=True, title='An invented view', text='One.\n\nTwo.', event='An event', date='2026-12-01', source='https://x.example', site='Insight', live=None)),
+        dict(id='list-roles', kind='list', business='all', decision=None, decided_at=None, body=dict(rows=[dict(kind='clerk', buyer='Mudford Parish Council', role='clerk', happened='advert', date='2027-01-15', source='https://x.example')])),
+        dict(id='list-words', kind='list', business='all', decision=None, decided_at=None, body=dict(rows=[dict(business='glebe', phrase='nobody had looked at the risk register', who='Mudford', kind='minutes', url='https://x.example')])),
         dict(id='listing-1', kind='listing', business='insight', decision=None, decided_at=None, body=dict(name='An invented list', free=True, open=True, place=1))]
 ok = []
 def T(n, c): ok.append(bool(c)); print('PASS' if c else 'FAIL', n)
@@ -26,7 +31,9 @@ with sync_playwright() as p:
         c.route('**/*.supabase.co/**', r); g.goto(URL)
         if signed: g.evaluate("localStorage.setItem('sb_refresh','r')")
         g.goto(URL); g.wait_for_timeout(800); t = g.inner_text('body')
-        if case == 'signed in': T('desk shows', 'Invented Town Council' in t and 'Listings' in t); g.screenshot(path='/tmp/desk_phone.png')
+        if case == 'signed in':
+            T('desk shows', 'Invented Town Council' in t and 'Listings' in t); T('offers, a piece, new posts and words', all(x in t for x in ('The offers', 'An invented view', 'New in post', 'Words buyers use', 'Tammy approves this one')))
+            T('offer waits for his yes and only his own has the button', 'First approve' in t and g.locator('#offers [data-d=yes]').count() == 1); T('a piece is not in the replies', 'An invented view' not in g.inner_text('#charity')); g.click('#roles summary'); T('source link on a new post', g.locator('#roles a[href="https://x.example"]').is_visible()); g.screenshot(path='/tmp/desk_full.png', full_page=True); g.screenshot(path='/tmp/desk_phone.png')
         elif case == 'no answer': T('says it is opening', 'Opening your desk' in t); g.wait_for_timeout(10000); T('then offers sign-in', g.is_visible('#go'))
         else:
             T(case + ': sign-in shows', g.is_visible('#go')); g.fill('#em', 'x@example.org'); g.fill('#pw', 'x'); g.click('#go'); g.wait_for_timeout(700); T(case + ': desk after sign-in', 'Invented Town Council' in g.inner_text('body'))
