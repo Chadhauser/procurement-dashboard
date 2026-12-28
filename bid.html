@@ -349,7 +349,7 @@ function inlineUndo(btn,run,label){
   u.addEventListener("click",function(){ u.disabled=true; u.textContent="Undoing…"; Promise.resolve(run()).then(function(r){ if(r&&r.ok===false) throw new Error(r.status); u.remove(); btn.disabled=false; btn.textContent=label; }).catch(function(){ u.disabled=false; u.textContent="Undo failed, try again"; }); });
 }
 // 23 Dec 2026 (Tammy): "not bidding" asks why, one tap. The reason is kept with the bid (Archive) and teaches the prescreen.
-var WHY=["Not our kind of work","Too big for us","Too small to be worth it","Cannot meet a requirement","Not enough time","Too far away","Current supplier will win","Price too low"];
+var WHY=["Needs a skill we don't have","Not our kind of work","Too big for us","Too small to be worth it","Cannot meet a requirement","Not enough time","Too far away","Current supplier will win","Price too low"];
 // 28 Dec 2026 (Tammy): lost and not bidding are different things and are recorded in taps, not typed into an agent job.
 // The answers live in checklist.outcome (no new column); the words also go in feedback, which the agents already read.
 var LOST_WHY=["Price too high","Quality score","No public sector track record","Missed a requirement","Another supplier fitted better","They gave no reason","We don't know yet"];
@@ -375,22 +375,48 @@ function same(x){ return [x,x]; }
 function fld(id,label,type,v,ph){ return '<div><label style="display:block;font-size:14px;margin:8px 0 3px" for="'+id+'">'+label+'</label><input id="'+id+'" type="'+type+'"'+(type==="number"?' inputmode="decimal" step="any" min="0"':'')+' value="'+esc(v==null?"":v).replace(/"/g,"&quot;")+'"'+(ph?' placeholder="'+ph+'"':'')+' '+INP+'></div>'; }
 function gv(d,id){ return String((d.querySelector("#"+id)||{}).value||"").trim(); }
 function plusDays(n){ return new Date(Date.now()+n*86400000).toISOString().slice(0,10); }
+// ---- Skills we lack (Peter, 28 Dec 2026): what stopped us, and whether we can add it. SKILLS is the same list as procurement-intel src/verdict/index.ts.
+// [name, our starting view, why]. Tammy's own choice is kept in one row, tender_id "queue:skills", and always wins.
+var SKILLS=[["Building architect","partner","Only someone on the architects' register can use the title, so this needs an outside architect."],["Systems architecture","learn","Next door to our data and AI work, and there are recognised courses."],["Engineering","partner","Needs a qualified engineer on the bid."],["Town planning","partner","Needs a qualified planner on the bid."],["Surveying","partner","Needs a qualified surveyor on the bid."],
+  ["Marketing and design","partner","A small agency could do this part while we run the contract."],["Research and evaluation","learn","Close to our data and workshop work. What we lack is an example to show."],["Community engagement","learn","We run workshops already. What we lack is an example to show."],["Clinical or care","no","Needs registered care or health staff."],["Legal advice","partner","Needs a solicitor on the bid."],["Tax advice","partner","Needs a tax adviser on the bid."],
+  ["Software platform","partner","Needs the maker of the software, with us doing set-up and training."],["Specialist modelling","partner","Needs a modeller. We could run the project."],["Staff to supply","no","This is a staffing agency's business."],["Laboratory or field testing","no","Needs a laboratory."],["Public sector track record","learn","Built by finishing small public jobs. The Call list is where they are."],
+  ["ISO certificate","cert","An outside body has to certify us. Worth it only if enough tenders ask."],["Cyber Essentials Plus","cert","A hands-on test on top of the Cyber Essentials we hold."],["Higher insurance","cert","Ask the buyer if it can be in place by the start."],["Higher turnover","partner","A bigger firm would have to lead, with us under them."],["Something else","",""]];
+var PLAN=[["learn","Learn or build it"],["partner","Find a partner"],["cert","Get it in place"],["no","Leave it"]], PLANS={}, GAPS=[];
+function skillOf(n){ return SKILLS.filter(function(k){ return k[0]===n; })[0]||[n,"",""]; }
+function gapBlock(o,tid){ var v=VERD[String(tid||"")]||{}, on=arr(o.skills).length?o.skills:arr(v.missing); return '<div id="shGap"><div style="font-weight:600">What did we lack?</div>'+(!arr(o.skills).length&&on.length?'<div class="hint">The agents ticked these when they read it. Change them if they are wrong.</div>':'')+taps("sk",SKILLS.map(function(k){ return same(k[0]); }),false,on)+'<div style="font-weight:600">Could we add it?</div>'+taps("add",PLAN.concat([["ask","Not sure"]]),true,o.add?[o.add]:["ask"])+'</div>'; }
+function gapShow(d,words){ var on=tapped(d,"why").some(function(w){ return words.indexOf(w)>=0; }); d.querySelector("#shGap").style.display=on?"block":"none"; return on; }
+var GAP_NO=["Needs a skill we don't have","Cannot meet a requirement"], GAP_LOST=["No public sector track record","Missed a requirement","Another supplier fitted better"];
+function gapRead(d,words){ if(!gapShow(d,words)) return {}; var a=tapped(d,"add")[0]; return {skills:tapped(d,"sk"),add:a&&a!=="ask"?a:null}; }
+function loadSkills(){ return Promise.all([sbGet("pipeline?select=checklist&tender_id=eq.queue:skills"),sbGet("tenders?select=id,title,buyer_name,value_max,deadline_date,source_url,build_core&build_model=eq.radar-verdict-2&order=build_assessed_at.desc&limit=1000")]).then(function(r){ PLANS=(r[0][0]&&r[0][0].checklist&&r[0][0].checklist.skills)||{};
+  GAPS=dedupe(r[1]).map(function(t){ var v={}; try{ v=JSON.parse(t.build_core); }catch(e){} return {title:t.title,buyer:t.buyer_name,value:Number(t.value_max)||0,url:t.source_url,v:v.v,missing:arr(v.missing)}; }).filter(function(t){ return t.v!=="BID"&&t.missing.length; }); }); }
+function skillRows(bids){ var by={}; function g(n){ return by[n]=by[n]||{name:n,t:[],ours:[],said:null}; }
+  GAPS.forEach(function(t){ t.missing.forEach(function(n){ g(n).t.push(t); }); });
+  bids.forEach(function(p){ var o=outcomeOf(p); arr(o.skills).forEach(function(n){ var x=g(n); x.ours.push(p); if(o.add&&(!x.said||o.on>x.said.on)) x.said={plan:o.add,on:o.on}; }); });
+  return Object.keys(by).map(function(k){ var x=by[k]; x.value=x.t.reduce(function(a,t){ return a+t.value; },0); x.plan=(PLANS[k]||x.said||{}).plan||""; return x; }).sort(function(a,b){ return (b.t.length+b.ours.length)-(a.t.length+a.ours.length)||b.value-a.value; }); }
+function skillsHtml(bids){ var rows=skillRows(bids); if(!rows.length) return '<div class="state">Nothing yet. The agents name what we lacked on every tender they turn down, and so can you under Not bidding.</div>';
+  return '<div class="sub">What stopped us, most common first. It counts tenders the agents marked Maybe or No, and the bids where you said so. Tap what we should do about each one.</div>'+rows.map(function(x,i){ var k=skillOf(x.name), all=x.t.map(function(t){ return '<div class="line">'+(safeUrl(t.url)?'<a href="'+safeUrl(t.url)+'" target="_blank" rel="noopener">'+esc(t.title)+'</a>':esc(t.title))+' &middot; '+esc(t.buyer||"")+' &middot; '+(t.value?gbp0(t.value):"value not stated")+'</div>'; }).concat(x.ours.map(function(p){ return '<div class="line"><b>'+esc(STAGE_LABEL[normStage(p.stage)]||"")+':</b> '+esc(p.title)+'</div>'; }));
+    return '<div class="card" data-skill="'+esc(x.name)+'"><h3>'+esc(x.name)+'</h3><div class="line"><b>'+x.t.length+'</b> tender'+(x.t.length===1?'':'s')+(x.value?', '+gbp0(x.value)+' where a value is given':'')+(x.ours.length?' &middot; <b>'+x.ours.length+'</b> of our own bids':'')+'</div>'
+      +(k[2]?'<div class="line hint">Our first thought: '+PLAN.filter(function(q){ return q[0]===k[1]; })[0][1].toLowerCase()+'. '+esc(k[2])+'</div>':'')+taps("plan"+i,PLAN,true,x.plan?[x.plan]:[]).replace("<div ",'<div data-plans ')+'<span class="hint skmsg" role="status">'+(x.plan?"":"Not decided yet")+'</span><details><summary style="cursor:pointer;color:var(--link);padding:8px 0">See them</summary>'+all.slice(0,30).join("")+(all.length>30?'<div class="hint">and '+(all.length-30)+' more</div>':'')+'</details></div>'; }).join(""); }
+function wireSkills(){ document.querySelectorAll("#list [data-skill]").forEach(function(c){ var n=c.getAttribute("data-skill"), msg=c.querySelector(".skmsg"), bs=[].slice.call(c.querySelectorAll("[data-plans] button")); bs.forEach(function(b){ b.addEventListener("click",function(){ var was=PLANS[n], v=b.getAttribute("data-tap"); msg.textContent="Saving\u2026"; bs.forEach(function(x){ x.disabled=true; });
+  // read again first, so a choice made on the other phone is not lost
+  sbGet("pipeline?select=checklist&tender_id=eq.queue:skills").then(function(r){ var all=Object.assign({},(r[0]&&r[0].checklist&&r[0].checklist.skills)||{}); all[n]={plan:v,on:todayISO()}; return pipelineUpsert("queue:skills",{title:"Skills we lack",stage:"no-bid",entity:"Edwards Bros",checklist:{skills:all}}).then(function(q){ if(q&&q.ok===false) throw new Error(q.status); PLANS=all; bs.forEach(function(x){ x.disabled=false; x.setAttribute("aria-pressed",String(x===b)); }); msg.textContent="Saved"; }); })
+   .catch(function(){ PLANS[n]=was; bs.forEach(function(x){ x.disabled=false; }); msg.textContent="Not saved, try again"; }); }); }); }); }
 // Not bidding -> {stage, why[], note} ; the kind is what tells "never ours" from "we talked to them and stopped"
-function askNo(title,old,stage){
+function askNo(title,old,stage,tid){
   old=old||{};
   return sheet("Not bidding",title,'<div style="font-weight:600;margin-top:10px">Which is it?</div>'+taps("kind",[["no-bid","Not for us"],["not-pursuing","Stopped after talking to them"]],true,stage?[stage]:["no-bid"])
-    +'<div style="font-weight:600">Why? Tap any that apply</div>'+taps("why",WHY.map(same),false,old.why)+fld("shNote","Anything to add (optional)","text",old.note),null,function(d){
-      var k=tapped(d,"kind")[0], w=tapped(d,"why"), n=gv(d,"shNote"); if(!k) return "Tap which one it is."; if(!w.length&&!n) return "Tap a reason, or write one."; return {stage:k,why:w,note:n}; });
+    +'<div style="font-weight:600">Why? Tap any that apply</div>'+taps("why",WHY.map(same),false,arr(old.why).length?old.why:(arr((VERD[String(tid||"")]||{}).missing).length?[GAP_NO[0]]:[]))+gapBlock(old,tid)+fld("shNote","Anything to add (optional)","text",old.note),function(d){ gapShow(d,GAP_NO); },function(d){
+      var k=tapped(d,"kind")[0], w=tapped(d,"why"), n=gv(d,"shNote"); if(!k) return "Tap which one it is."; if(!w.length&&!n) return "Tap a reason, or write one."; var g=gapRead(d,GAP_NO); if(w.indexOf(GAP_NO[0])>=0&&!arr(g.skills).length) return "Tap what we lacked."; return Object.assign({stage:k,why:w,note:n},g); });
 }
 // Lost -> why, who won, prices, scores, and when to ask for feedback
 function askLost(p,win){
   var o=outcomeOf(p); if(o.type!=="lost") o={}; win=win||{};
-  return sheet("We lost this one",p.title,'<div style="font-weight:600;margin-top:10px">Why? Tap any that apply</div>'+taps("why",LOST_WHY.map(same),false,o.why)
+  return sheet("We lost this one",p.title,'<div style="font-weight:600;margin-top:10px">Why? Tap any that apply</div>'+taps("why",LOST_WHY.map(same),false,o.why)+gapBlock(o,p.tender_id)
     +fld("shWho","Who won","text",o.winner||win.name)+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+fld("shOur","Our price, £","number",o.our_price)+fld("shWin","Winning price, £","number",o.win_price!=null?o.win_price:win.price)+fld("shOs","Our score, %","number",o.our_score)+fld("shWs","Winner's score, %","number",o.win_score)+'</div>'
     +fld("shNote","What they told us","text",o.note)+'<div style="font-weight:600;margin-top:12px">Feedback</div>'+taps("fb",[["got","We have it"],["ask","Remind me to ask"],["none","No need"]],true,o.feedback?[o.feedback]:["ask"])+'<div id="shAsk">'+fld("shAskOn","Ask on","date",p.stage==="lost"&&p.next_date?iso(p.next_date):plusDays(7))+'</div>',
-    function(d){ d.querySelector("#shAsk").style.display=tapped(d,"fb")[0]==="ask"?"block":"none"; },
+    function(d){ gapShow(d,GAP_LOST); d.querySelector("#shAsk").style.display=tapped(d,"fb")[0]==="ask"?"block":"none"; },
     function(d){ var w=tapped(d,"why"), n=gv(d,"shNote"), fb=tapped(d,"fb")[0]||"none", num=function(x){ return gv(d,x)===""?null:Number(gv(d,x)); }; if(!w.length&&!n) return "Tap a reason. \u201cWe don't know yet\u201d is fine."; if(num("shOs")>100||num("shWs")>100) return "A score is out of 100."; if(fb==="ask"&&!gv(d,"shAskOn")) return "Pick the day to ask.";
-      return {why:w,note:n,winner:gv(d,"shWho"),our_price:num("shOur"),win_price:num("shWin"),our_score:num("shOs"),win_score:num("shWs"),feedback:fb,ask_on:fb==="ask"?gv(d,"shAskOn"):null}; });
+      return Object.assign(gapRead(d,GAP_LOST),{why:w,note:n,winner:gv(d,"shWho"),our_price:num("shOur"),win_price:num("shWin"),our_score:num("shOs"),win_score:num("shWs"),feedback:fb,ask_on:fb==="ask"?gv(d,"shAskOn"):null}); });
 }
 // Working on it and Applied need a date, so the red and amber flags have something to work with
 function askDate(p,st){
@@ -401,8 +427,8 @@ function askDate(p,st){
     function(d){ var q=tapped(d,"q")[0], day=q?plusDays(Number(q)):gv(d,"shD"), nc=tapped(d,"nc").length>0; if(!day) return "Pick a day."; return {next_date:day,next_action:gv(d,"shA")||(applied?"Ask if there is a decision":(nc?"Review: no closing date":null)),no_close:nc}; });
 }
 function outcomeFields(p,type,v){
-  var ck=Object.assign({},p.checklist||{}); ck.outcome=Object.assign({type:type,on:todayISO()},type==="lost"?v:{why:v.why,note:v.note}); delete ck.outcome.ask_on;
-  var words=v.why.concat(v.note?[v.note]:[]).join("; "), f={stage:type==="lost"?"lost":v.stage,next_date:null,next_action:null,checklist:ck};
+  var ck=Object.assign({},p.checklist||{}); ck.outcome=Object.assign({type:type,on:todayISO()},type==="lost"?v:{why:v.why,note:v.note,skills:v.skills,add:v.add}); delete ck.outcome.ask_on;
+  var words=v.why.concat(arr(v.skills).length?["we lacked: "+v.skills.join(", ").toLowerCase().replace(/\biso\b/,"ISO")]:[],v.note?[v.note]:[]).join("; "), f={stage:type==="lost"?"lost":v.stage,next_date:null,next_action:null,checklist:ck};
   if(type==="lost"){ f.feedback="Lost: "+words+(v.winner?". Won by "+v.winner:"")+(v.win_price!=null?" at "+gbp0(v.win_price):""); if(v.ask_on){ f.next_date=v.ask_on; f.next_action="Ask for feedback"; } }
   else f.feedback=withWhy(p.feedback,words);
   return f;
@@ -1083,7 +1109,7 @@ function editForm(p){
 }
 function wireBids(){
   function setStage(id,f,el){ var p=BIDS[id]||{}, prev=snap(p,f); if(el) el.disabled=true; return pipelinePatch(id,f).then(function(r){ if(!r.ok) throw new Error(r.status); setUndo((STAGE_LABEL[f.stage]||f.stage)+": "+(p.title||""),function(){ return pipelinePatch(id,prev); }); renderList(); }).catch(function(){ if(el) el.disabled=false; var m=document.querySelector('.bmsg[data-pid="'+id+'"]'); if(m) m.textContent="Not saved, try again"; }); }
-  function setNo(id,st,el,cancel){ var p=BIDS[id]||{}; askNo(p.title,outcomeOf(p),isNo(p.stage)?p.stage:st).then(function(v){ if(v) setStage(id,outcomeFields(p,"not-bidding",v),el); else if(cancel) cancel(); }); }
+  function setNo(id,st,el,cancel){ var p=BIDS[id]||{}; askNo(p.title,outcomeOf(p),isNo(p.stage)?p.stage:st,p.tender_id).then(function(v){ if(v) setStage(id,outcomeFields(p,"not-bidding",v),el); else if(cancel) cancel(); }); }
   function setLost(id,el,cancel){ var p=BIDS[id]||{}; askLost(p,winnerOf(p)).then(function(v){ if(v) setStage(id,outcomeFields(p,"lost",v),el); else if(cancel) cancel(); }); }
   function setDate(id,st,el,cancel){ var p=BIDS[id]||{}; askDate(p,st).then(function(v){ if(!v){ if(cancel) cancel(); return; } var f={stage:st,next_date:v.next_date,next_action:v.next_action,checklist:Object.assign({},p.checklist||{},{no_close:v.no_close})}; if(st==="submitted"&&!p.submitted_on) f.submitted_on=todayISO(); setStage(id,f,el); }); }
   var sel=document.querySelectorAll("#list .pstage"); for(var i=0;i<sel.length;i++){(function(x){ x.addEventListener("change",function(){ var id=x.getAttribute("data-pid"), p=BIDS[id]||{}, v=x.value; function back(){ x.value=isNo(p.stage)?"no-bid":normStage(p.stage); }
@@ -1110,6 +1136,7 @@ function wireBids(){
     pipelinePatch(b.getAttribute("data-save"),f).then(function(r){ if(r.ok){ renderList(); } else { b.disabled=false; msg.textContent="Not saved ("+r.status+")"; } }).catch(function(){ b.disabled=false; msg.textContent="Not saved"; });
   }); })(sv[k]);}
   var vb=document.querySelectorAll("#list [data-bv]"); vb.forEach(function(b){ b.addEventListener("click",function(){ BIDVIEW=b.getAttribute("data-bv"); renderBids(); }); });
+  wireSkills();
   document.querySelectorAll("#list [data-rk]").forEach(function(b){ b.addEventListener("click",function(){ var k=b.getAttribute("data-rk"); RES={kind:RES.kind===k?"":k,why:""}; renderBids(); }); });
   document.querySelectorAll("#list [data-rw]").forEach(function(b){ b.addEventListener("click",function(){ var w=b.getAttribute("data-rw"); RES.why=RES.why===w?"":w; renderBids(); }); });
   var ics=document.getElementById("icsBtn"); if(ics) ics.addEventListener("click",downloadIcs);
@@ -1146,7 +1173,7 @@ function resultsHtml(rows,waiting){
 }
 function renderBids(){
   markTabs(); var list=document.getElementById("list"); list.innerHTML='<div class="state">Loading&hellip;</div>'; BIDS={};
-  Promise.all([getPipeline(),getAwards(),loadJobs()]).then(function(res){
+  Promise.all([getPipeline(),getAwards(),loadJobs(),loadVerdicts(),loadSkills().catch(function(){ GAPS=[]; })]).then(function(res){
     if(MODE!=="bids") return;
     var rows=res[0]; AWARDS={}; (res[1]||[]).forEach(function(a){ (AWARDS[a.pipeline_id]=AWARDS[a.pipeline_id]||[]).push(a); });
     var live=rows.filter(function(p){ return LIVE_ST.indexOf(normStage(p.stage))>=0; });
@@ -1155,7 +1182,7 @@ function renderBids(){
     // 23 Dec 2026: every tender she has marked, whatever the status; ones with a winner first
     var watch=rows.filter(function(p){ return normStage(p.stage)!=="approved"; }).sort(function(a,b){ return (AWARDS[b.id]?1:0)-(AWARDS[a.id]?1:0); });
     function chip(v,label,n){ return '<button class="btn" data-bv="'+v+'" style="margin:0 6px 12px 0;'+(BIDVIEW===v?'background:var(--ink);color:var(--onink);border-color:var(--ink)':'')+'">'+label+' ('+n+')</button>'; }
-    var html=undoBar()+chip("live","Live",live.length)+chip("frameworks","Frameworks",fw.length)+chip("watching","Watching",watch.length)+chip("archive","Results",arch.length);
+    var html=undoBar()+chip("live","Live",live.length)+chip("frameworks","Frameworks",fw.length)+chip("watching","Watching",watch.length)+chip("archive","Results",arch.length)+chip("skills","Skills we lack",skillRows(rows).length);
     if(BIDVIEW==="live"){
       var red=live.filter(function(p){ var n=nearest(p); return n&&flagOf(n.date)==="red"; }).length;
       html+='<div class="sub">'+live.length+' live bid'+(live.length===1?'':'s')+(red?(' &middot; <b style="color:var(--hard)">'+red+' due within 3 days or overdue</b>'):'')+'. Red is within 3 days, amber within 7. Flags clear once a bid is marked Applied. <button class="btn" id="icsBtn" style="margin:0 0 0 6px">Add all dates to my calendar</button></div>'
@@ -1166,6 +1193,7 @@ function renderBids(){
     } else if(BIDVIEW==="frameworks"){
       html+='<div class="sub">Frameworks and DPS we are approved on. Call-offs usually arrive as invitations through the portal, or as direct awards, and are often not published. Record the portal and the buyer contact so we know where invitations will come from.</div>'
         +(fw.length?bidsTable(fw):'<div class="state">None yet.</div>');
+    } else if(BIDVIEW==="skills"){ html+=skillsHtml(rows);
     } else if(BIDVIEW==="watching"){
       html+='<div class="sub">Every tender you have marked, whatever happened to it, with who won and the price once the award is published. Award notices are matched automatically from Find a Tender and Contracts Finder each morning. A bid recorded by hand needs its notice ID (ocds-…) under Edit before it can be matched.</div>';
       html+='<table class="slt"><colgroup><col style="width:140px"><col><col style="width:38%"></colgroup><thead><tr><th>Our status</th><th>Tender</th><th>Who won</th></tr></thead><tbody>'
@@ -1203,7 +1231,7 @@ function wireDateCards(){
     var inp=c.querySelector("[data-dcdate]");
     c.querySelector("[data-dcmove]").addEventListener("click",function(){ inp.style.display="inline-block"; inp.focus(); if(inp.showPicker){ try{inp.showPicker();}catch(x){} } });
     inp.addEventListener("change",function(){ if(!inp.value) return; var f={}; f[field]=inp.value; save(f,"Moved to "+fmtDate(inp.value)); });
-    c.querySelector("[data-dcdrop]").addEventListener("click",function(){ var p=BIDS[id]||{}; askNo(p.title,outcomeOf(p)).then(function(v){ if(v) save(outcomeFields(p,"not-bidding",v),"Not bidding"); }); });
+    c.querySelector("[data-dcdrop]").addEventListener("click",function(){ var p=BIDS[id]||{}; askNo(p.title,outcomeOf(p),null,p.tender_id).then(function(v){ if(v) save(outcomeFields(p,"not-bidding",v),"Not bidding"); }); });
     var ls=c.querySelector("[data-dclost]"); if(ls) ls.addEventListener("click",function(){ var p=BIDS[id]||{}; askLost(p,winnerOf(p)).then(function(v){ if(v) save(outcomeFields(p,"lost",v),"Marked Lost"); }); });
     c.querySelector("[data-dcopen]").addEventListener("click",function(){ BIDVIEW="live"; setMode("bids"); setTimeout(function(){ var b=document.querySelector('button[data-edit="'+id+'"]'); if(b){ b.click(); b.scrollIntoView({block:"center"}); } },900); });
   });
@@ -1280,7 +1308,7 @@ function slTable(items){ return '<table class="slt"><colgroup><col><col style="w
 function slSetStatus(sel,why){
   var x=SLITEMS[sel.getAttribute("data-key")], st=sel.value, msg=document.querySelector('.slmsg[data-key="'+sel.getAttribute("data-key")+'"]');
   if(!x||!st) return;
-  if(isNo(st)&&!why){ askNo(x.title).then(function(w){ if(w) slSetStatus(sel,w); else sel.value=""; }); return; }
+  if(isNo(st)&&!why){ askNo(x.title,null,null,x.feedId).then(function(w){ if(w) slSetStatus(sel,w); else sel.value=""; }); return; }
   if(st==="preparing"&&!why){ askDate({title:x.title,next_date:x.due?iso(x.due):null},st).then(function(w){ if(w) slSetStatus(sel,w); else sel.value=""; }); return; }
   var f={stage:st, title:x.title, buyer:x.buyer||null, source_url:x.url||null, deadline:x.due?String(x.due).slice(0,10):null, entity:"Edwards Bros",
     value_text:(typeof x.value==="number")?("£"+Math.round(Number(x.value)).toLocaleString("en-GB")):null};

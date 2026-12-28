@@ -10,7 +10,8 @@ def ten(i,title,val=40000,v='MAYBE',why=None,buyer=None,pub=-20,due=40):
     if v: V[T[-1]['id']]=dict(v=v,why=why or ['We can do this ourselves.','It is scored on quality.'],what='x',value='£1',deadline='d',requirements=[],apply='email',read='r',at=day(0))
 for i in range(1,46): ten(i,f'Project management support lot number {i}',pub=-2 if i<26 else -20)
 ten(50,'Contract management for waste analysis',v='NO',why=['The core work is outside what we do.'])
-ten(51,'Data migration advice',val=250000)
+V[T[-1]['id']]['missing']=['Building architect']
+ten(51,'Data migration advice',val=250000); V[T[-1]['id']]['missing']=['Building architect','Systems architecture']
 ten(52,'Cyber security training',val=83333.33,v='BID',why=['\n<parameter name="why">We do this work.','<item>One point.</item>\n<item>Two point.</item></why> <parameter name="requirements">[]'])
 ten(53,'SCC - CM - Social Care Case Management Consultancy Services (LiquidLogic)',val=83333.33,buyer='Mudford Council'); ten(54,'SCC - CM - Social Care Case Management Consultancy (LiquidLogic)',val=83333.33,buyer='Mudford Council')
 PM=[]
@@ -38,6 +39,7 @@ def route(rt):
     if p=='v_premarket': return rt.fulfill(json=PM)
     if p=='desk_items': return rt.fulfill(json=DESK)
     if p=='award_history': return rt.fulfill(json=AH)
+    if p=='tenders' and 'title' in u and 'build_core' in u: return rt.fulfill(json=[x|dict(build_core=json.dumps(V[x['id']])) for x in T if x['id'] in V])
     if p=='tenders' and 'build_core' in u: return rt.fulfill(json=[dict(id=k,build_core=json.dumps(v)) for k,v in V.items()])
     if p=='tenders' and 'parties' in u: return rt.fulfill(json=[dict(notice_id='n1',region='UKC',parties=[dict(roles=['buyer'],contactPoint=dict(name='Jo',telephone='000000000'))])])
     unk.add(p);return rt.fulfill(json=[])
@@ -70,6 +72,10 @@ with sync_playwright() as pw:
     pg.click('[data-bv=archive]'); pg.wait_for_selector('[data-rk]'); T_('win line','won 0 of 2 decided' in txt()); print(pg.locator('[data-rk]').all_inner_texts()); T_('three need a reason','3 have no reason' in txt()); shot(pg,'res')
     pg.click('[data-rk=lost]'); pg.wait_for_timeout(500); T_('filter lost',pg.locator('.pstage').count()==2); pg.click('[data-rw="Price too high"]'); pg.wait_for_timeout(500); T_('filter reason',pg.locator('.pstage').count()==1)
     pg.click('[data-rk="not-pursuing"]'); pg.wait_for_timeout(500); pg.click('[data-say]'); T_('kind prefilled',pg.get_attribute('[data-tap="not-pursuing"]','aria-pressed')=='true'); pg.keyboard.press('Escape'); T_('escape closes',pg.locator('#sheet').count()==0)
+    pg.click('[data-bv=skills]'); pg.wait_for_selector('[data-skill]'); T_('most common gap first with its count and value','Building architect' in pg.locator('[data-skill]').first.inner_text() and '2 tenders, £290,000' in pg.locator('[data-skill]').first.inner_text()); T_('width skills',w()==390)
+    pg.locator('[data-skill] [data-tap="partner"]').first.click(); pg.wait_for_timeout(500); T_('plan saved',patches[-1][1]['checklist']['skills']['Building architect']['plan']=='partner'); shot(pg,'skills'); pg.click('[data-bv=skills]'); pg.wait_for_timeout(500); T_('plan kept',pg.locator('[data-skill] [data-tap="partner"]').first.get_attribute('aria-pressed')=='true')
+    pg.click('#tabs [data-m=shortlist]'); pg.wait_for_selector('[data-sec=over]'); pg.click('[data-sec=over] summary >> nth=0'); pg.locator('[data-sec=over] .slst').first.select_option('no-bid'); pg.wait_for_selector('#sheet'); T_("agents' reading is ticked for her",pg.get_attribute('[data-tap="Systems architecture"]','aria-pressed')=='true' and pg.locator('#shGap').is_visible()); pg.click('[data-g=add][data-tap=learn]'); shot(pg,'gap'); pg.click('#shGo'); pg.wait_for_timeout(1200)
+    o=patches[-1][1]; T_('skills and answer saved',o['checklist']['outcome']['skills']==['Building architect','Systems architecture'] and o['checklist']['outcome']['add']=='learn' and 'we lacked: building architect' in o['feedback'])
     pg.click('#tabs [data-m=today]'); pg.wait_for_selector('#report'); 
     for m in ['small','search']: pg.click(f'#tabs [data-m={m}]'); pg.wait_for_timeout(700); T_('width '+m,w()==390)
     pg.click('#moreBtn'); pg.click('#tabs [data-m=primes]'); pg.wait_for_timeout(600); T_('width primes',w()==390)
