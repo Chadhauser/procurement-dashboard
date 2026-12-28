@@ -1,0 +1,34 @@
+# The sales desk page on a phone. On 28 Dec 2026 one stray apostrophe left it blank for Peter; this opens it each way he can arrive.
+import threading, functools, http.server, os, sys
+from playwright.sync_api import sync_playwright
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+class H(http.server.SimpleHTTPRequestHandler):
+    def log_message(*a): pass
+s = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=ROOT)); threading.Thread(target=s.serve_forever, daemon=True).start()
+URL = f'http://127.0.0.1:{s.server_port}/desk.html'
+ROWS = [dict(id='email-glebe-1', kind='email', business='glebe', decision=None, decided_at=None, body=dict(buyer='Invented Town Council', why='An invented fact.', sample=True, to='clerk@example.org', subject='A question', text='Hello')),
+        dict(id='counts-all', kind='counts', business='all', decision=None, decided_at=None, body=dict(week={}, month={})),
+        dict(id='batch-1', kind='batch', business='all', decision=None, decided_at=None, body=dict(date='2027-01-05', practice=True)),
+        dict(id='listing-1', kind='listing', business='insight', decision=None, decided_at=None, body=dict(name='An invented list', free=True, open=True, place=1))]
+ok = []
+def T(n, c): ok.append(bool(c)); print('PASS' if c else 'FAIL', n)
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    for case, signed in (('signed in', 1), ('sign-in expired', 1), ('no answer', 1), ('new phone', 0)):
+        c = b.new_context(viewport={'width': 390, 'height': 844}); g = c.new_page(); er = []; g.on('pageerror', lambda e: er.append(str(e)))
+        def r(rt):
+            u = rt.request.url
+            if '/auth/' in u:
+                if case == 'no answer': return
+                if case == 'sign-in expired' and 'refresh' in u: return rt.fulfill(status=400, json={'msg': 'Invalid Refresh Token'})
+                return rt.fulfill(json={'access_token': 't', 'refresh_token': 'r', 'user': {'email': 'x@example.org'}})
+            return rt.fulfill(json='peter' if 'desk_role' in u else ROWS)
+        c.route('**/*.supabase.co/**', r); g.goto(URL)
+        if signed: g.evaluate("localStorage.setItem('sb_refresh','r')")
+        g.goto(URL); g.wait_for_timeout(800); t = g.inner_text('body')
+        if case == 'signed in': T('desk shows', 'Invented Town Council' in t and 'Listings' in t); g.screenshot(path='/tmp/desk_phone.png')
+        elif case == 'no answer': T('says it is opening', 'Opening your desk' in t); g.wait_for_timeout(10000); T('then offers sign-in', g.is_visible('#go'))
+        else:
+            T(case + ': sign-in shows', g.is_visible('#go')); g.fill('#em', 'x@example.org'); g.fill('#pw', 'x'); g.click('#go'); g.wait_for_timeout(700); T(case + ': desk after sign-in', 'Invented Town Council' in g.inner_text('body'))
+        T(case + ': no script errors, fits the phone', not er and g.evaluate('document.documentElement.scrollWidth') == 390); c.close()
+print(sum(ok), 'of', len(ok)); sys.exit(sum(ok) != len(ok))

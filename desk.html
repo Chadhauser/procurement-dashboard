@@ -29,6 +29,7 @@ section{scroll-margin-top:60px}
 <div id="login" class="login hidden"><h1>Sales desk</h1><p class="mut">Use your Bid Radar email and password.</p>
 <label for="em">Email</label><input id="em" type="email" autocomplete="username"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password">
 <button class="main" id="go">Sign in</button><p id="lm" class="mut" role="status"></p></div>
+<p id="wait" class="wrap mut">Opening your desk&hellip;</p>
 <main id="app" class="wrap hidden"><div class="top"><h1>Sales desk</h1><span><button class="small" id="push">Phone alerts</button> <button class="small" id="out">Sign out</button></span></div>
 <p id="msg" class="notice hidden" role="status"></p><div id="page"><p class="mut">Loading&hellip;</p></div></main>
 <script>
@@ -54,7 +55,8 @@ function api(path, o, again) {
     if (r.status === 401 && !again) return auth("refresh_token", { refresh_token: get("sb_refresh") }).then(function () { return api(path, o, true); });
     if (!r.ok) throw new Error("The desk did not answer (" + r.status + "). Try again."); return r; });
 }
-function start() { $("login").classList.add("hidden"); $("app").classList.remove("hidden"); load(); }
+function signin() { $("wait").classList.add("hidden"); $("login").classList.remove("hidden"); }
+function start() { $("wait").classList.add("hidden"); $("login").classList.add("hidden"); $("app").classList.remove("hidden"); load(); }
 function load() {
   return Promise.all([api("rpc/desk_role", { method: "POST", body: "{}" }).then(function (r) { return r.json(); }).catch(function () { return null; }),
     api("desk_items?select=id,kind,business,body,decision,decided_at&order=id.asc&limit=1000").then(function (r) { return r.json(); })])
@@ -91,7 +93,7 @@ function listing(r) {
 var SHOW = { ready: ["Free and open", function (b) { return b.free && b.open && !b.portal; }], tammy: ["Tammy's portals", function (b) { return b.portal; }], all: ["All", function () { return true; }] };
 function listings() {
   var a = of("listing").sort(function (x, y) { return (x.body.place || 0) - (y.body.place || 0); });
-  return '<section id="listings"><h2>Listings</h2><p class="mut">Places a buyer looks for someone like us. Edwards Bros names (Glebe Assurance, AI set-up, PassCyber) are Tammy's to put forward, and Glebe's are on her Today page. Insight's are yours.</p>' + (a.length ? '<div class="row" style="margin-bottom:12px">' + Object.keys(SHOW).map(function (k) { return '<button class="small' + (k === FILTER ? " on" : "") + '" data-f="' + k + '">' + SHOW[k][0] + " (" + a.filter(function (r) { return SHOW[k][1](r.body); }).length + ")</button>"; }).join("") + "</div>" + a.filter(function (r) { return SHOW[FILTER][1](r.body); }).map(listing).join("") : NONE) + "</section>";
+  return '<section id="listings"><h2>Listings</h2><p class="mut">Places a buyer looks for someone like us. Edwards Bros names (Glebe Assurance, AI set-up, PassCyber) are Tammy&rsquo;s to put forward, and Glebe&rsquo;s are on her Today page. Insight&rsquo;s are yours.</p>' + (a.length ? '<div class="row" style="margin-bottom:12px">' + Object.keys(SHOW).map(function (k) { return '<button class="small' + (k === FILTER ? " on" : "") + '" data-f="' + k + '">' + SHOW[k][0] + " (" + a.filter(function (r) { return SHOW[k][1](r.body); }).length + ")</button>"; }).join("") + "</div>" + a.filter(function (r) { return SHOW[FILTER][1](r.body); }).map(listing).join("") : NONE) + "</section>";
 }
 function release(b, mails) {
   if (!b) return ""; var keep = mails.filter(function (r) { return r.decision !== "drop"; }).length, p = b.body.practice, hit = b.decision === "release";
@@ -126,5 +128,5 @@ $("push").onclick = function () {
     .then(function (s) { var j = s.toJSON(); return api("desk_items", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ id: "sub-" + j.endpoint.slice(-60), kind: "sub", body: { endpoint: j.endpoint, keys: j.keys } }) }).catch(function (e) { if (!/409/.test(e.message)) throw e; }); })
     .then(function () { $("push").textContent = "Phone alerts on"; say("Alerts are on for this phone: when a batch is ready, when a reply comes in and when a call is booked."); }).catch(function (e) { say(e.message); });
 };
-(function () { if (!get("sb_refresh")) { $("login").classList.remove("hidden"); return; } EMAIL = get("sb_email"); auth("refresh_token", { refresh_token: get("sb_refresh") }).then(start).catch(function () { $("login").classList.remove("hidden"); }); })();
+(function () { if (!get("sb_refresh")) { signin(); return; } setTimeout(function () { if (!ACCESS) signin(); }, 10000); EMAIL = get("sb_email"); auth("refresh_token", { refresh_token: get("sb_refresh") }).then(start).catch(function () { signin(); }); })();
 </script></body></html>
