@@ -10,13 +10,13 @@ html[data-theme=dark]{--bg:#0e1216;--panel:#161c22;--line:#2a343d;--ink:#eef2f4;
 .wrap{max-width:1280px;margin:0 auto;padding:28px 24px 80px}
 h1{font-size:26px;margin:0 0 4px}.sub{color:var(--dim);font-size:14px;margin-bottom:16px}.sub a{color:var(--link)}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.tabs .extra{display:none}.tabs.open .extra{display:inline-block}
-.sl{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}.sl h3{font-size:16px;margin:0 0 4px;line-height:1.35}.sl h3 a{color:var(--ink);text-decoration:none}.sl .meta{font-size:14px;color:var(--dim);margin-bottom:8px}.sl .due{font-weight:700;color:var(--ink)}.sl .soon{color:#f08a7a}.sl .kind{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-right:6px}
+.sl{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}.sl h3{font-size:16px;margin:0 0 4px;line-height:1.35}.sl h3 a{color:var(--ink);text-decoration:none}.sl .meta{font-size:14px;color:var(--dim);margin-bottom:8px}.sl .due{font-weight:700;color:var(--ink)}.sl .soon{color:#f08a7a}.sl .kind{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-right:6px}
 .tabs button{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 18px;cursor:pointer;font:inherit;font-size:15px}
 .tabs button:hover{color:var(--ink)}.tabs button.on{background:var(--ink);color:var(--onink);border-color:var(--ink);font-weight:600}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px}
 .card.local{border-color:rgba(111,208,192,.5)}.card.dropped{opacity:.72}.card.sub{border-color:rgba(157,180,255,.4)}
 .card h3{font-size:16px;margin:0 0 6px;line-height:1.3}.card h3 a{color:var(--ink);text-decoration:none}.card h3 a:hover{color:var(--link)}
-.tag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-radius:5px;padding:2px 7px;margin:0 6px 5px 0;vertical-align:middle}
+.tag{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-radius:5px;padding:2px 7px;margin:0 6px 5px 0;vertical-align:middle}
 .tag.local{background:rgba(111,208,192,.16);color:var(--eb)}.tag.cat{background:var(--chip);color:var(--dim);font-weight:600}
 .tag.new{background:rgba(131,192,255,.18);color:var(--link)}.tag.drop{background:rgba(240,138,122,.15);color:var(--hard)}
 .tag.subt{background:rgba(157,180,255,.16);color:var(--sub)}.tag.amber{background:rgba(244,197,96,.16);color:var(--build)}
@@ -25,7 +25,7 @@ h1{font-size:26px;margin:0 0 4px}.sub{color:var(--dim);font-size:14px;margin-bot
 .btn:hover{border-color:var(--link)}.btn:disabled{opacity:.6;cursor:default}
 .box{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13px}
 .det{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.5}
-.det h4{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin:12px 0 4px}.det h4:first-child{margin-top:0}
+.det h4{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin:12px 0 4px}.det h4:first-child{margin-top:0}
 .det .dt,.slt .dt{display:grid;grid-template-columns:max-content 1fr;gap:3px 12px}.det .dt b{font-weight:600}
 .det .desc{white-space:pre-wrap;max-height:260px;overflow:auto}
 .find{display:flex;gap:8px;margin:0 0 14px}.find input{flex:1;min-width:0;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 11px;font:inherit;font-size:14px}
@@ -34,13 +34,13 @@ h1{font-size:26px;margin:0 0 4px}.sub{color:var(--dim);font-size:14px;margin-bot
 .state{color:var(--dim);padding:20px 0}
 .login{max-width:360px;margin:60px auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px}
 .login h1{font-size:22px;margin:0 0 4px}.login p{color:var(--dim);font-size:13px;margin:0 0 18px}
-.login label{display:block;font-size:12px;color:var(--dim);margin:12px 0 4px}
+.login label{display:block;font-size:13px;color:var(--dim);margin:12px 0 4px}
 .login input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--ink);font:inherit;font-size:14px;padding:10px 12px}
 .login input:focus{outline:none;border-color:var(--link)}
 .login .go{width:100%;margin-top:18px;background:var(--link);color:#04243f;border:0;border-radius:8px;font:inherit;font-weight:600;font-size:14px;padding:11px;cursor:pointer}
 .login .go:disabled{opacity:.6}.login .msg{font-size:13px;margin-top:12px;min-height:18px}
-.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;font-size:12px;color:var(--dim)}
-.topbar .out{background:transparent;border:1px solid var(--line);color:var(--dim);border-radius:7px;padding:5px 10px;font:inherit;font-size:12px;cursor:pointer}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;font-size:13px;color:var(--dim)}
+.topbar .out{background:transparent;border:1px solid var(--line);color:var(--dim);border-radius:7px;padding:5px 10px;font:inherit;font-size:13px;cursor:pointer}
 .hidden{display:none}
 .ta{width:100%;min-height:150px;background:var(--bg);border:1px solid var(--line);border-radius:10px;color:var(--ink);font:inherit;font-size:13px;padding:12px}
 .ta:focus{outline:none;border-color:var(--link)}
@@ -50,15 +50,15 @@ h1{font-size:26px;margin:0 0 4px}.sub{color:var(--dim);font-size:14px;margin-bot
 .slt{width:100%;table-layout:fixed;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:8px;font-size:15px}
 .slt tr.over td{background:rgba(192,57,43,.06)}.slt .od{color:var(--hard);font-weight:700}
 .slt input,.slt textarea{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:6px 8px;font:inherit;font-size:14px}
-.edit{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 14px;padding:12px 0}.edit label{font-size:12px;color:var(--dim);display:block;margin-bottom:3px}.edit .w2{grid-column:span 2}.edit .w4{grid-column:span 4}
-.slt th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--dim);font-weight:700;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.edit{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 14px;padding:12px 0}.edit label{font-size:13px;color:var(--dim);display:block;margin-bottom:3px}.edit .w2{grid-column:span 2}.edit .w4{grid-column:span 4}
+.slt th{text-align:left;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--dim);font-weight:700;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
 .slt td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}
 .slt tr.detrow td{border-top:0;padding:0 12px}
 .slt td.t a{color:var(--ink);font-weight:600;text-decoration:none}.slt td.t a:hover{text-decoration:underline}
 .slt .b{color:var(--dim);font-size:14px}.slt .soon{color:var(--hard);font-weight:700}.slt .nw{white-space:nowrap}
 .slt select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:6px 8px;font:inherit;font-size:13px}
 @media (max-width:720px){.wrap{padding:16px 16px 80px}.slt{table-layout:auto}.slt colgroup,.slt thead{display:none}.slt,.slt tbody,.slt tr,.slt td{display:block;width:100%}.slt tr{border-top:1px solid var(--line);padding:8px 0}.slt tr:first-child{border-top:0}.slt td{border-top:0;padding:4px 14px}.slt tr.detrow td{padding:0 14px}.edit{grid-template-columns:1fr}.edit .w2,.edit .w4{grid-column:auto}.subrow{grid-template-columns:1fr 1fr!important}.subrow input[data-s="name"],.subrow input[data-s="result"]{grid-column:span 2}}
-</style></head><body>
+.tap[aria-pressed="true"]{background:var(--ink)!important;color:var(--onink)!important;border-color:var(--ink)!important}.btn.tap{margin-top:0;padding:10px 13px;font-size:15px}.whybar{display:block;position:relative;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:10px 12px;margin-top:8px;cursor:pointer;overflow:hidden}.whybar span{position:absolute;left:0;top:0;bottom:0;background:var(--chip);z-index:0}.whybar b{position:relative}.tag{font-size:13px!important}.tip{display:inline-block;vertical-align:top;margin:0 4px 4px 0}.tip summary{cursor:pointer;list-style:none;display:inline-block;padding-top:6px;padding-bottom:6px}.tip summary::-webkit-details-marker{display:none}.tip>span{display:block;font-size:14px;max-width:420px;padding:4px 2px}details.sec{border-top:1px solid var(--line);margin-top:12px}details.sec>summary{cursor:pointer;font-size:18px;font-weight:600;padding:12px 0}@media (max-width:720px){.slt td.nw{white-space:normal}.slt select,.slt .btn{min-height:40px}}</style></head><body>
 
 <div id="loginView" class="login hidden">
   <h1>Bid Radar</h1><p>Private &mdash; sign in to continue.</p>
@@ -70,16 +70,15 @@ h1{font-size:26px;margin:0 0 4px}.sub{color:var(--dim);font-size:14px;margin-bot
 <div id="appView" class="wrap hidden">
   <div class="topbar"><span id="who"></span><span><button class="out" id="pushBtn" type="button">Phone alerts</button> <button class="out" id="themeBtn" type="button">Dark mode</button> <button class="out" id="signout">Sign out</button></span></div>
   <h1>Bid Radar</h1>
-  <div class="sub"><b>My desk</b>: what your agents found, and questions for you. <b>Today</b>: what needs doing. <b>Our bids</b>: live bids, frameworks, who won, and the archive. <b>New work</b>: tenders that fit us. <b>Small jobs</b>: your call list. <b>Search</b>: find any notice.</div>
+  <div class="sub"><b>Today</b>: what needs doing. <b>New work</b>: tenders that fit us. <b>Our bids</b>: live bids and results. <b>Call list</b>: who to ring. <b>Search</b>: find any notice.</div>
   <div class="tabs" id="tabs">
-    <button data-m="desk">My desk</button>
     <button data-m="today" class="on">Today</button>
-    <button data-m="bids">Our bids</button>
-    <button data-m="primes">Primes</button>
     <button data-m="shortlist">New work</button>
-    <button data-m="small">Small jobs</button>
+    <button data-m="bids">Our bids</button>
+    <button data-m="small">Call list</button>
     <button data-m="search">Search</button>
-    <button id="moreBtn" class="keep" type="button">Advanced &#9662;</button>
+    <button id="moreBtn" class="keep" type="button">More &#9662;</button>
+    <button data-m="primes" class="extra">Primes</button>
     <button data-m="premarket" class="extra">Pre-market</button>
     <button data-m="systems" class="extra">System replacements</button>
     <button data-m="primeable" class="extra">Primeable</button>
@@ -162,12 +161,11 @@ function refresh(){ var rt=null;try{rt=localStorage.getItem("sb_refresh");}catch
 }
 function signout(){clearSession();hide("appView");show("loginView");document.getElementById("liPass").value="";}
 function startApp(email){hide("loginView");show("appView");document.getElementById("who").textContent=email?("Signed in as "+email):"Signed in";
-  fetch(SUPABASE_URL+"/rest/v1/rpc/desk_role",{method:"POST",headers:Object.assign({"Content-Type":"application/json"},authHeaders()),body:"{}"}).then(function(r){return r.ok?r.json():null;}).then(function(role){ if(role==="tammy"&&MODE==="today") setMode("desk"); }).catch(function(){});   // Tammy opens on her own desk
   load();}
 
 function fmtDate(d){ if(!d) return ""; return new Date(d).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}); }
 function val(t){ return (t.value_max!=null)?t.value_max:(t.value_min!=null?t.value_min:null); }
-function money(t){ var v=val(t); return (t.value_known===false)?"value unknown":(v!=null?("£"+Number(v).toLocaleString("en-GB")):"value not stated"); }
+function money(t){ var v=val(t); return (t.value_known===false||!Number(v))?"value not stated":(v!=null?("£"+Math.round(Number(v)).toLocaleString("en-GB")):"value not stated"); }
 function workingDays(d){ if(!d) return null; var end=new Date(d), now=new Date(); if(end<=now) return 0; var cur=new Date(); cur.setHours(0,0,0,0); var c=0; while(cur<end){ var g=cur.getDay(); if(g!==0&&g!==6)c++; cur.setDate(cur.getDate()+1);} return c; }
 function wdBetween(a,b){ if(!a||!b) return null; var s=new Date(a), e=new Date(b); if(e<=s) return 0; var cur=new Date(s); cur.setHours(0,0,0,0); var c=0; while(cur<e){ var g=cur.getDay(); if(g!==0&&g!==6)c++; cur.setDate(cur.getDate()+1);} return c; }
 function frameworkCallOff(t){ var s=((t.title||"")).toLowerCase().trim(); if(/call-?off|mini[- ]competition|further competition/.test(s))return "a framework"; return null; }
@@ -221,13 +219,16 @@ function isNew(t){ return LASTVISIT && t.published_date && (new Date(t.published
 
 function verdictClass(v){ v=(v||"").toUpperCase(); if(v.indexOf("NO-BID")===0||v.indexOf("NO BID")===0)return "nobid"; if(v.indexOf("APPROACH")===0)return "sub"; if(v.indexOf("WATCH")===0)return "watch"; if(v.indexOf("BID")===0)return v.indexOf("PRIME")>=0?"prime":"bid"; return "watch"; }
 
+var TIPS={"CHECK SCOPE":["Is this our kind of work?","The title does not say enough. Read what they are buying before spending time on it."],"CHECK BUYER":["Public or private buyer?","The notice does not make clear whether this is a public body. It changes the rules, not whether we can bid."],"PRIVATE BUYER":["Private buyer","Not a public body, so public tender rules may not apply."],"VALUE NOT STATED":["Value not stated","The buyer has not published a figure. Ask before pricing it."],"OVER £90K":["Over our £90,000 cap","Bigger than we normally take on. Shown so you can still look."],
+  UK1:["Plans ahead","A list of what the buyer expects to buy later."],UK2:["Wants suppliers' views","The buyer is asking questions before it writes the tender. Free to answer."],UK3:["Tender planned","The buyer has said a tender is coming. Nothing to send yet."]};
+function tip(k,cls){ var t=TIPS[k]; return t?'<details class="tip"><summary class="tag '+(cls||"amber")+'" title="'+esc(t[1])+'">'+esc(t[0])+' <span aria-hidden="true">?</span></summary><span>'+esc(t[1])+'</span></details>':'<span class="tag '+(cls||"amber")+'">'+esc(k)+'</span>'; }
 function card(t){
   var c=classify(t), local=t.is_local===true;
   var catLabel=c.scopeLabel || (String(t.category||t.cls_category||"")).replace(/_/g," ");
   var tags=(isNew(t)?'<span class="tag new">New</span>':'')+(local?'<span class="tag local">Local</span>':'')+(catLabel?('<span class="tag cat">'+esc(catLabel)+'</span>'):'');
-  for(var a2=0;a2<(c.amber||[]).length;a2++){ tags+='<span class="tag amber">'+esc(c.amber[a2])+'</span>'; }
+  for(var a2=0;a2<(c.amber||[]).length;a2++){ tags+=tip(c.amber[a2]); }
   for(var i=0;i<c.tags.length;i++){ tags+='<span class="tag drop">'+esc(c.tags[i])+'</span>'; }
-  var subNote = (c.bucket==="needssub") ? ('<div class="line">Needs a subcontractor for <b>'+esc(c.sub.name)+'</b> — '+(c.sub.sub==="none yet"?'none lined up yet (verdict: Watch)':('sub: '+esc(c.sub.sub)+' (verdict: Bid as prime)'))+'</div>') : '';
+  var subNote = (c.bucket==="needssub") ? ('<div class="line">Needs a subcontractor for <b>'+esc(c.sub.name)+'</b> — '+(c.sub.sub==="none yet"?'none lined up yet ':('sub: '+esc(c.sub.sub)+' '))+'</div>') : '';
   var cls = c.bucket==="dropped" ? " dropped" : (c.bucket==="needssub" ? " sub" : (local?" local":""));
   return '<div class="card'+cls+'"><h3>'+(t.source_url?('<a href="'+esc(t.source_url)+'" target="_blank" rel="noopener">'+esc(t.title)+'</a>'):esc(t.title))+'</h3>'
    +'<div class="line">'+tags+'</div>'
@@ -260,7 +261,7 @@ function triage(btn,id){
 }
 
 function monthsUntil(d){ if(!d) return null; var ms=new Date(d).getTime()-Date.now(); return Math.max(0,Math.round(ms/2629800000)); }
-function retCard(c){ var local=!!c.local; var v=(c.value!=null)?("£"+Number(c.value).toLocaleString("en-GB")):"value not stated"; var m=monthsUntil(c.ends);
+function retCard(c){ var local=!!c.local; var v=(c.value!=null)?("£"+Math.round(Number(c.value)).toLocaleString("en-GB")):"value not stated"; var m=monthsUntil(c.ends);
   return '<div class="card'+(local?' local':'')+'"><h3>'+(c.url?('<a href="'+esc(c.url)+'" target="_blank" rel="noopener">'+esc(c.title)+'</a>'):esc(c.title))+'</h3>'
    +'<div class="line">'+(local?'<span class="tag local">Local</span>':'')+(c.category?('<span class="tag cat">'+esc(c.category)+'</span>'):'')+'</div>'
    +'<div class="line"><b>'+esc(c.buyer||"Unknown buyer")+'</b> &middot; '+v+' &middot; ends '+fmtDate(c.ends)+(m!=null?(" (in ~"+m+" month"+(m===1?"":"s")+")"):"")+'</div>'
@@ -287,7 +288,7 @@ function renderCheck(){
   list.innerHTML='<div class="sub">Paste a tender (notice or ITT/spec text) &mdash; Bloom invites, portal PDFs, anything not in the feed. It screens it, RAG-rates the flags and gives a verdict.</div>'
    +'<textarea class="ta" id="chkText" placeholder="Paste the tender text here..."></textarea>'
    +'<button class="btn" id="chkGo" style="margin-top:10px">Assess tender</button>'
-   +'<label style="display:inline-block;margin-left:10px;font-size:12px;color:var(--dim)"><input type="checkbox" id="chkTest"> Test only, do not record</label>'
+   +'<label style="display:inline-block;margin-left:10px;font-size:13px;color:var(--dim)"><input type="checkbox" id="chkTest"> Test only, do not record</label>'
    +'<div id="chkOut" style="margin-top:12px"></div>';
   document.getElementById("chkGo").addEventListener("click", assessTender);
 }
@@ -315,10 +316,10 @@ function assessTender(){
 }
 
 // ONE set of status labels for every view (Tammy 10 Nov, fix 10). Stored stage -> label.
-var STAGES=[["deciding","Deciding"],["preparing","Working on it"],["submitted","Applied"],["approved","On the list"],["won","Won"],["lost","Lost"],["not-pursuing","Not pursuing"],["no-bid","Not for us"]];
-var STAGE_LABEL={deciding:"Deciding",watching:"Working on it",preparing:"Working on it",submitted:"Applied",approved:"On the list",won:"Won",lost:"Lost","not-pursuing":"Not pursuing","no-bid":"Not for us",dropped:"Not for us"};
+var STAGES=[["deciding","Deciding"],["preparing","Working on it"],["submitted","Applied"],["approved","On the list"],["won","Won"],["lost","Lost"],["no-bid","Not bidding"]];
+var STAGE_LABEL={deciding:"Deciding",watching:"Working on it",preparing:"Working on it",submitted:"Applied",approved:"On the list",won:"Won",lost:"Lost","not-pursuing":"Not bidding","no-bid":"Not bidding",dropped:"Not bidding"};
 function normStage(s){ return s==="watching"?"preparing":(s==="dropped"?"no-bid":(s||"preparing")); }
-function stageSelect(id,cur){ cur=normStage(cur); var h='<select data-pid="'+esc(id)+'" class="pstage" style="background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:6px 8px;font:inherit;font-size:14px">'; for(var i=0;i<STAGES.length;i++){ h+='<option value="'+STAGES[i][0]+'"'+(STAGES[i][0]===cur?" selected":"")+'>'+STAGES[i][1]+'</option>'; } return h+'</select>'; }
+function stageSelect(id,cur){ cur=normStage(cur); var h='<select data-pid="'+esc(id)+'" class="pstage" style="background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:6px 8px;font:inherit;font-size:14px">'; for(var i=0;i<STAGES.length;i++){ h+='<option value="'+STAGES[i][0]+'"'+(STAGES[i][0]===(cur==="not-pursuing"?"no-bid":cur)?" selected":"")+'>'+STAGES[i][1]+'</option>'; } return h+'</select>'; }
 function pipelineUpsert(key,fields){
   // one row per tender: update the existing row if we already have it, otherwise create it.
   // The response carries .undo, a function that puts things back as they were (21 Dec 2026).
@@ -349,25 +350,66 @@ function inlineUndo(btn,run,label){
 }
 // 23 Dec 2026 (Tammy): "not bidding" asks why, one tap. The reason is kept with the bid (Archive) and teaches the prescreen.
 var WHY=["Not our kind of work","Too big for us","Too small to be worth it","Cannot meet a requirement","Not enough time","Too far away","Current supplier will win","Price too low"];
-function askWhy(title){
+// 28 Dec 2026 (Tammy): lost and not bidding are different things and are recorded in taps, not typed into an agent job.
+// The answers live in checklist.outcome (no new column); the words also go in feedback, which the agents already read.
+var LOST_WHY=["Price too high","Quality score","No public sector track record","Missed a requirement","Another supplier fitted better","They gave no reason","We don't know yet"];
+var INP='style="width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:10px;font:inherit;font-size:16px"';
+function outcomeOf(p){ return (p&&p.checklist&&p.checklist.outcome)||{}; }
+function sheet(title,sub,body,ready,read){
   return new Promise(function(done){
-    var d=document.createElement("div"); d.id="whyBox"; d.setAttribute("role","dialog"); d.setAttribute("aria-modal","true"); d.setAttribute("aria-label","Why are we not bidding?");
+    var d=document.createElement("div"), was=document.activeElement; d.id="sheet"; d.setAttribute("role","dialog"); d.setAttribute("aria-modal","true"); d.setAttribute("aria-label",title);
     d.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50;padding:12px";
-    d.innerHTML='<div class="card" style="max-width:460px;width:100%;margin:0;max-height:90vh;overflow:auto"><h3 style="margin-top:0">Why are we not bidding?</h3><div class="line">'+esc(title||"")+'</div>'
-      +WHY.map(function(w){ return '<button class="btn" data-why="'+esc(w)+'" style="display:block;width:100%;text-align:left;padding:11px 12px">'+esc(w)+'</button>'; }).join("")
-      +'<input id="whyText" placeholder="Or type a reason" style="width:100%;margin-top:8px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:10px;font:inherit;font-size:16px">'
-      +'<div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="whyGo">Save</button><button class="btn" id="whyNo">Cancel, keep it</button></div></div>';
-    function end(v){ document.removeEventListener("keydown",key); d.remove(); done(v); }
-    function key(e){ if(e.key==="Escape") end(null); }
+    d.innerHTML='<div class="card" style="max-width:520px;width:100%;margin:0;max-height:92vh;overflow:auto"><h3 style="margin-top:0">'+esc(title)+'</h3><div class="line">'+esc(sub||"")+'</div>'+body+'<div class="hint" id="shMsg" role="alert" style="color:var(--hard);min-height:18px;margin-top:6px"></div><div style="display:flex;gap:8px;margin-top:4px"><button class="btn" id="shGo" style="background:var(--ink);color:var(--onink);border-color:var(--ink);padding:11px 18px">Save</button><button class="btn" id="shNo" style="padding:11px 14px">Cancel</button></div></div>';
+    function end(v){ document.removeEventListener("keydown",key); d.remove(); if(was&&was.focus&&document.contains(was)) was.focus(); done(v); }
+    function key(e){ if(e.key==="Escape") end(null); if(e.key==="Tab"){ var f=[].slice.call(d.querySelectorAll("button,input,textarea,select")).filter(function(x){ return x.offsetParent; }); if(e.shiftKey&&document.activeElement===f[0]){ e.preventDefault(); f[f.length-1].focus(); } else if(!e.shiftKey&&document.activeElement===f[f.length-1]){ e.preventDefault(); f[0].focus(); } } }
     document.addEventListener("keydown",key); document.body.appendChild(d);
-    d.querySelectorAll("[data-why]").forEach(function(b){ b.addEventListener("click",function(){ end(b.getAttribute("data-why")); }); });
-    d.querySelector("#whyGo").addEventListener("click",function(){ var t=d.querySelector("#whyText").value.trim(); if(t) end(t); else d.querySelector("#whyText").focus(); });
-    d.querySelector("#whyNo").addEventListener("click",function(){ end(null); });
-    d.querySelector("[data-why]").focus();
+    d.addEventListener("click",function(e){ var t=e.target.closest("[data-tap]"); if(!t) return; var g=t.getAttribute("data-g"); if(t.getAttribute("data-one")) d.querySelectorAll('[data-g="'+g+'"]').forEach(function(x){ if(x!==t) x.setAttribute("aria-pressed","false"); }); t.setAttribute("aria-pressed",t.getAttribute("aria-pressed")==="true"?"false":"true"); if(ready) ready(d); });
+    d.querySelector("#shGo").addEventListener("click",function(){ var v=read(d); if(typeof v==="string") d.querySelector("#shMsg").textContent=v; else end(v); });
+    d.querySelector("#shNo").addEventListener("click",function(){ end(null); });
+    if(ready) ready(d); var f=d.querySelector("[data-tap],input"); if(f) f.focus();
   });
 }
+function taps(g,list,one,on){ return '<div style="display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px">'+list.map(function(x){ var v=x[0],l=x[1]; return '<button type="button" class="btn tap" data-tap="'+esc(v)+'" data-g="'+g+'"'+(one?' data-one="1"':'')+' aria-pressed="'+(arr(on).indexOf(v)>=0)+'">'+esc(l)+'</button>'; }).join("")+'</div>'; }
+function tapped(d,g){ return [].slice.call(d.querySelectorAll('[data-g="'+g+'"][aria-pressed="true"]')).map(function(x){ return x.getAttribute("data-tap"); }); }
+function same(x){ return [x,x]; }
+function fld(id,label,type,v,ph){ return '<div><label style="display:block;font-size:14px;margin:8px 0 3px" for="'+id+'">'+label+'</label><input id="'+id+'" type="'+type+'"'+(type==="number"?' inputmode="decimal" step="any" min="0"':'')+' value="'+esc(v==null?"":v).replace(/"/g,"&quot;")+'"'+(ph?' placeholder="'+ph+'"':'')+' '+INP+'></div>'; }
+function gv(d,id){ return String((d.querySelector("#"+id)||{}).value||"").trim(); }
+function plusDays(n){ return new Date(Date.now()+n*86400000).toISOString().slice(0,10); }
+// Not bidding -> {stage, why[], note} ; the kind is what tells "never ours" from "we talked to them and stopped"
+function askNo(title,old,stage){
+  old=old||{};
+  return sheet("Not bidding",title,'<div style="font-weight:600;margin-top:10px">Which is it?</div>'+taps("kind",[["no-bid","Not for us"],["not-pursuing","Stopped after talking to them"]],true,stage?[stage]:["no-bid"])
+    +'<div style="font-weight:600">Why? Tap any that apply</div>'+taps("why",WHY.map(same),false,old.why)+fld("shNote","Anything to add (optional)","text",old.note),null,function(d){
+      var k=tapped(d,"kind")[0], w=tapped(d,"why"), n=gv(d,"shNote"); if(!k) return "Tap which one it is."; if(!w.length&&!n) return "Tap a reason, or write one."; return {stage:k,why:w,note:n}; });
+}
+// Lost -> why, who won, prices, scores, and when to ask for feedback
+function askLost(p,win){
+  var o=outcomeOf(p); if(o.type!=="lost") o={}; win=win||{};
+  return sheet("We lost this one",p.title,'<div style="font-weight:600;margin-top:10px">Why? Tap any that apply</div>'+taps("why",LOST_WHY.map(same),false,o.why)
+    +fld("shWho","Who won","text",o.winner||win.name)+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+fld("shOur","Our price, £","number",o.our_price)+fld("shWin","Winning price, £","number",o.win_price!=null?o.win_price:win.price)+fld("shOs","Our score, %","number",o.our_score)+fld("shWs","Winner's score, %","number",o.win_score)+'</div>'
+    +fld("shNote","What they told us","text",o.note)+'<div style="font-weight:600;margin-top:12px">Feedback</div>'+taps("fb",[["got","We have it"],["ask","Remind me to ask"],["none","No need"]],true,o.feedback?[o.feedback]:["ask"])+'<div id="shAsk">'+fld("shAskOn","Ask on","date",p.stage==="lost"&&p.next_date?iso(p.next_date):plusDays(7))+'</div>',
+    function(d){ d.querySelector("#shAsk").style.display=tapped(d,"fb")[0]==="ask"?"block":"none"; },
+    function(d){ var w=tapped(d,"why"), n=gv(d,"shNote"), fb=tapped(d,"fb")[0]||"none", num=function(x){ return gv(d,x)===""?null:Number(gv(d,x)); }; if(!w.length&&!n) return "Tap a reason. \u201cWe don't know yet\u201d is fine."; if(num("shOs")>100||num("shWs")>100) return "A score is out of 100."; if(fb==="ask"&&!gv(d,"shAskOn")) return "Pick the day to ask.";
+      return {why:w,note:n,winner:gv(d,"shWho"),our_price:num("shOur"),win_price:num("shWin"),our_score:num("shOs"),win_score:num("shWs"),feedback:fb,ask_on:fb==="ask"?gv(d,"shAskOn"):null}; });
+}
+// Working on it and Applied need a date, so the red and amber flags have something to work with
+function askDate(p,st){
+  var applied=st==="submitted", none=(p.checklist||{}).no_close===true;
+  return sheet(applied?"When should we hear?":"What is the next date?",p.title,(applied?'':taps("nc",[["1","No closing date"]],false,none?["1"]:[]))
+    +'<div style="font-weight:600;margin-top:8px" id="shL"></div>'+taps("q",[["7","In a week"],["14","In two weeks"],["30","In a month"]],true)+fld("shD","Or pick a day","date",iso(p.next_date))+fld("shA","What happens then (optional)","text",p.next_action),
+    function(d){ d.querySelector("#shL").textContent=applied?"Chase them if we have not heard by":(tapped(d,"nc").length?"Look at it again":"Next date"); },
+    function(d){ var q=tapped(d,"q")[0], day=q?plusDays(Number(q)):gv(d,"shD"), nc=tapped(d,"nc").length>0; if(!day) return "Pick a day."; return {next_date:day,next_action:gv(d,"shA")||(applied?"Ask if there is a decision":(nc?"Review: no closing date":null)),no_close:nc}; });
+}
+function outcomeFields(p,type,v){
+  var ck=Object.assign({},p.checklist||{}); ck.outcome=Object.assign({type:type,on:todayISO()},type==="lost"?v:{why:v.why,note:v.note}); delete ck.outcome.ask_on;
+  var words=v.why.concat(v.note?[v.note]:[]).join("; "), f={stage:type==="lost"?"lost":v.stage,next_date:null,next_action:null,checklist:ck};
+  if(type==="lost"){ f.feedback="Lost: "+words+(v.winner?". Won by "+v.winner:"")+(v.win_price!=null?" at "+gbp0(v.win_price):""); if(v.ask_on){ f.next_date=v.ask_on; f.next_action="Ask for feedback"; } }
+  else f.feedback=withWhy(p.feedback,words);
+  return f;
+}
+function gbp0(v){ return v==null||v===""||isNaN(Number(v))||Number(v)===0?"not stated":"£"+Math.round(Number(v)).toLocaleString("en-GB"); }
 function isNo(st){ return st==="no-bid"||st==="not-pursuing"; }
-function withWhy(old,why){ return "Not bidding: "+why+(old&&String(old).indexOf("Not bidding: ")!==0?(". "+old):""); }
+function withWhy(old,why){ return "Not bidding: "+why+(old&&!/^(Not bidding|Lost): /.test(String(old))?(". "+old):""); }
 function pipelineAdd(btn,id,stage){
   var t=null; for(var i=0;i<ALLROWS.length;i++){ if(String(ALLROWS[i].id)===String(id)){ t=ALLROWS[i]; break; } }
   var pm=null; if(!t){ for(var i2=0;i2<PMROWS.length;i2++){ if(String(PMROWS[i2].id)===String(id)){ pm=PMROWS[i2]; break; } } }
@@ -392,18 +434,18 @@ function pipelinePatch(id,fields){
 }
 var FIN='style="width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:7px 9px;font:inherit;font-size:13px"';
 function appForm(){
-  function f(id,label,type,ph){ return '<label class="hint" style="display:block;font-size:12px;margin:8px 0 3px">'+label+'</label><input id="'+id+'" type="'+(type||"text")+'" placeholder="'+(ph||"")+'" '+FIN+'>'; }
+  function f(id,label,type,ph){ return '<label class="hint" style="display:block;font-size:13px;margin:8px 0 3px">'+label+'</label><input id="'+id+'" type="'+(type||"text")+'" placeholder="'+(ph||"")+'" '+FIN+'>'; }
   return '<div class="card" id="appFormCard" style="display:none"><h3>Record a bid</h3>'
     +f("af_title","What we applied for *","text","e.g. Consultancy Services DPS, Lot 1")
     +f("af_buyer","Buyer","text","e.g. Warwickshire County Council")
-    +'<label class="hint" style="display:block;font-size:12px;margin:8px 0 3px">Entity</label><select id="af_entity" '+FIN+'><option>Edwards Bros</option><option>IPP</option></select>'
+    +'<label class="hint" style="display:block;font-size:13px;margin:8px 0 3px">Entity</label><select id="af_entity" '+FIN+'><option>Edwards Bros</option><option>IPP</option></select>'
     +f("af_portal","Portal","text","e.g. In-Tend, Delta, MultiQuote")
     +f("af_ref","Reference","text","e.g. WCC-21850")
     +f("af_url","Link","url","https://")
     +f("af_sub","Date submitted","date")
     +f("af_due","Closes / decision due","date")
-    +'<label class="hint" style="display:block;font-size:12px;margin:8px 0 3px">Stage</label>'+stageSelect("af","submitted").replace('class="pstage"','id="af_stage"')
-    +'<label class="hint" style="display:block;font-size:12px;margin:8px 0 3px">Notes</label><textarea id="af_notes" '+FIN+' rows="3"></textarea>'
+    +'<label class="hint" style="display:block;font-size:13px;margin:8px 0 3px">Stage</label>'+stageSelect("af","submitted").replace('class="pstage"','id="af_stage"')
+    +'<label class="hint" style="display:block;font-size:13px;margin:8px 0 3px">Notes</label><textarea id="af_notes" '+FIN+' rows="3"></textarea>'
     +'<button class="btn" id="af_save">Save</button> <span class="hint" id="af_msg"></span></div>';
 }
 function appSave(){
@@ -438,9 +480,9 @@ function renderPipeline(){
        return hdr+'<div class="card"><h3>'+meta.join("")+(p.source_url?('<a href="'+esc(p.source_url)+'" target="_blank" rel="noopener">'+esc(p.title||"(untitled)")+'</a>'):esc(p.title||"(untitled)"))+'</h3>'
        +'<div class="line"><b>'+esc(p.buyer||"")+'</b>'+(p.value_text?(' &middot; '+esc(p.value_text)):'')+'</div>'
        +(l2.length?'<div class="line">'+l2.join(" &middot; ")+'</div>':'')
-       +'<div class="line">Stage: '+stageSelect(p.id,p.stage)+' &nbsp; Entity: <select class="pent" data-pid="'+esc(p.id)+'" style="background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:4px 8px;font:inherit;font-size:12px">'+["","Edwards Bros","IPP"].map(function(e){return '<option'+(e===(p.entity||"")?" selected":"")+'>'+e+'</option>';}).join("")+'</select></div>'
-       +(p.stage==="won"?'<div class="line">Contract value £ <input class="pval" data-pid="'+esc(p.id)+'" type="number" min="0" step="1" value="'+(p.contract_value!=null?esc(p.contract_value):"")+'" style="width:120px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:4px 8px;font:inherit;font-size:12px"></div>':'')
-       +(p.stage==="approved"?'<div class="line">Call-offs received: <input class="pcall" data-pid="'+esc(p.id)+'" type="number" min="0" step="1" value="'+(p.calloffs||0)+'" style="width:70px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:4px 8px;font:inherit;font-size:12px"></div>':'')
+       +'<div class="line">Stage: '+stageSelect(p.id,p.stage)+' &nbsp; Entity: <select class="pent" data-pid="'+esc(p.id)+'" style="background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:4px 8px;font:inherit;font-size:13px">'+["","Edwards Bros","IPP"].map(function(e){return '<option'+(e===(p.entity||"")?" selected":"")+'>'+e+'</option>';}).join("")+'</select></div>'
+       +(p.stage==="won"?'<div class="line">Contract value £ <input class="pval" data-pid="'+esc(p.id)+'" type="number" min="0" step="1" value="'+(p.contract_value!=null?esc(p.contract_value):"")+'" style="width:120px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:4px 8px;font:inherit;font-size:13px"></div>':'')
+       +(p.stage==="approved"?'<div class="line">Call-offs received: <input class="pcall" data-pid="'+esc(p.id)+'" type="number" min="0" step="1" value="'+(p.calloffs||0)+'" style="width:70px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:4px 8px;font:inherit;font-size:13px"></div>':'')
        +'<textarea class="pnotes" data-pid="'+esc(p.id)+'" rows="2" placeholder="Notes" '+FIN+'>'+esc(p.notes||"")+'</textarea><span class="hint pnmsg" data-pid="'+esc(p.id)+'"></span></div>'; }).join("");
      list.innerHTML=html;
      wireApp();
@@ -556,7 +598,7 @@ function renderGaps(){
 }
 function fwCard(t){
   var dps=isDpsRow(t), v=val(t);
-  var totalTxt=(t.value_known===false||v==null)?"total value not stated":("£"+Number(v).toLocaleString("en-GB")+" total (whole framework)");
+  var totalTxt=(t.value_known===false||v==null)?"total value not stated":("£"+Math.round(Number(v)).toLocaleString("en-GB")+" total (whole framework)");
   return '<div class="card sub"><h3>'+(t.source_url?('<a href="'+esc(t.source_url)+'" target="_blank" rel="noopener">'+esc(t.title)+'</a>'):esc(t.title))+'</h3>'
    +'<div class="line">'+(dps?'<span class="tag subt">Dynamic market &mdash; can join any time</span>':'<span class="tag cat">Framework</span>')+(t.is_local===true?'<span class="tag local">Local</span>':'')+'</div>'
    +'<div class="line"><b>'+esc(t.buyer_name||"Unknown buyer")+'</b> &middot; '+totalTxt+(t.deadline_date?(' &middot; closes '+fmtDate(t.deadline_date)):'')+'</div>'
@@ -572,7 +614,7 @@ function renderFrameworks(){
 }
 var DMROWS={};
 function dmSetStatus(id,st){ var p=DMROWS[id]; if(p&&(st==="applied"||st==="joined")){ var f={title:p.title,buyer:p.buyer,source_url:p.source_url,deadline:(p.deadline_date?String(p.deadline_date).slice(0,10):null),stage:(st==="joined"?"approved":"submitted"),portal:"Contracts Finder dynamic market"}; if(st==="applied"){ f.submitted_on=new Date().toISOString().slice(0,10); f.entity="Edwards Bros"; } pipelineUpsert("dm-"+id,f); } fetch(SUPABASE_URL+"/rest/v1/dynamic_markets?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{"Content-Type":"application/json",apikey:ANON,Authorization:"Bearer "+ACCESS,Prefer:"return=minimal"},body:JSON.stringify({status:st,updated_at:new Date().toISOString()})}); }
-function dmStatusSel(id,cur){ var ss=["not yet","applied","joined"]; var h='<select data-dm="'+esc(id)+'" class="dmstat" style="background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:4px 8px;font:inherit;font-size:12px">'; for(var i=0;i<ss.length;i++){ h+='<option'+(ss[i]===cur?" selected":"")+'>'+ss[i]+'</option>'; } return h+'</select>'; }
+function dmStatusSel(id,cur){ var ss=["not yet","applied","joined"]; var h='<select data-dm="'+esc(id)+'" class="dmstat" style="background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:4px 8px;font:inherit;font-size:13px">'; for(var i=0;i<ss.length;i++){ h+='<option'+(ss[i]===cur?" selected":"")+'>'+ss[i]+'</option>'; } return h+'</select>'; }
 function renderJoinNow(){
   var btns=document.querySelectorAll("#tabs button"); for(var j=0;j<btns.length;j++){ btns[j].classList.toggle("on", btns[j].getAttribute("data-m")===MODE); }
   var list=document.getElementById("list"); list.innerHTML='<div class="state">Loading open dynamic markets&hellip;</div>';
@@ -610,11 +652,11 @@ function loadPremarket(){
 }
 function pmCard(p){
   var wd=workingDays(p.respond_by), v=(p.value_max!=null?p.value_max:p.value_min);
-  var tags='<span class="tag subt">Pre-market'+(p.notice_type?(' &middot; '+esc(p.notice_type)):'')+'</span>'+(pmNew(p)?'<span class="tag new">New</span>':'')+(p.is_local===true?'<span class="tag local">Local</span>':'');
+  var tags='<span class="tag subt">Pre-market'+'</span>'+(p.notice_type?' '+tip(p.notice_type,"subt"):'')+(pmNew(p)?'<span class="tag new">New</span>':'')+(p.is_local===true?'<span class="tag local">Local</span>':'');
   var due=p.respond_by?('Respond by <b>'+fmtDate(p.respond_by)+'</b>'+(wd!=null?(' &middot; '+wd+' working day'+(wd===1?'':'s')+' left'):'')):'No response date given';
   return '<div class="card'+(p.is_local===true?' local':'')+'"><h3>'+(p.source_url?('<a href="'+esc(p.source_url)+'" target="_blank" rel="noopener">'+esc(p.title)+'</a>'):esc(p.title))+'</h3>'
    +'<div class="line">'+tags+'</div>'
-   +'<div class="line"><b>'+esc(p.buyer_name||"Unknown buyer")+'</b>'+(v!=null?(' &middot; £'+Number(v).toLocaleString("en-GB")+' estimated'):'')+'</div>'
+   +'<div class="line"><b>'+esc(p.buyer_name||"Unknown buyer")+'</b>'+(Number(v)?(' &middot; £'+Math.round(Number(v)).toLocaleString("en-GB")+' estimated'):'')+'</div>'
    +'<div class="line">'+due+'</div>'
    +(p.how_to_respond?('<div class="line hint"><b>How to respond:</b> '+linkify(String(p.how_to_respond).slice(0,400))+'</div>'):'')
    +'<button class="btn" data-track="'+esc(p.id)+'">+ Track</button>'
@@ -625,11 +667,11 @@ function pmCard(p){
 function wireTrackButtons(){
   var dt=document.querySelectorAll(".btn[data-detail]");
   for(var d0=0;d0<dt.length;d0++){(function(b){ if(b.dataset.wired) return; b.dataset.wired="1"; b.addEventListener("click",function(){toggleDetails(b,b.getAttribute("data-detail"));});})(dt[d0]);}
-  var tk=document.querySelectorAll(".btn[data-track]");
+  var tk=unwired(".btn[data-track]");
   for(var m2=0;m2<tk.length;m2++){(function(b){b.addEventListener("click",function(){pipelineAdd(b,b.getAttribute("data-track"));});})(tk[m2]);}
-  var ap=document.querySelectorAll(".btn[data-applied]");
+  var ap=unwired(".btn[data-applied]");
   for(var m3=0;m3<ap.length;m3++){(function(b){b.addEventListener("click",function(){pipelineAdd(b,b.getAttribute("data-applied"),"submitted");});})(ap[m3]);}
-  var tb=document.querySelectorAll(".btn[data-id]");
+  var tb=unwired(".btn[data-id]");
   for(var i=0;i<tb.length;i++){(function(b){b.addEventListener("click",function(){triage(b,b.getAttribute("data-id"));});})(tb[i]);}
 }
 function markTabs(){ var btns=document.querySelectorAll("#tabs button"); for(var j=0;j<btns.length;j++){ btns[j].classList.toggle("on", btns[j].getAttribute("data-m")===MODE); } }
@@ -666,7 +708,7 @@ function srCard(p){
   var tags='<span class="tag subt">'+esc(p.system_kind||"System")+' replacement</span><span class="tag subt">'+(p.stage==="planning"?"Early (pre-market)":"Out to tender")+'</span>'+(srNew(p)?'<span class="tag new">New</span>':'');
   return '<div class="card"><h3>'+(p.source_url?('<a href="'+esc(p.source_url)+'" target="_blank" rel="noopener">'+esc(p.title)+'</a>'):esc(p.title))+'</h3>'
    +'<div class="line">'+tags+'</div>'
-   +'<div class="line"><b>'+esc(p.buyer_name||"Unknown buyer")+'</b>'+(v!=null?(' &middot; system contract £'+Number(v).toLocaleString("en-GB")):'')+' &middot; published '+fmtDate(p.published_date)+(p.deadline_date?(' &middot; closes '+fmtDate(p.deadline_date)):'')+'</div>'
+   +'<div class="line"><b>'+esc(p.buyer_name||"Unknown buyer")+'</b>'+(v!=null?(' &middot; system contract £'+Math.round(Number(v)).toLocaleString("en-GB")):'')+' &middot; published '+fmtDate(p.published_date)+(p.deadline_date?(' &middot; closes '+fmtDate(p.deadline_date)):'')+'</div>'
    +'<div class="line hint">Not ours to bid. The lead is data cleanup and migration around the switch: ask whether it sits inside the system contract or is bought separately.</div>'
    +'<button class="btn" data-srtrack="'+esc(p.id)+'">+ Track as a lead</button></div>';
 }
@@ -715,7 +757,7 @@ function prFilter(p){
   return true;
 }
 function prCard(p){
-  var k=esc(p.supplier_key), v=p.total_value!=null?("£"+Math.round(Number(p.total_value)).toLocaleString("en-GB")):"value not stated";
+  var k=esc(p.supplier_key), ceil=Number(p.total_value)/Math.max(1,p.wins)>10000000, v=ceil?"value is a framework ceiling, not what they were paid":gbp0(p.total_value).replace("not stated","value not stated");
   var tags=(p.scale==="large"?'<span class="tag amber">Large</span>':(p.scale==="sme"?'<span class="tag cat">SME</span>':''))
     +(p.local_wins>0?'<span class="tag local">'+p.local_wins+' local</span>':'')
     +(p.renewals_due>0?'<span class="tag new">'+p.renewals_due+' renewing '+(p.next_renewal?('from '+fmtDate(p.next_renewal)):'')+'</span>':'')
@@ -727,14 +769,14 @@ function prCard(p){
   return '<div class="card" data-prime="'+k+'"><h3>'+esc(p.supplier_name)+'</h3><div class="line">'+tags+'</div>'
    +'<div class="line"><b>'+p.wins+'</b> win'+(p.wins===1?'':'s')+' in our lines &middot; '+v+ch+'</div>'
    +(p.latest_title?('<div class="line hint">Latest: '+esc(p.latest_title)+(p.latest_buyer?(' for '+esc(p.latest_buyer)):'')+(p.latest_award?(' ('+fmtDate(p.latest_award)+')'):'')+'</div>'):'')
-   +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:8px">'
-   +'<label class="hint" style="font-size:12px">Status<select data-prf="status" '+FIN+'>'+opts+'</select></label>'
-   +'<label class="hint" style="font-size:12px">Contact name'+inp("contact_name","text",p.contact_name,"Name, role")+'</label>'
-   +'<label class="hint" style="font-size:12px">Date contacted'+inp("date_contacted","date",p.date_contacted)+'</label>'
-   +'<label class="hint" style="font-size:12px">Follow-up due'+inp("follow_up_due","date",p.follow_up_due)+'</label>'
-   +'<label class="hint" style="font-size:12px">Supplier portal link'+inp("portal_url","url",p.portal_url,"https://")+'</label></div>'
-   +'<label class="hint" style="display:block;font-size:12px;margin-top:8px">Notes<textarea data-prf="notes" rows="2" '+FIN+'>'+esc(p.notes||"")+'</textarea></label>'
-   +'<button class="btn" data-prsave>Save</button> <button class="btn" data-prawards>Their contracts</button> <span class="hint prmsg"></span>'
+   +'<details><summary class="btn" style="display:inline-block;cursor:pointer;margin:8px 6px 0 0">Edit</summary><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:8px">'
+   +'<label class="hint" style="font-size:13px">Status<select data-prf="status" '+FIN+'>'+opts+'</select></label>'
+   +'<label class="hint" style="font-size:13px">Contact name'+inp("contact_name","text",p.contact_name,"Name, role")+'</label>'
+   +'<label class="hint" style="font-size:13px">Date contacted'+inp("date_contacted","date",p.date_contacted)+'</label>'
+   +'<label class="hint" style="font-size:13px">Follow-up due'+inp("follow_up_due","date",p.follow_up_due)+'</label>'
+   +'<label class="hint" style="font-size:13px">Supplier portal link'+inp("portal_url","url",p.portal_url,"https://")+'</label></div>'
+   +'<label class="hint" style="display:block;font-size:13px;margin-top:8px">Notes<textarea data-prf="notes" rows="2" '+FIN+'>'+esc(p.notes||"")+'</textarea></label>'
+   +'<button class="btn" data-prsave>Save</button> <span class="hint prmsg"></span></details> <button class="btn" data-prawards>Their contracts</button>'
    +'<div class="det" data-prlist style="display:none"></div></div>';
 }
 function prSave(card,p){
@@ -814,41 +856,41 @@ function renderToday(){
   var list=document.getElementById("list"); list.innerHTML='<div class="state">Loading today&hellip;</div>';
   var soon=Date.now()+CFG.todayDays*86400000;
   var prDue=fetch(SUPABASE_URL+"/rest/v1/prime_tracker?select=supplier_key,supplier_name,status,follow_up_due,contact_name&follow_up_due=lte."+new Date(Date.now()+86400000).toISOString().slice(0,10)+"&status=neq.not%20for%20us&order=follow_up_due.asc",{headers:authHeaders()}).then(function(r){ return r.ok?r.json():[]; }).catch(function(){ return []; });
-  Promise.all([loadPremarket(), getPipeline(), getAwards(), loadSystems().catch(function(){ return []; }), prDue, loadJobs(), loadVerdicts(), loadTrack(), loadDone(), Promise.race([loadSmall().catch(function(){ return SMALL; }),new Promise(function(ok){ setTimeout(ok,8000); })])]).then(function(res){
+  Promise.all([loadPremarket(), getPipeline(), getAwards(), loadSystems().catch(function(){ return []; }), prDue, loadJobs(), loadVerdicts(), loadTrack(), loadDone(), loadDesk().then(function(d){ DESK=d; }).catch(function(){ DESK=[]; }), Promise.race([loadSmall().catch(function(){ return SMALL; }),new Promise(function(ok){ setTimeout(ok,8000); })])]).then(function(res){
     if(MODE!=="today") return;
-    var pms=res[0].filter(pmMatches), pipe=res[1]||[], aws=res[2]||[]; BIDS={}; pipe.forEach(function(p){ BIDS[p.id]=p; });
+    SLITEMS={}; SHOWN={}; var pms=res[0].filter(pmMatches), pipe=res[1]||[], aws=res[2]||[]; BIDS={}; pipe.forEach(function(p){ BIDS[p.id]=p; });
     var respondSoon=pms.filter(function(p){ return p.respond_by && new Date(p.respond_by).getTime()<=soon; }).sort(sortPm);
     var newPm=pms.filter(function(p){ return pmNew(p) && respondSoon.indexOf(p)<0; }).sort(sortPm);
-    var live=pipe.filter(function(p){ return LIVE_ST.indexOf(normStage(p.stage))>=0; });
+    var live=pipe.filter(function(p){ return LIVE_ST.indexOf(normStage(p.stage))>=0||(normStage(p.stage)==="lost"&&p.next_date); });
     var dated=[]; live.forEach(function(p){ keyDates(p).forEach(function(k){ var n=daysTo(k.date); if(n!=null&&n<=7) dated.push({p:p,k:k,n:n}); }); });
     var overdue=dated.filter(function(x){ return x.n<0; }).sort(function(a,b){ return a.n-b.n; });
     var week=dated.filter(function(x){ return x.n>=0; }).sort(function(a,b){ return a.n-b.n; });
     var since=LASTVISIT?new Date(LASTVISIT):new Date(Date.now()-14*86400000);
     var byId={}; pipe.forEach(function(p){ byId[p.id]=p; });
     var newAw=aws.filter(function(a){ return a.published_date && new Date(a.published_date)>=new Date(Math.min(since.getTime(),Date.now()-14*86400000)); });
-    var prime=bucketRows("primeable"), newPrime=prime.filter(isNew);
+    AWARDS={}; aws.forEach(function(a){ (AWARDS[a.pipeline_id]=AWARDS[a.pipeline_id]||[]).push(a); });
+    var g=newWork(res[0],pipe), newT=g.open.filter(function(x){ return LASTVISIT&&x.pub&&new Date(x.pub).getTime()>LASTVISIT; }), chat=g.early.filter(function(x){ return VERD[String(x.feedId)]&&(!x.due||new Date(x.due).getTime()<=soon); });
     function section(title,count,body,empty){ return '<h2 style="font-size:15px;margin:18px 0 8px">'+title+(count!=null?(' <span class="hint">('+count+')</span>'):'')+'</h2>'+(count?body:'<div class="hint" style="margin-bottom:8px">'+empty+'</div>'); }
     function dateCard(x){ var p=x.p, f=x.k.field; return '<div class="card" style="padding:12px 16px" data-dc="'+esc(p.id)+'|'+f+'"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div style="min-width:0"><b>'+esc(x.k.label.replace(/^Next: /,""))+'</b> &middot; '+fmtDate(x.k.date)+'<div class="line" style="margin:2px 0 0">'+(p.source_url?('<a href="'+esc(p.source_url)+'" target="_blank" rel="noopener">'+esc(p.title)+'</a>'):esc(p.title))+(p.buyer?(' &middot; '+esc(p.buyer)):'')+'</div></div>'+flagChip(x.k.date)+'</div>'
-  +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><button class="btn" data-dcdone style="margin-top:0">'+(f==="deadline"?'Submitted, mark Applied':'Done, clear it')+'</button><button class="btn" data-dcmove style="margin-top:0">New date</button><input type="date" data-dcdate style="display:none;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:6px 8px;font:inherit;font-size:14px"><button class="btn" data-dcopen style="margin-top:0">Open bid</button><button class="btn" data-dcdrop style="margin-top:0">Not bidding</button><span class="hint dcmsg"></span></div></div>'; }
-    var html=undoBar()+reportCard({overdue:overdue.length,awards:aws,byId:byId,primes:res[4]||[],pipe:pipe})+askCard()+doneCard()+findBox()+'<div class="sub">What needs doing, in one place. Open <b>Our bids</b> to update a bid, or <b>New work</b> to browse everything open.</div>';
+  +'<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><button class="btn" data-dcdone style="margin-top:0">'+(f==="deadline"?'Submitted, mark Applied':(f==="next_date"&&!p.next_date?'Checked, look again in 2 weeks':'Done, clear it'))+'</button><button class="btn" data-dcmove style="margin-top:0">New date</button><input type="date" data-dcdate style="display:none;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:6px 8px;font:inherit;font-size:14px"><button class="btn" data-dcopen style="margin-top:0">Open bid</button>'+(normStage(p.stage)==="submitted"?'<button class="btn" data-dclost style="margin-top:0">We lost it</button>':'')+'<button class="btn" data-dcdrop style="margin-top:0'+(normStage(p.stage)==="submitted"||normStage(p.stage)==="lost"?";display:none":"")+'">Not bidding</button><span class="hint dcmsg"></span></div></div>'; }
+    var html=undoBar();
     html+=section("Overdue",overdue.length,overdue.map(dateCard).join(""),"Nothing overdue.");
     html+=section("Due in the next 7 days",week.length,week.map(dateCard).join(""),"Nothing due in the next 7 days.");
     var fu=res[4]||[];
+    html+=section("Award notices on tenders we worked on",newAw.length,newAw.map(function(a){ var p=byId[a.pipeline_id]||{}; var s=awardSummary([a])[0]; return '<div class="card" style="padding:12px 16px"><b>'+esc(p.title||"")+'</b><div class="line">Won by <b>'+esc(s.text)+'</b>'+(normStage(p.stage)==="submitted"?' <button class="btn" data-tlost="'+esc(p.id)+'">Mark as Lost</button>':'')+(s.date?(' &middot; published '+fmtDate(s.date)):'')+(s.url?(' &middot; <a href="'+esc(s.url)+'" target="_blank" rel="noopener">notice</a>'):'')+'</div></div>'; }).join(""),"No new award notices in the last 14 days.");
+    html+=secHtml("newt","New tenders since your last visit",newT,true,"None new since your last visit. "+g.open.length+" to look at under <b>New work</b>.");
+    html+=secHtml("chat","Early chats: reply in the next "+CFG.todayDays+" days",chat,false);
+    html+='<h2 style="font-size:18px;margin:22px 0 8px">Calls to make</h2><div class="card">'+callLines({primes:res[4]||[]}).map(function(l){ return '<div style="margin:6px 0">'+l+'</div>'; }).join("")+'<button class="btn" data-go="small">Open the call list</button></div>';
     html+=section("Prime follow-ups due",fu.length,fu.map(function(f){ PRDUE[f.supplier_key]=f; return '<div class="card" style="padding:12px 16px" data-prdue="'+esc(f.supplier_key)+'"><b>'+esc(f.supplier_name)+'</b> &middot; follow-up '+fmtDate(f.follow_up_due)+flagChip(f.follow_up_due)+'<div class="line hint" style="margin:2px 0 0">'+esc(f.status)+(f.contact_name?(' &middot; '+esc(f.contact_name)):'')+' &middot; update it under <b>Primes</b></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><button class="btn" data-prclear style="margin-top:0">Done, clear it</button><button class="btn" data-prnot style="margin-top:0">Not for us</button><span class="hint prdmsg"></span></div></div>'; }).join(""),"No prime follow-ups due.");
-    html+=section("Award notices on tenders we worked on",newAw.length,newAw.map(function(a){ var p=byId[a.pipeline_id]||{}; var s=awardSummary([a])[0]; return '<div class="card" style="padding:12px 16px"><b>'+esc(p.title||"")+'</b><div class="line">Won by <b>'+esc(s.text)+'</b>'+(s.date?(' &middot; published '+fmtDate(s.date)):'')+(s.url?(' &middot; <a href="'+esc(s.url)+'" target="_blank" rel="noopener">notice</a>'):'')+'</div></div>'; }).join(""),"No new award notices in the last 14 days.");
-    html+=section("New tenders we can bid for, since your last visit",newPrime.length,newPrime.map(card).join(""),"No new matches since your last visit. "+prime.length+" open under <b>New work</b>.");
-    html+=section("Pre-market: respond soon",respondSoon.length,respondSoon.map(pmCard).join(""),"No matching pre-market notices close in the next "+CFG.todayDays+" days.");
-    html+=section("New pre-market notices",newPm.length,newPm.map(pmCard).join(""),"None new since your last visit.");
-    var newSr=(res[3]||[]).filter(srNew);
-    html+=section("System replacements: data cleanup leads",newSr.length,newSr.map(srCard).join(""),"None new since your last visit. "+(res[3]||[]).length+" in the last 90 days under <b>Advanced &rarr; System replacements</b>.");
+    html+='<h2 style="font-size:18px;margin:22px 0 8px">What your agents did</h2>'+reportCard({overdue:overdue.length,awards:aws,byId:byId,primes:res[4]||[],pipe:pipe})+'<div id="desk"></div>'+askCard()+doneCard();
     list.innerHTML=html;
-    wireTrackButtons(); wireFind(); wireDateCards(); wireSrButtons(); wirePrDue(); wireUndo(); wireAsk(); wireDone(); wireSmall();
+    drawDesk(); document.querySelectorAll("#list [data-tlost]").forEach(function(b){ b.addEventListener("click",function(){ var id=b.getAttribute("data-tlost"), p=BIDS[id]; askLost(p,winnerOf(p)).then(function(v){ if(!v) return; var f=outcomeFields(p,"lost",v), prev=snap(p,f); b.disabled=true; pipelinePatch(id,f).then(function(r){ if(!r.ok) throw new Error(r.status); setUndo("Lost: "+p.title,function(){ return pipelinePatch(id,prev); }); renderToday(); }).catch(function(){ b.disabled=false; b.textContent="Not saved, try again"; }); }); }); }); wireRows(list); wireSecs(); document.querySelectorAll("#list [data-go]").forEach(function(b){ b.addEventListener("click",function(){ setMode(b.getAttribute("data-go")); }); }); wireDateCards(); wirePrDue(); wireUndo(); wireDone(); wireSmall();
   }).catch(function(e){ list.innerHTML='<div class="state">Could not load today ('+esc(e.message)+').</div>'; });
 }
 function pick(o,path){ var p=path.split("."); for(var i=0;i<p.length;i++){ if(o==null) return null; o=o[p[i]]; } return o; }
 function arr(x){ return Array.isArray(x)?x:(x?[x]:[]); }
 function fmtDT(d){ if(!d) return null; var x=new Date(d); if(isNaN(x)) return esc(d); var s=x.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"}); if(/T\d\d:\d\d/.test(String(d)) && !/T00:00(:00)?/.test(String(d)) && !/T23:59/.test(String(d))) s+=" "+x.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}); return s; }
-function amount(v){ if(!v||v.amount==null) return null; return (v.currency&&v.currency!=="GBP"?v.currency+" ":"£")+Number(v.amount).toLocaleString("en-GB"); }
+function amount(v){ if(!v||v.amount==null) return null; return (v.currency&&v.currency!=="GBP"?v.currency+" ":"£")+Math.round(Number(v.amount)).toLocaleString("en-GB"); }
 function detailsHtml(row){
   var r=row.raw||{}, t=r.tender||{}, pl=r.planning||{}, out=[];
   function rows(list){ var h=list.filter(function(x){return x[1];}).map(function(x){return '<b>'+x[0]+'</b><span>'+x[1]+'</span>';}).join(""); return h?'<div class="dt">'+h+'</div>':''; }
@@ -869,7 +911,7 @@ function detailsHtml(row){
   var lotTxt=lots.length>1?lots.map(function(l){ return esc(l.title||("Lot "+(l.id||"")))+(amount(l.value)?(" ("+amount(l.value)+")"):""); }).join("<br>"):null;
   var sme=lots.some(function(l){return pick(l,"suitability.sme")===true;})||pick(t,"suitability.sme")===true;
   var offer=rows([
-    ["Value",amount(t.value)||amount(t.minValue)||(row.value_max!=null?("£"+Number(row.value_max).toLocaleString("en-GB")):null)],
+    ["Value",amount(t.value)||amount(t.minValue)||(row.value_max!=null?("£"+Math.round(Number(row.value_max)).toLocaleString("en-GB")):null)],
     ["Category",esc(pick(t,"classification.description")||t.mainProcurementCategory||"")||null],
     ["Procedure",esc(t.procurementMethodDetails||t.procurementMethod||"")||null],
     ["Suitable for SMEs",sme?"Yes":null],
@@ -920,7 +962,7 @@ function findCard(t){
   var stageLabel={tender:"Tender",planning:"Pre-market",award:"Awarded",awardUpdate:"Awarded"}[t.stage]||t.stage||"";
   return '<div class="card"><h3>'+(t.source_url?('<a href="'+esc(t.source_url)+'" target="_blank" rel="noopener">'+esc(t.title)+'</a>'):esc(t.title))+'</h3>'
    +'<div class="line"><span class="tag cat">'+esc(stageLabel)+'</span><span class="tag cat">'+esc(t.source==="find_a_tender"?"Find a Tender":"Contracts Finder")+'</span></div>'
-   +'<div class="line"><b>'+esc(t.buyer_name||"")+'</b>'+(v!=null?(' &middot; £'+Number(v).toLocaleString("en-GB")):'')+(t.deadline_date?(' &middot; closes '+fmtDate(t.deadline_date)):'')+' &middot; published '+fmtDate(t.published_date)+'</div>'
+   +'<div class="line"><b>'+esc(t.buyer_name||"")+'</b>'+(Number(v)?(' &middot; £'+Math.round(Number(v)).toLocaleString("en-GB")):'')+(t.deadline_date?(' &middot; closes '+fmtDate(t.deadline_date)):'')+' &middot; published '+fmtDate(t.published_date)+'</div>'
    +'<button class="btn" data-detail="'+esc(t.id)+'">Details</button> <button class="btn" data-track="'+esc(t.id)+'">Add to Our bids</button>'
    +'<div class="det" id="d-'+esc(t.id)+'" style="display:none"></div></div>';
 }
@@ -953,7 +995,7 @@ function runFind(q){
 // ---- Our bids / New work / Search (Tammy's fix list, 10 Nov) ----------------------------------------------
 var SLITEMS={}, BIDS={};
 var SL_STATUS=[["","Not started"],["deciding","Deciding"],["preparing","Working on it"],["submitted","Applied"],["no-bid","Not bidding"]];
-var BADGE={"":["Not started","var(--chip)","var(--dim)"],deciding:["Deciding","rgba(59,82,192,.12)","var(--sub)"],preparing:["Working on it","rgba(176,120,0,.14)","var(--build)"],submitted:["Applied","rgba(13,116,102,.14)","var(--eb)"],approved:["On the list","rgba(59,82,192,.14)","var(--sub)"],won:["Won","rgba(27,127,71,.16)","var(--match)"],lost:["Lost","var(--chip)","var(--dim)"],"not-pursuing":["Not pursuing","var(--chip)","var(--dim)"],"no-bid":["Not for us","var(--chip)","var(--dim)"]};
+var BADGE={"":["Not started","var(--chip)","var(--dim)"],deciding:["Deciding","rgba(59,82,192,.12)","var(--sub)"],preparing:["Working on it","rgba(176,120,0,.14)","var(--build)"],submitted:["Applied","rgba(13,116,102,.14)","var(--eb)"],approved:["On the list","rgba(59,82,192,.14)","var(--sub)"],won:["Won","rgba(27,127,71,.16)","var(--match)"],lost:["Lost","rgba(192,57,43,.12)","var(--hard)"],"not-pursuing":["Not bidding: stopped after talking to them","var(--chip)","var(--dim)"],"no-bid":["Not bidding: not for us","var(--chip)","var(--dim)"]};
 function slBadge(st){ var m=BADGE[st]||BADGE[""]; return '<span style="display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:'+m[1]+';color:'+m[2]+'">'+m[0]+'</span>'; }
 function todayISO(){ return new Date().toISOString().slice(0,10); }
 function moreLinks(alts){ return (alts&&alts.length)?('<div class="b">Also listed as: '+alts.map(function(u,i){ return '<a href="'+esc(u)+'" target="_blank" rel="noopener">notice '+(i+2)+'</a>'; }).join(", ")+'</div>'):''; }
@@ -970,35 +1012,42 @@ function daysTo(d){ if(!d) return null; var a=new Date(todayISO()+"T00:00:00"), 
 function keyDates(p){
   var st=normStage(p.stage), out=[];
   function add(label,d,field){ if(d) out.push({label:label,date:iso(d),field:field}); }
-  if(st==="submitted"){ add(p.next_action?("Next: "+p.next_action):"Next date",p.next_date,"next_date"); return out; }
+  if(st==="submitted"||st==="lost"){ add(p.next_action?("Next: "+p.next_action):(p.next_date?"Next date":"Ask if there is a decision"),p.next_date||(st==="submitted"?autoReview(p):null),"next_date"); return out; }
   add("Questions close",p.clarify_date,"clarify_date"); add("Subcontractor quotes due",p.sub_quote_date,"sub_quote_date"); add("Internal sign-off",p.signoff_date,"signoff_date");
   add("Submit by",p.deadline,"deadline"); if(p.next_date) add(p.next_action?("Next: "+p.next_action):"Next date",p.next_date,"next_date");
+  if(!out.length) add("Review it",autoReview(p),"next_date");
   return out;
 }
+// no date set: a review date is worked out so nothing sits unflagged. Applied: 30 days after it went in. Anything else: 14 days after it was last touched.
+function autoReview(p){ var sub=normStage(p.stage)==="submitted", from=sub?(p.submitted_on||p.deadline||p.updated_at):p.updated_at; if(!from) return null; var d=new Date(iso(from)+"T12:00:00Z"); d.setUTCDate(d.getUTCDate()+(sub?30:14)); return d.toISOString().slice(0,10); }
 // red: overdue or within 3 days; amber: within 7 days
 function flagOf(d){ var n=daysTo(d); if(n==null) return ""; if(n<=3) return "red"; if(n<=7) return "amber"; return ""; }
-function nearest(p){ var ks=keyDates(p).filter(function(k){ return daysTo(k.date)>=-30; }).sort(function(a,b){ return a.date.localeCompare(b.date); }); return ks[0]||null; }
-function flagChip(d){ var f=flagOf(d), n=daysTo(d); if(n==null) return ''; var txt=n<0?("overdue "+(-n)+" day"+(n===-1?"":"s")):(n===0?"today":(n===1?"tomorrow":("in "+n+" days"))); var col=f==="red"?"var(--hard)":(f==="amber"?"var(--build)":"var(--dim)"); var bg=f==="red"?"rgba(192,57,43,.12)":(f==="amber"?"rgba(176,120,0,.14)":"var(--chip)"); return '<span style="display:inline-block;font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:999px;background:'+bg+';color:'+col+'">'+txt+'</span>'; }
+function nearest(p){ var ks=keyDates(p).sort(function(a,b){ return a.date.localeCompare(b.date); }); return ks[0]||null; }
+function flagChip(d){ var f=flagOf(d), n=daysTo(d); if(n==null) return ''; var txt=n<0?("overdue "+(-n)+" day"+(n===-1?"":"s")):(n===0?"today":(n===1?"tomorrow":("in "+n+" days"))); var col=f==="red"?"var(--hard)":(f==="amber"?"var(--build)":"var(--dim)"); var bg=f==="red"?"rgba(192,57,43,.12)":(f==="amber"?"rgba(176,120,0,.14)":"var(--chip)"); return '<span style="display:inline-block;white-space:nowrap;font-size:13px;font-weight:700;padding:2px 9px;border-radius:999px;background:'+bg+';color:'+col+'">'+txt+'</span>'; }
 
 // next date and next action for a live bid; overdue ones go red and to the top
 function nextOf(p){
   var st=normStage(p.stage), d=null, act=p.next_action||"";
   if(st==="submitted"){
     // once applied, the closing date is history: only a next date someone set can go red
-    d=p.next_date?String(p.next_date).slice(0,10):null;
-    if(!act) act="Waiting for the decision";
+    d=iso(p.next_date||autoReview(p));
+    if(!act) act="Ask if there is a decision";
     return {date:d,action:act,over:!!(d&&d<todayISO())};
   }
   if(p.next_date){ d=String(p.next_date).slice(0,10); }
   else if(p.deadline){ d=String(p.deadline).slice(0,10); if(!act) act="Submit by this date"; }
   else if(!act){ act="Add the closing date"; }
   var over=!!(d&&d<todayISO());
-  if(over&&!p.next_date&&st==="preparing") act="Deadline has passed: mark it Applied or Not for us";
+  if(over&&!p.next_date&&st==="preparing") act="Deadline has passed: mark it Applied or Not bidding";
   return {date:d,action:act,over:over};
 }
+// something already says we did not win: an award notice, or Tammy telling an agent
+function notWon(p){ var aw=AWARDS[p.id]; if(aw&&aw.length) return "Award published: "+awardSummary(aw)[0].text; var j=JOBS.filter(function(j){ return String(j.bid)===String(p.id)&&/\b(did(n't| not)|have not|not) (w[io]n|been (won|successful|awarded))|\bunsuccessful|\bnot won\b|\bwe lost\b/i.test((j.ask||"")+" "+(j.headline||"")); })[0]; return j?"Your note to the agents says we did not win this.":null; }
+function winnerOf(p){ var a=(AWARDS[p.id]||[])[0], x=a&&arr(a.awards)[0]; return x?{name:arr(x.suppliers).map(function(s){return s.name;}).filter(Boolean).join(", "),price:x.value&&x.value.amount}:{}; }
 function bidRow(p){
   BIDS[p.id]=p; var st=normStage(p.stage), n=nextOf(p), live=LIVE_ST.indexOf(st)>=0;
   var kd=live?keyDates(p):[], nr=live?nearest(p):null, red=nr&&flagOf(nr.date)==="red";
+  var auto=live&&!p.next_date&&(st==="submitted"||!kd.some(function(k){return k.field!=="next_date";})), said=st==="submitted"?notWon(p):null, need=ARCH_ST.indexOf(st)>=0&&!outcomeOf(p).type;
   var meta=[]; if(p.entity) meta.push(esc(p.entity)); if(p.portal) meta.push(esc(p.portal)); if(p.reference) meta.push('Ref '+esc(p.reference)); if(p.value_text) meta.push(esc(p.value_text));
   var dates=kd.length?('<div class="b" style="margin-top:4px">'+kd.map(function(k){ var f=flagOf(k.date); return '<span style="display:inline-block;margin-right:12px'+(f==="red"?';color:var(--hard);font-weight:700':(f==="amber"?';color:var(--build);font-weight:700':''))+'">'+esc(k.label.replace(/^Next: .*/,"Next"))+': '+fmtDate(k.date)+'</span>'; }).join("")+'</div>'):'';
   var subs=Array.isArray(p.subs)?p.subs:[]; var subTxt=subs.length?('<div class="b" style="margin-top:3px">Subcontractors: '+subs.map(function(x){ return esc(x.name||"?")+(x.result?(' ('+esc(x.result)+')'):(x.due?(' (quote due '+fmtDate(x.due)+')'):' (asked)')); }).join(", ")+'</div>'):'';
@@ -1006,10 +1055,10 @@ function bidRow(p){
    +'<td class="t">'+(p.source_url?('<a href="'+esc(p.source_url)+'" target="_blank" rel="noopener">'+esc(p.title||"(untitled)")+'</a>'):'<b>'+esc(p.title||"(untitled)")+'</b>')
    +'<div class="b">'+esc(p.buyer||"")+(meta.length?(' &middot; '+meta.join(' &middot; ')):'')+'</div>'+dates+subTxt
    +(p.feedback?('<div class="b" style="margin-top:3px"><b>Feedback:</b> '+esc(p.feedback)+'</div>'):'')
-   +(p.notes?('<div class="b" style="margin-top:3px">'+esc(String(p.notes).slice(0,160))+(String(p.notes).length>160?'&hellip;':'')+'</div>'):'')+jobsUnder(p.tender_id,p.id)+'</td>'
+   +(p.notes?('<div class="b" style="margin-top:3px">'+esc(String(p.notes).slice(0,160))+(String(p.notes).length>160?'&hellip;':'')+'</div>'):'')+(said?'<div style="margin-top:8px;padding:10px 12px;border-radius:8px;background:rgba(192,57,43,.10)"><b>'+esc(said)+'</b><br><button class="btn" data-lost="'+esc(p.id)+'">Mark as Lost</button> <button class="btn" data-won="'+esc(p.id)+'">We won it</button></div>':'')+(need?'<div style="margin-top:6px"><button class="btn" data-say="'+esc(p.id)+'">Say why</button></div>':'')+jobsUnder(p.tender_id,p.id)+'</td>'
    +'<td>'+(live&&nr?('<div class="nw">'+fmtDate(nr.date)+'</div><div>'+flagChip(nr.date)+'</div>'):(n.date&&live?fmtDate(n.date):'<span class="b">&ndash;</span>'))+'</td>'
    +'<td class="'+(red?'od':'')+'">'+esc(live&&nr?nr.label.replace(/^Next: /,""):(n.action||""))+'</td>'
-   +'<td class="nw">'+stageSelect(p.id,st)+' <button class="btn" data-edit="'+esc(p.id)+'" style="margin-top:0">Edit</button> <button class="btn" data-askbid="'+esc(p.id)+'" style="margin-top:0">Ask</button>'+(live?(' <button class="btn" data-drop="'+esc(p.id)+'" style="margin-top:6px">Not bidding</button>'):(ARCH_ST.indexOf(st)>=0?(' <button class="btn" data-revive="'+esc(p.id)+'" style="margin-top:6px">Bring back</button>'):''))+'<div class="hint bmsg" data-pid="'+esc(p.id)+'"></div></td></tr>'
+   +'<td class="nw">'+stageSelect(p.id,st)+' <button class="btn" data-edit="'+esc(p.id)+'" style="margin-top:0">Edit</button> <button class="btn" data-askbid="'+esc(p.id)+'" style="margin-top:0">Ask</button>'+(live?(' <button class="btn" data-date="'+esc(p.id)+'" style="margin-top:6px">'+(auto?'Set the date':'New date')+'</button> <button class="btn" data-drop="'+esc(p.id)+'" style="margin-top:6px">Not bidding</button>'):((ARCH_ST.indexOf(st)>=0||st==="won")?(' <button class="btn" data-revive="'+esc(p.id)+'" style="margin-top:6px">Bring back</button>'):''))+'<div class="hint bmsg" data-pid="'+esc(p.id)+'"></div></td></tr>'
    +'<tr class="detrow" id="e-'+esc(p.id)+'" style="display:none"><td colspan="5">'+editForm(p)+'</td></tr>';
 }
 function editForm(p){
@@ -1034,10 +1083,16 @@ function editForm(p){
 }
 function wireBids(){
   function setStage(id,f,el){ var p=BIDS[id]||{}, prev=snap(p,f); if(el) el.disabled=true; return pipelinePatch(id,f).then(function(r){ if(!r.ok) throw new Error(r.status); setUndo((STAGE_LABEL[f.stage]||f.stage)+": "+(p.title||""),function(){ return pipelinePatch(id,prev); }); renderList(); }).catch(function(){ if(el) el.disabled=false; var m=document.querySelector('.bmsg[data-pid="'+id+'"]'); if(m) m.textContent="Not saved, try again"; }); }
-  function setNo(id,st,el,cancel){ var p=BIDS[id]||{}; askWhy(p.title).then(function(w){ if(w) setStage(id,{stage:st,next_date:null,next_action:null,feedback:withWhy(p.feedback,w)},el); else if(cancel) cancel(); }); }
-  var sel=document.querySelectorAll("#list .pstage"); for(var i=0;i<sel.length;i++){(function(x){ x.addEventListener("change",function(){ var id=x.getAttribute("data-pid"), f={stage:x.value, next_date:null, next_action:null}; if(isNo(x.value)){ setNo(id,x.value,x,function(){ x.value=normStage((BIDS[id]||{}).stage); }); return; } if(x.value==="submitted"&&!(BIDS[id]||{}).submitted_on) f.submitted_on=todayISO(); setStage(id,f,x); }); })(sel[i]);}
-  document.querySelectorAll("#list .btn[data-drop]").forEach(function(b){ b.addEventListener("click",function(){ setNo(b.getAttribute("data-drop"),"not-pursuing",b); }); });
-  document.querySelectorAll("#list .btn[data-revive]").forEach(function(b){ b.addEventListener("click",function(){ setStage(b.getAttribute("data-revive"),{stage:"deciding"},b); }); });
+  function setNo(id,st,el,cancel){ var p=BIDS[id]||{}; askNo(p.title,outcomeOf(p),isNo(p.stage)?p.stage:st).then(function(v){ if(v) setStage(id,outcomeFields(p,"not-bidding",v),el); else if(cancel) cancel(); }); }
+  function setLost(id,el,cancel){ var p=BIDS[id]||{}; askLost(p,winnerOf(p)).then(function(v){ if(v) setStage(id,outcomeFields(p,"lost",v),el); else if(cancel) cancel(); }); }
+  function setDate(id,st,el,cancel){ var p=BIDS[id]||{}; askDate(p,st).then(function(v){ if(!v){ if(cancel) cancel(); return; } var f={stage:st,next_date:v.next_date,next_action:v.next_action,checklist:Object.assign({},p.checklist||{},{no_close:v.no_close})}; if(st==="submitted"&&!p.submitted_on) f.submitted_on=todayISO(); setStage(id,f,el); }); }
+  var sel=document.querySelectorAll("#list .pstage"); for(var i=0;i<sel.length;i++){(function(x){ x.addEventListener("change",function(){ var id=x.getAttribute("data-pid"), p=BIDS[id]||{}, v=x.value; function back(){ x.value=isNo(p.stage)?"no-bid":normStage(p.stage); }
+    if(isNo(v)) return setNo(id,v,x,back); if(v==="lost") return setLost(id,x,back); if(v==="preparing"||v==="submitted") return setDate(id,v,x,back);
+    setStage(id,{stage:v,next_date:null,next_action:null},x); }); })(sel[i]);}
+  function each(a,f){ document.querySelectorAll("#list .btn["+a+"]").forEach(function(b){ b.addEventListener("click",function(){ f(b.getAttribute(a),b); }); }); }
+  each("data-drop",function(id,b){ setNo(id,"no-bid",b); }); each("data-lost",setLost); each("data-date",function(id,b){ setDate(id,normStage((BIDS[id]||{}).stage)==="submitted"?"submitted":normStage((BIDS[id]||{}).stage),b); });
+  each("data-won",function(id,b){ setStage(id,{stage:"won",next_date:null,next_action:null},b); }); each("data-revive",function(id,b){ setStage(id,{stage:"deciding",next_date:null,next_action:null},b); });
+  each("data-say",function(id,b){ if(normStage((BIDS[id]||{}).stage)==="lost") setLost(id,b); else setNo(id,(BIDS[id]||{}).stage,b); });
   wireUndo();
   var ed=document.querySelectorAll("#list .btn[data-edit]"); for(var j=0;j<ed.length;j++){(function(b){ b.addEventListener("click",function(){ var r=document.getElementById("e-"+b.getAttribute("data-edit")); var open=r.style.display==="none"; r.style.display=open?"table-row":"none"; b.textContent=open?"Close":"Edit"; }); })(ed[j]);}
   document.querySelectorAll("#list .edit").forEach(function(box){
@@ -1050,11 +1105,13 @@ function wireBids(){
     var box=b.closest(".edit"), f={}, els=box.querySelectorAll("[data-f]");
     for(var m=0;m<els.length;m++){ var key=els[m].getAttribute("data-f"), v=String(els[m].value||"").trim(); f[key]=(v===""?null:(key==="contract_value"?Number(v):v)); }
     f.subs=[].slice.call(box.querySelectorAll(".subs .subrow")).map(function(r){ var o={}; r.querySelectorAll("[data-s]").forEach(function(x){ var v=String(x.value||"").trim(); if(v) o[x.getAttribute("data-s")]=v; }); return o; }).filter(function(o){ return o.name||o.result; });
-    var cks=box.querySelectorAll("[data-c]"); if(cks.length){ f.checklist={}; cks.forEach(function(c){ f.checklist[c.getAttribute("data-c")]=c.checked; }); }
+    var cks=box.querySelectorAll("[data-c]"); if(cks.length){ f.checklist=Object.assign({},(BIDS[b.getAttribute("data-save")]||{}).checklist||{}); cks.forEach(function(c){ f.checklist[c.getAttribute("data-c")]=c.checked; }); }
     var msg=box.querySelector(".smsg"); b.disabled=true; msg.textContent="Saving…";
     pipelinePatch(b.getAttribute("data-save"),f).then(function(r){ if(r.ok){ renderList(); } else { b.disabled=false; msg.textContent="Not saved ("+r.status+")"; } }).catch(function(){ b.disabled=false; msg.textContent="Not saved"; });
   }); })(sv[k]);}
   var vb=document.querySelectorAll("#list [data-bv]"); vb.forEach(function(b){ b.addEventListener("click",function(){ BIDVIEW=b.getAttribute("data-bv"); renderBids(); }); });
+  document.querySelectorAll("#list [data-rk]").forEach(function(b){ b.addEventListener("click",function(){ var k=b.getAttribute("data-rk"); RES={kind:RES.kind===k?"":k,why:""}; renderBids(); }); });
+  document.querySelectorAll("#list [data-rw]").forEach(function(b){ b.addEventListener("click",function(){ var w=b.getAttribute("data-rw"); RES.why=RES.why===w?"":w; renderBids(); }); });
   var ics=document.getElementById("icsBtn"); if(ics) ics.addEventListener("click",downloadIcs);
   wireApp();
 }
@@ -1072,8 +1129,20 @@ function addPrices(rows){
 }
 function awardSummary(rows){
   // one line per award notice: supplier(s), value, date
-  return rows.map(function(a){ var aw=Array.isArray(a.awards)?a.awards:[]; var parts=aw.map(function(x){ var sup=(x.suppliers||[]).map(function(s){return s.name;}).filter(Boolean).join(", "); var v=x.value&&x.value.amount!=null?("£"+Number(x.value.amount).toLocaleString("en-GB")):"value not published"; return (sup||"supplier not named")+" · "+v; });
+  return rows.map(function(a){ var aw=Array.isArray(a.awards)?a.awards:[]; var parts=aw.map(function(x){ var sup=(x.suppliers||[]).map(function(s){return s.name;}).filter(Boolean).join(", "); var v=x.value&&x.value.amount!=null?("£"+Math.round(Number(x.value.amount)).toLocaleString("en-GB")):"value not published"; return (sup||"supplier not named")+" · "+v; });
     return {date:a.published_date, url:a.source_url, source:a.source, text:parts.length?parts.join("; "):"Award published (details not given)"}; });
+}
+// Lost, won and not bidding side by side, filtered by a tap (28 Dec 2026, Tammy)
+var RES={kind:"",why:""};
+function kindOf(p){ var st=normStage(p.stage); return st==="won"||st==="lost"||st==="not-pursuing"?st:"no-bid"; }
+function resultsHtml(rows,waiting){
+  var K=[["won","Won"],["lost","Lost"],["no-bid","Not for us"],["not-pursuing","Stopped after talking"]], n={}; K.forEach(function(k){ n[k[0]]=rows.filter(function(p){ return kindOf(p)===k[0]; }).length; });
+  var dec=n.won+n.lost, sel=rows.filter(function(p){ return !RES.kind||kindOf(p)===RES.kind; }), why={}; sel.forEach(function(p){ arr(outcomeOf(p).why).forEach(function(w){ why[w]=(why[w]||0)+1; }); });
+  var ws=Object.keys(why).sort(function(a,b){ return why[b]-why[a]; }), top=ws.length?why[ws[0]]:1, blank=sel.filter(function(p){ return kindOf(p)!=="won"&&!outcomeOf(p).type; }).length, show=sel.filter(function(p){ return !RES.why||arr(outcomeOf(p).why).indexOf(RES.why)>=0; });
+  return '<div class="sub">'+(dec?'We have won <b>'+n.won+' of '+dec+'</b> decided bids'+(waiting?', with '+waiting+' still waiting':'')+'. ':'')+'Lost means we put a bid in. Not bidding means we never did, so it does not count against us.</div>'
+    +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px">'+K.map(function(k){ return '<button class="card tap" data-rk="'+k[0]+'" aria-pressed="'+(RES.kind===k[0])+'" style="margin:0;text-align:left;font:inherit;color:var(--ink);cursor:pointer"><span style="display:block;font-size:26px;font-weight:700">'+n[k[0]]+'</span>'+k[1]+'</button>'; }).join("")+'</div>'
+    +(ws.length?'<div class="card"><b>Why'+(RES.kind?': '+K.filter(function(k){return k[0]===RES.kind;})[0][1].toLowerCase():'')+'</b><div class="hint">Tap one to see those bids.</div>'+ws.map(function(w){ return '<button data-rw="'+esc(w)+'" aria-pressed="'+(RES.why===w)+'" class="tap whybar"><span style="width:'+Math.round(100*why[w]/top)+'%"></span><b>'+why[w]+'&nbsp; '+esc(w)+'</b></button>'; }).join("")+'</div>':'')
+    +(blank?'<div class="card">'+blank+(blank===1?' has':' have')+' no reason recorded. Press <b>Say why</b> on each: two taps.</div>':'')+(show.length?bidsTable(show):'<div class="state">None here.</div>');
 }
 function renderBids(){
   markTabs(); var list=document.getElementById("list"); list.innerHTML='<div class="state">Loading&hellip;</div>'; BIDS={};
@@ -1082,11 +1151,11 @@ function renderBids(){
     var rows=res[0]; AWARDS={}; (res[1]||[]).forEach(function(a){ (AWARDS[a.pipeline_id]=AWARDS[a.pipeline_id]||[]).push(a); });
     var live=rows.filter(function(p){ return LIVE_ST.indexOf(normStage(p.stage))>=0; });
     var fw=rows.filter(function(p){ return normStage(p.stage)==="approved"; });
-    var arch=rows.filter(function(p){ return ARCH_ST.indexOf(normStage(p.stage))>=0||normStage(p.stage)==="won"; });
+    var arch=rows.filter(function(p){ return !/^Small jobs list/.test(p.notes||"")&&(ARCH_ST.indexOf(normStage(p.stage))>=0||normStage(p.stage)==="won"); });
     // 23 Dec 2026: every tender she has marked, whatever the status; ones with a winner first
     var watch=rows.filter(function(p){ return normStage(p.stage)!=="approved"; }).sort(function(a,b){ return (AWARDS[b.id]?1:0)-(AWARDS[a.id]?1:0); });
     function chip(v,label,n){ return '<button class="btn" data-bv="'+v+'" style="margin:0 6px 12px 0;'+(BIDVIEW===v?'background:var(--ink);color:var(--onink);border-color:var(--ink)':'')+'">'+label+' ('+n+')</button>'; }
-    var html=undoBar()+chip("live","Live",live.length)+chip("frameworks","Frameworks",fw.length)+chip("watching","Watching",watch.length)+chip("archive","Archive",arch.length);
+    var html=undoBar()+chip("live","Live",live.length)+chip("frameworks","Frameworks",fw.length)+chip("watching","Watching",watch.length)+chip("archive","Results",arch.length);
     if(BIDVIEW==="live"){
       var red=live.filter(function(p){ var n=nearest(p); return n&&flagOf(n.date)==="red"; }).length;
       html+='<div class="sub">'+live.length+' live bid'+(live.length===1?'':'s')+(red?(' &middot; <b style="color:var(--hard)">'+red+' due within 3 days or overdue</b>'):'')+'. Red is within 3 days, amber within 7. Flags clear once a bid is marked Applied. <button class="btn" id="icsBtn" style="margin:0 0 0 6px">Add all dates to my calendar</button></div>'
@@ -1102,8 +1171,7 @@ function renderBids(){
       html+='<table class="slt"><colgroup><col style="width:140px"><col><col style="width:38%"></colgroup><thead><tr><th>Our status</th><th>Tender</th><th>Who won</th></tr></thead><tbody>'
         +watch.map(function(p){ var aw=AWARDS[p.id]?awardSummary(AWARDS[p.id]):[]; return '<tr><td>'+slBadge(normStage(p.stage))+'</td><td class="t">'+(p.source_url?('<a href="'+esc(p.source_url)+'" target="_blank" rel="noopener">'+esc(p.title)+'</a>'):'<b>'+esc(p.title)+'</b>')+'<div class="b">'+esc(p.buyer||"")+(p.value_text?(' &middot; '+esc(p.value_text)):'')+'</div></td><td>'
           +(aw.length?aw.map(function(a){ return '<div><b>'+esc(a.text)+'</b><div class="b">'+(a.date?('Published '+fmtDate(a.date)):'')+(a.url?(' &middot; <a href="'+esc(a.url)+'" target="_blank" rel="noopener">notice</a>'):'')+'</div></div>'; }).join(""):((p.ocid||(p.tender_id&&String(p.tender_id).indexOf("manual-")!==0))?'<span class="b">No award notice yet. Checked every morning.</span>':'<span class="b">Add the notice ID under Our bids &gt; Edit to watch this one.</span>'))+'</td></tr>'; }).join("")+'</tbody></table>';
-    } else {
-      html+='<div class="sub">Won, lost, withdrawn, not pursuing and not for us. Nothing is deleted. Use Edit to record what was asked for, what we submitted and the feedback.</div>'+(arch.length?bidsTable(arch):'<div class="state">Nothing archived yet.</div>');
+    } else { html+=resultsHtml(arch,live.filter(function(p){ return normStage(p.stage)==="submitted"; }).length);
     }
     list.innerHTML=html; wireBids(); wireAsk();
   }).catch(function(e){ list.innerHTML='<div class="state">Could not load bids ('+esc(e.message)+').</div>'; });
@@ -1130,11 +1198,13 @@ function wireDateCards(){
        .catch(function(){ msg.textContent="Not saved"; c.querySelectorAll("button").forEach(function(b){b.disabled=false;}); }); }
     c.querySelector("[data-dcdone]").addEventListener("click",function(){
       if(field==="deadline"){ var p=BIDS[id]||{}; var f={stage:"submitted",next_date:null,next_action:null}; if(!p.submitted_on) f.submitted_on=todayISO(); return save(f,"Marked Applied"); }
+      if(field==="next_date"&&!(BIDS[id]||{}).next_date) return save({next_date:plusDays(14)},"Look again "+fmtDate(plusDays(14)));
       var f={}; f[field]=null; if(field==="next_date") f.next_action=null; save(f,"Cleared"); });
     var inp=c.querySelector("[data-dcdate]");
     c.querySelector("[data-dcmove]").addEventListener("click",function(){ inp.style.display="inline-block"; inp.focus(); if(inp.showPicker){ try{inp.showPicker();}catch(x){} } });
     inp.addEventListener("change",function(){ if(!inp.value) return; var f={}; f[field]=inp.value; save(f,"Moved to "+fmtDate(inp.value)); });
-    c.querySelector("[data-dcdrop]").addEventListener("click",function(){ var p=BIDS[id]||{}; askWhy(p.title).then(function(w){ if(w) save({stage:"not-pursuing",next_date:null,next_action:null,feedback:withWhy(p.feedback,w)},"Moved to Not pursuing"); }); });
+    c.querySelector("[data-dcdrop]").addEventListener("click",function(){ var p=BIDS[id]||{}; askNo(p.title,outcomeOf(p)).then(function(v){ if(v) save(outcomeFields(p,"not-bidding",v),"Not bidding"); }); });
+    var ls=c.querySelector("[data-dclost]"); if(ls) ls.addEventListener("click",function(){ var p=BIDS[id]||{}; askLost(p,winnerOf(p)).then(function(v){ if(v) save(outcomeFields(p,"lost",v),"Marked Lost"); }); });
     c.querySelector("[data-dcopen]").addEventListener("click",function(){ BIDVIEW="live"; setMode("bids"); setTimeout(function(){ var b=document.querySelector('button[data-edit="'+id+'"]'); if(b){ b.click(); b.scrollIntoView({block:"center"}); } },900); });
   });
 }
@@ -1155,23 +1225,25 @@ function renderSearch(){
 
 // ---- Verdict on the radar (23 Dec 2026, Tammy): the step she used to do in her own Claude. Written overnight by the daily job
 // (procurement-intel src/verdict) from the notice and any documents it can open; read here. No verdict yet = "Being read tonight".
-var VERD={}, V_MODEL="radar-verdict-1";
+var VERD={}, V_MODELS="radar-verdict-2,radar-verdict-1";   // 2 = bid, maybe, no by who does the main work (28 Dec 2026); 1 shows only until it is read again
+function bare(x){ return String(x==null?"":x).split(/<\/why\w*>|<parameter\s+name="?(?!why|item)[a-z_]+"?>/i)[0].replace(/<\/?(parameter|item|invoke|why)\b[^>]*>/gi,"\n").trim(); }
+function reasons(v){ return [].concat.apply([],arr(v&&v.why).map(function(x){ return bare(x).split(/\n+/); })).map(function(x){ return x.replace(/^\s*[-*•]\s+/,"").trim(); }).filter(Boolean); }
 function loadVerdicts(){
-  return fetch(SUPABASE_URL+"/rest/v1/tenders?select=id,build_core&build_model=eq."+V_MODEL+"&stage=eq.tender&or=(deadline_date.gte."+encodeURIComponent(new Date().toISOString())+",deadline_date.is.null)&limit=1000",{headers:authHeaders()})
+  return fetch(SUPABASE_URL+"/rest/v1/tenders?select=id,build_core&build_model=in.("+V_MODELS+")&order=build_assessed_at.desc&limit=1000",{headers:authHeaders()})
    .then(function(r){ return r.ok?r.json():[]; }).then(function(rows){ VERD={}; rows.forEach(function(x){ try{ VERD[String(x.id)]=JSON.parse(x.build_core); }catch(e){} }); return VERD; }).catch(function(){ return VERD; });
 }
-var V_CHIP={BID:["Worth bidding","rgba(27,127,71,.16)","var(--match)"],MAYBE:["Look at this one","rgba(176,120,0,.14)","var(--build)"],NO:["Not worth bidding","var(--chip)","var(--dim)"]};
+var V_CHIP={BID:["Bid","rgba(27,127,71,.16)","var(--match)"],MAYBE:["Maybe","rgba(176,120,0,.14)","var(--build)"],NO:["No","var(--chip)","var(--dim)"]};
 function vRank(id){ var v=VERD[String(id)]; return !v?2:(v.v==="BID"?0:(v.v==="MAYBE"?1:3)); }
 function verdictHtml(id,kind){
   var v=VERD[String(id)];
-  if(!v) return kind==="Early chat with buyer"?"":'<div class="b" style="margin-top:4px">Verdict: being read tonight</div>';
+  if(!v) return '<div class="b" style="margin-top:4px">Not read yet: the agents read it overnight.</div>'; var rs=reasons(v);
   var c=V_CHIP[v.v]||V_CHIP.MAYBE, P={pass:["Yes","var(--match)"],fail:["No","var(--hard)"],check:["Check","var(--build)"]};
   function row(k,x){ return x?'<b>'+k+'</b><span>'+x+'</span>':''; }
   var pf=arr(v.requirements).map(function(q){ var m=P[q.result]||P.check; return '<div style="margin:3px 0"><b style="color:'+m[1]+'">'+m[0]+'</b> &middot; '+esc(q.item)+(q.asked?': '+esc(q.asked):'')+(q.held?' <span class="hint">('+esc(q.held)+')</span>':'')+'</div>'; }).join("");
-  return '<div style="margin-top:6px"><span style="display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:'+c[1]+';color:'+c[2]+'">'+c[0]+'</span> '+esc(arr(v.why)[0]||"")+'</div>'
+  return '<div style="margin-top:6px"><span style="display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:'+c[1]+';color:'+c[2]+'">'+c[0]+'</span> '+esc(rs[0]||"")+'</div>'
    +'<details style="margin-top:4px"><summary class="hint" style="cursor:pointer;padding:6px 0">Why, requirements and how to apply</summary>'
-   +(arr(v.why).length>1?'<div>'+arr(v.why).slice(1).map(function(w){ return '<div style="margin:3px 0">'+esc(w)+'</div>'; }).join("")+'</div>':'')
-   +'<div class="dt" style="margin-top:6px">'+row("Buying",esc(v.what||""))+row("Value",esc(v.value||""))+row("Deadline",esc(v.deadline||""))+row("How to apply",v.apply?linkify(v.apply):"")+'</div>'
+   +(rs.length>1?'<ul style="margin:4px 0;padding-left:20px">'+rs.slice(1).map(function(w){ return '<li style="margin:3px 0">'+esc(w)+'</li>'; }).join("")+'</ul>':'')
+   +'<div class="dt" style="margin-top:6px">'+row("Buying",esc(bare(v.what)))+row("Value",esc(v.value||""))+row("Deadline",esc(v.deadline||""))+row("How to apply",v.apply?linkify(bare(v.apply)):"")+'</div>'
    +(pf?'<div style="margin-top:6px"><b>Can we meet it?</b>'+pf+'</div>':'<div class="hint" style="margin-top:6px">The notice sets no pass or fail requirements.</div>')
    +'<div class="hint" style="margin-top:6px">'+esc(v.read||"Read from the notice only.")+'</div></details>';
 }
@@ -1191,13 +1263,13 @@ function privateHelp(){ return '<div class="card" style="padding:12px 16px"><b>F
 function slRow(x){
   SLITEMS[x.key]=x;
   var wd=workingDays(x.due), soon=(wd!=null&&wd<=5);
-  var v=x.value!=null&&x.value!==""?(typeof x.value==="number"?("£"+Number(x.value).toLocaleString("en-GB")):esc(x.value)):"";
+  var v=x.value!=null&&x.value!==""&&Number(x.value)!==0?(typeof x.value==="number"?("£"+Math.round(Number(x.value)).toLocaleString("en-GB")):esc(x.value)):"";
   var opts=SL_STATUS.map(function(o){ return '<option value="'+o[0]+'">'+o[1]+'</option>'; }).join("");
   var due=x.due?('<div class="nw'+(soon?' soon':'')+'">'+fmtDate(x.due)+'</div><div class="b">'+(x.verb==="Reply by"?"reply by":"closes")+(wd!=null?(' &middot; '+(wd===0?'today or past':wd+' working day'+(wd===1?'':'s'))):'')+'</div>'):'<span class="b">No date given</span>';
   return '<tr><td class="t">'+(x.isNew?'<span class="tag new">New this week</span> ':'')+(x.url?('<a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.title)+'</a>'):'<b>'+esc(x.title)+'</b>')
-   +'<div class="b">'+esc(x.buyer||"")+'</div>'+moreLinks(x.alts)+(x.amber&&x.amber.length?'<div>'+x.amber.map(function(a){ return '<span class="tag amber">'+esc(a)+'</span>'; }).join(" ")+'</div>':'')+verdictHtml(x.feedId,x.kind)+trackHtml(x.feedId,x.kind)+jobsUnder(x.feedId)+'</td>'
+   +'<div class="b">'+esc(x.buyer||"")+'</div>'+moreLinks(x.alts)+(x.amber&&x.amber.length?'<div>'+x.amber.map(function(a){ return tip(a); }).join(" ")+'</div>':'')+verdictHtml(x.feedId,x.kind)+trackHtml(x.feedId,x.kind)+jobsUnder(x.feedId)+'</td>'
    +'<td class="b">'+esc(x.kind)+(x.local?'<div><span class="tag local">Near us</span></div>':'')+'</td>'
-   +'<td class="nw">'+(v||'<span class="b">&ndash;</span>')+'</td>'
+   +'<td class="nw">'+(v||'<span class="b">Value not stated</span>')+'</td>'
    +'<td>'+due+'</td>'
    +'<td class="nw"><select class="slst" data-key="'+esc(x.key)+'" title="Set status">'+opts+'</select> '
    +(x.feedId?'<button class="btn" data-detail="'+esc(x.feedId)+'" style="margin-top:0">Details</button> <button class="btn" data-askfor="'+esc(x.feedId)+'" style="margin-top:0">Ask</button>':'')
@@ -1208,52 +1280,58 @@ function slTable(items){ return '<table class="slt"><colgroup><col><col style="w
 function slSetStatus(sel,why){
   var x=SLITEMS[sel.getAttribute("data-key")], st=sel.value, msg=document.querySelector('.slmsg[data-key="'+sel.getAttribute("data-key")+'"]');
   if(!x||!st) return;
-  if(isNo(st)&&!why){ askWhy(x.title).then(function(w){ if(w) slSetStatus(sel,w); else sel.value=""; }); return; }
+  if(isNo(st)&&!why){ askNo(x.title).then(function(w){ if(w) slSetStatus(sel,w); else sel.value=""; }); return; }
+  if(st==="preparing"&&!why){ askDate({title:x.title,next_date:x.due?iso(x.due):null},st).then(function(w){ if(w) slSetStatus(sel,w); else sel.value=""; }); return; }
   var f={stage:st, title:x.title, buyer:x.buyer||null, source_url:x.url||null, deadline:x.due?String(x.due).slice(0,10):null, entity:"Edwards Bros",
-    value_text:(typeof x.value==="number")?("£"+Number(x.value).toLocaleString("en-GB")):null};
+    value_text:(typeof x.value==="number")?("£"+Math.round(Number(x.value)).toLocaleString("en-GB")):null};
   if(st==="submitted"){ f.submitted_on=todayISO(); f.next_date=null; f.next_action=null; }
-  if(why) f.feedback=withWhy(null,why);
+  if(isNo(st)) Object.assign(f,outcomeFields({},"not-bidding",why)); else if(st==="preparing"){ f.next_date=why.next_date; f.next_action=why.next_action; f.checklist={no_close:why.no_close}; }
   if(x.kind==="Early chat with buyer"){ f.portal="Find a Tender (pre-market)"; f.notes="Pre-market engagement"; }
   sel.disabled=true; if(msg) msg.textContent="Saving…";
   pipelineUpsert(String(x.feedId),f)
-   .then(function(r){ if(r&&r.ok===false) throw new Error(r.status); if(r&&r.undo) setUndo((st==="no-bid"?"Hidden":"Moved to Our bids")+": "+x.title,r.undo); if(msg) msg.textContent=(st==="no-bid"?"Hidden":"Moved to Our bids"); setTimeout(renderShortlist,700); })
+   .then(function(r){ if(r&&r.ok===false) throw new Error(r.status); if(r&&r.undo) setUndo((isNo(st)?"Not bidding":"Moved to Our bids")+": "+x.title,r.undo); if(msg) msg.textContent=(isNo(st)?"Not bidding":"Moved to Our bids"); setTimeout(renderList,700); })
    .catch(function(){ sel.disabled=false; if(msg) msg.textContent="Not saved, try again"; });
 }
+var SEC={}, SHOWN={};
+function newWork(pms,prow){
+    var tracked={}, trackedKey={};
+  prow.forEach(function(p){ if(p.tender_id) tracked[String(p.tender_id)]=1; trackedKey[dupKey(p.buyer,p.title)]=1; });
+  var items=[], week=Date.now()-7*86400000, seen={};
+  function add(it,pub){ var k=dupKey(it.buyer,it.title); if(tracked[String(it.feedId)]||trackedKey[k]||seen[k]) return; seen[k]=1; it.pub=pub; it.isNew=!!(pub&&new Date(pub).getTime()>=week); items.push(it); }
+  bucketRows("primeable").forEach(function(t){ add({key:"t-"+t.id,feedId:t.id,kind:"Tender",title:t.title,buyer:t.buyer_name,value:val(t),due:t.deadline_date,verb:"Closes",url:t.source_url,alts:t.alts,local:t.is_local===true,priv:isPrivateBuyer(t),amber:classify(t).amber},t.published_date); });
+  bucketRows("needssub").forEach(function(t){ add({key:"t-"+t.id,feedId:t.id,kind:"Tender (with a partner)",title:t.title,buyer:t.buyer_name,value:val(t),due:t.deadline_date,verb:"Closes",url:t.source_url,alts:t.alts,local:t.is_local===true,priv:isPrivateBuyer(t),amber:isPrivateBuyer(t)?["PRIVATE BUYER"]:[]},t.published_date); });
+  pms.filter(pmMatches).forEach(function(p){ add({key:"t-"+p.id,feedId:p.id,kind:"Early chat with buyer",title:p.title,buyer:p.buyer_name,value:(p.value_max!=null?p.value_max:p.value_min),due:p.respond_by,verb:"Reply by",url:p.source_url,alts:p.alts,local:p.is_local===true,priv:isPrivateBuyer(p),amber:isPrivateBuyer(p)?["PRIVATE BUYER"]:[]},p.published_date); });
+  items.sort(function(a,b){ return tRank(a.feedId)-tRank(b.feedId) || vRank(a.feedId)-vRank(b.feedId) || String(a.due||"9999").localeCompare(String(b.due||"9999")); });
+  var g={items:items,no:[],early:[],earlyNo:[],over:[],notyet:[],open:[]};
+  items.forEach(function(x){ var no=vRank(x.feedId)===3, early=x.kind==="Early chat with buyer"; (early?(no?g.earlyNo:g.early):no?g.no:Number(x.value)>CFG.capGBP?g.over:tRank(x.feedId)===2?g.notyet:g.open).push(x); });
+  return g;
+}
+// 20 at a time, drawn only when a section is opened
+function secHtml(id,title,rows,open,empty){ SEC[id]=rows; if(!SHOWN[id]) SHOWN[id]=20; return '<details class="sec" data-sec="'+id+'"'+(open?" open":"")+'><summary>'+title+' <span class="hint" style="font-weight:400">('+rows.length+')</span></summary><div data-secbody>'+(open?secBody(id,empty):"")+'</div></details>'; }
+function secBody(id,empty){ var r=SEC[id]||[]; return r.length?slTable(r.slice(0,SHOWN[id]))+(r.length>SHOWN[id]?'<button class="btn" data-secmore="'+id+'" style="margin:10px 0">Show '+Math.min(20,r.length-SHOWN[id])+' more of '+(r.length-SHOWN[id])+'</button>':''):'<div class="hint" style="padding-bottom:10px">'+(empty||"None right now.")+'</div>'; }
+function wireRows(root){ wireTrackButtons(); wireAsk(); root.querySelectorAll(".slst").forEach(function(x){ if(x.dataset.wired) return; x.dataset.wired="1"; x.addEventListener("change",function(){ slSetStatus(x); }); });
+  root.querySelectorAll("[data-secmore]").forEach(function(b){ b.addEventListener("click",function(){ var id=b.getAttribute("data-secmore"), box=b.closest("[data-secbody]"); SHOWN[id]+=20; box.innerHTML=secBody(id); wireRows(box); }); }); }
+function wireSecs(){ document.querySelectorAll("#list details[data-sec]").forEach(function(d){ d.addEventListener("toggle",function(){ var b=d.querySelector("[data-secbody]"); if(d.open&&!b.innerHTML){ b.innerHTML=secBody(d.getAttribute("data-sec")); wireRows(b); } }); }); }
 function renderShortlist(){
   markTabs();
   var list=document.getElementById("list"); list.innerHTML='<div class="state">Loading&hellip;</div>';
   Promise.all([loadPremarket(),getPipeline(),loadVerdicts(),loadTrack(),loadJobs()]).then(function(res){
     if(MODE!=="shortlist") return;
-    var pms=res[0]||[], prow=res[1]||[], tracked={}, trackedKey={};
-    prow.forEach(function(p){ if(p.tender_id) tracked[String(p.tender_id)]=1; trackedKey[dupKey(p.buyer,p.title)]=1; });
-    SLITEMS={};
-    var week=Date.now()-7*86400000, seen={}, items=[];
-    function add(it,pub){ var k=dupKey(it.buyer,it.title); if(tracked[String(it.feedId)]||trackedKey[k]||seen[k]) return; seen[k]=1; it.isNew=!!(pub&&new Date(pub).getTime()>=week); items.push(it); }
-    bucketRows("primeable").forEach(function(t){ add({key:"t-"+t.id,feedId:t.id,kind:"Tender",title:t.title,buyer:t.buyer_name,value:val(t),due:t.deadline_date,verb:"Closes",url:t.source_url,alts:t.alts,local:t.is_local===true,priv:isPrivateBuyer(t),amber:classify(t).amber},t.published_date); });
-    bucketRows("needssub").forEach(function(t){ add({key:"t-"+t.id,feedId:t.id,kind:"Tender (with a partner)",title:t.title,buyer:t.buyer_name,value:val(t),due:t.deadline_date,verb:"Closes",url:t.source_url,alts:t.alts,local:t.is_local===true,priv:isPrivateBuyer(t),amber:isPrivateBuyer(t)?["PRIVATE BUYER"]:[]},t.published_date); });
-    pms.filter(pmMatches).forEach(function(p){ add({key:"t-"+p.id,feedId:p.id,kind:"Early chat with buyer",title:p.title,buyer:p.buyer_name,value:(p.value_max!=null?p.value_max:p.value_min),due:p.respond_by,verb:"Reply by",url:p.source_url,alts:p.alts,local:p.is_local===true,priv:isPrivateBuyer(p),amber:isPrivateBuyer(p)?["PRIVATE BUYER"]:[]},p.published_date); });
-    items.sort(function(a,b){ return tRank(a.feedId)-tRank(b.feedId) || vRank(a.feedId)-vRank(b.feedId) || String(a.due||"9999").localeCompare(String(b.due||"9999")); });
-    var nAll=items.length, nPriv=items.filter(function(x){ return x.priv; }).length;
-    if(SL_BUYER!=="all") items=items.filter(function(x){ return !!x.priv===(SL_BUYER==="private"); });
+    SLITEMS={}; SHOWN={}; var pick=function(r){ return SL_BUYER==="all"?r:r.filter(function(x){ return !!x.priv===(SL_BUYER==="private"); }); }, g=newWork(res[0]||[],res[1]||[]), main=g.open;
+    var nAll=main.length, nPriv=main.filter(function(x){ return x.priv; }).length;
     function bchip(v,l,n){ return '<button class="btn" data-slb="'+v+'" style="margin:0 6px 10px 0;'+(SL_BUYER===v?'background:var(--ink);color:var(--onink);border-color:var(--ink)':'')+'">'+l+' ('+n+')</button>'; }
     var chips='<div>'+bchip("all","All",nAll)+bchip("public","Public sector",nAll-nPriv)+bchip("private","Private sector",nPriv)+'</div>'+(SL_BUYER==="private"?privateHelp():'');
-    var outs=items.filter(function(x){ return vRank(x.feedId)===3; }); items=items.filter(function(x){ return vRank(x.feedId)!==3; });
-    var notyet=items.filter(function(x){ return tRank(x.feedId)===2; }); items=items.filter(function(x){ return tRank(x.feedId)!==2; });
-    var fresh=items.filter(function(x){return x.isNew;}), older=items.filter(function(x){return !x.isNew;});
-    function head(t,n){ return '<h2 style="font-size:18px;margin:18px 0 6px">'+t+' <span class="hint" style="font-weight:400">('+n+')</span></h2>'; }
-    var html=undoBar()+chips+'<div class="sub">Every tender flagged for us. Ones we can win without public sector contracts come first, then worth bidding, then soonest deadline. Anything already in Our bids is left out. Set a status to move it to Our bids, or <b>Not bidding</b> to take it off. &ldquo;Early chat with buyer&rdquo; means the buyer wants suppliers&rsquo; views before tendering: free to answer.</div>'
-      +head("New this week",fresh.length)+(fresh.length?slTable(fresh):'<div class="state">Nothing new this week yet. New work arrives each morning.</div>')
-      +head("Earlier, still open",older.length)+(older.length?slTable(older):'<div class="state">Nothing else open.</div>')
-      +(notyet.length?head("Not yet: they want public sector contracts",notyet.length)+slTable(notyet):'')
-      +(outs.length?'<details style="margin-top:18px"><summary style="cursor:pointer;font-weight:600;padding:8px 0">Read and not worth bidding ('+outs.length+')</summary>'+slTable(outs)+'</details>':'');
-    list.innerHTML=html; wireTrackButtons(); wireUndo(); wireAsk();
+    main=pick(main); var fresh=main.filter(function(x){return x.isNew;}), older=main.filter(function(x){return !x.isNew;});
+    var html=undoBar()+chips+'<div class="sub"><b>'+nAll+' tenders to look at</b>: everything the agents marked Bid or Maybe, or have not read yet. Not counted: ones already in Our bids, ones marked No, ones over our £90,000 cap, ones that want public sector contracts, and early chats. Set a status to move one to Our bids, or <b>Not bidding</b> to take it off.</div>'
+      +secHtml("fresh","New this week",fresh,true,"Nothing new this week yet. New work arrives each morning.")+secHtml("older","Earlier, still open",older)
+      +secHtml("early","Early chats: the buyer wants views before tendering",pick(g.early))+secHtml("notyet","Not yet: they want public sector contracts",pick(g.notyet))+secHtml("over","Over our cap of £90,000",pick(g.over))
+      +secHtml("no","Read and not worth bidding",pick(g.no))+secHtml("earlyno","Early chats marked No",pick(g.earlyNo));
+    list.innerHTML=html; wireRows(list); wireSecs(); wireUndo();
     document.querySelectorAll("#list [data-slb]").forEach(function(b){ b.addEventListener("click",function(){ SL_BUYER=b.getAttribute("data-slb"); renderShortlist(); }); });
     var sp=document.getElementById("slPaste"); if(sp) sp.addEventListener("click",function(){ setMode("check"); });
-    var ss=document.querySelectorAll(".slst"); for(var i=0;i<ss.length;i++){(function(x){x.addEventListener("change",function(){slSetStatus(x);});})(ss[i]);}
   }).catch(function(e){ list.innerHTML='<div class="state">Could not load ('+esc(e.message)+').</div>'; });
 }
 function renderList(){
-  if(MODE==="desk"){ return renderDesk(); }
   if(MODE==="bids"){ return renderBids(); }
   if(MODE==="search"){ return renderSearch(); }
   if(MODE==="shortlist"){ return renderShortlist(); }
@@ -1297,6 +1375,11 @@ function dupKey(buyer,title){
 }
 // Tammy 10 Nov: the same tender appeared up to 5 times (one per notice). Keep one row per buyer + title,
 // prefer the one with the soonest future deadline, and keep links to every notice in t.alts.
+function nearTwin(a,b){
+  if(norm(a.buyer_name)!==norm(b.buyer_name)||String(a.value_max)!==String(b.value_max)||iso(a.deadline_date)!==iso(b.deadline_date)) return false;
+  function w(t){ return norm(t).replace(/[^a-z0-9 ]/g," ").split(" ").filter(function(x){ return x.length>2; }); } var x=w(a.title), y=w(b.title), both=x.filter(function(q){ return y.indexOf(q)>=0; }).length;
+  return Math.min(x.length,y.length)>=3 && both/Math.max(x.length,y.length)>=0.75;
+}
 function dedupe(rows){
   var by={}, order=[];
   for(var i=0;i<rows.length;i++){ var t=rows[i]; var k=dupKey(t.buyer_name,t.title);
@@ -1305,6 +1388,7 @@ function dedupe(rows){
     if(b<a){ var old=keep; by[k]=Object.assign({},t,{alts:old.alts.concat(old.source_url?[old.source_url]:[])}); }
     else if(t.source_url&&t.source_url!==keep.source_url&&keep.alts.indexOf(t.source_url)<0){ keep.alts.push(t.source_url); }
   }
+  var kept=[]; order.forEach(function(k){ var r=by[k], twin=kept.filter(function(o){ return nearTwin(by[o],r); })[0]; if(twin){ by[twin].alts=by[twin].alts.concat(r.source_url?[r.source_url]:[],r.alts); (by[twin].ids=by[twin].ids||[]).push(r.id); } else kept.push(k); }); order=kept;
   return order.map(function(k){ var r=by[k]; r.alts=r.alts.filter(function(u,j,a){ return u&&u!==r.source_url&&a.indexOf(u)===j; }); return r; });
 }
 function load(retried){
@@ -1341,7 +1425,7 @@ function newId(){ return Date.now().toString(36)+Math.random().toString(36).slic
 
 function loadJobs(){ return sbGet("pipeline?select=id,updated_at,job:checklist->job&tender_id=like.queue:*&order=updated_at.desc&limit=200").then(function(rs){ JOBS=rs.filter(function(r){ return r.job; }).map(function(r){ return Object.assign({id:r.id},r.job); }).sort(function(a,b){ return String(b.asked_at).localeCompare(String(a.asked_at)); }); return JOBS; }).catch(function(){ return JOBS; }); }
 var ST_CHIP={asked:["Asked","var(--chip)","var(--dim)"],working:["Working","rgba(176,120,0,.14)","var(--build)"],done:["Done","rgba(27,127,71,.16)","var(--match)"],failed:["Could not do it","rgba(192,57,43,.12)","var(--hard)"]};
-function pill(c){ return '<span style="display:inline-block;font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:999px;background:'+c[1]+';color:'+c[2]+'">'+c[0]+'</span>'; }
+function pill(c){ return '<span style="display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:999px;background:'+c[1]+';color:'+c[2]+'">'+c[0]+'</span>'; }
 function jobHtml(j,showWhat){
   var fin=j.status==="done"||j.status==="failed", what=showWhat&&(j.title||j.buyer);
   var head=pill(ST_CHIP[j.status]||ST_CHIP.asked)+' <b>'+esc(j.ask)+'</b>'+(what?'<div class="b hint" style="margin-top:2px">'+esc(what)+'</div>':'');
@@ -1398,14 +1482,15 @@ function wireForm(box,ctx){
   });
 }
 function jobSet(id,f){ var j=JOBS.filter(function(x){ return String(x.id)===String(id); })[0]; if(!j) return Promise.reject(new Error("gone")); var o=Object.assign({},j,f); delete o.id; return pipelinePatch(id,{checklist:{job:o}}).then(function(r){ if(!r.ok) throw new Error(r.status); }); }
+function unwired(sel){ return [].filter.call(document.querySelectorAll("#list "+sel),function(b){ if(b.dataset.w) return false; b.dataset.w="1"; return true; }); }
 function wireAsk(){
-  var q=document.querySelector("#queue .askform"); if(q) wireForm(q,null);
+  var q=unwired("#queue .askform")[0]; if(q) wireForm(q,null);
   function toggle(b,ctx){ var ex=b.parentNode.querySelector(".askform"); if(ex){ ex.remove(); return; } var td=b.closest("tr").querySelector("td.t")||b.parentNode; var old=td.querySelector(".askform"); if(old){ old.remove(); return; } td.insertAdjacentHTML("beforeend",askForm(ctx)); var f=td.querySelector(".askform"); f.style.whiteSpace="normal"; wireForm(f,ctx); f.scrollIntoView({block:"center"}); }
-  document.querySelectorAll("#list [data-askfor]").forEach(function(b){ b.addEventListener("click",function(){ var x=SLITEMS["t-"+b.getAttribute("data-askfor")]||{}; toggle(b,{tender:b.getAttribute("data-askfor"),title:x.title,buyer:x.buyer}); }); });
-  document.querySelectorAll("#list [data-askbid]").forEach(function(b){ b.addEventListener("click",function(){ toggle(b,bidCtx(BIDS[b.getAttribute("data-askbid")]||{})); }); });
-  document.querySelectorAll("#list [data-jobseen]").forEach(function(b){ b.addEventListener("click",function(){ b.disabled=true; jobSet(b.getAttribute("data-jobseen"),{seen:true}).then(renderList).catch(function(){ b.disabled=false; b.textContent="Not saved, try again"; }); }); });
-  document.querySelectorAll("#list [data-jobx]").forEach(function(b){ b.addEventListener("click",function(){ b.disabled=true; pipelineRemoveRow(b.getAttribute("data-jobx")).then(renderList).catch(function(){ b.disabled=false; b.textContent="Not removed, try again"; }); }); });
-  document.querySelectorAll("#list [data-jobcopy]").forEach(function(b){ b.addEventListener("click",function(){ var j=JOBS.filter(function(x){ return String(x.id)===b.getAttribute("data-jobcopy"); })[0]; copyText(b,(j&&(j.body||j.headline))||""); }); });
+  unwired("[data-askfor]").forEach(function(b){ b.addEventListener("click",function(){ var x=SLITEMS["t-"+b.getAttribute("data-askfor")]||{}; toggle(b,{tender:b.getAttribute("data-askfor"),title:x.title,buyer:x.buyer}); }); });
+  unwired("[data-askbid]").forEach(function(b){ b.addEventListener("click",function(){ toggle(b,bidCtx(BIDS[b.getAttribute("data-askbid")]||{})); }); });
+  unwired("[data-jobseen]").forEach(function(b){ b.addEventListener("click",function(){ b.disabled=true; jobSet(b.getAttribute("data-jobseen"),{seen:true}).then(renderList).catch(function(){ b.disabled=false; b.textContent="Not saved, try again"; }); }); });
+  unwired("[data-jobx]").forEach(function(b){ b.addEventListener("click",function(){ b.disabled=true; pipelineRemoveRow(b.getAttribute("data-jobx")).then(renderList).catch(function(){ b.disabled=false; b.textContent="Not removed, try again"; }); }); });
+  unwired("[data-jobcopy]").forEach(function(b){ b.addEventListener("click",function(){ var j=JOBS.filter(function(x){ return String(x.id)===b.getAttribute("data-jobcopy"); })[0]; copyText(b,(j&&(j.body||j.headline))||""); }); });
   // while something is in hand, look again every 30 seconds (not while she is typing)
   clearTimeout(JOBPOLL); if(JOBS.some(function(j){ return j.status==="asked"||j.status==="working"; })) JOBPOLL=setTimeout(function again(){ var was=JSON.stringify(JOBS.map(function(j){ return j.id+j.status; })); loadJobs().then(function(){ var a=document.activeElement, busy=(a&&/TEXTAREA|INPUT|SELECT/.test(a.tagName))||[].some.call(document.querySelectorAll(".asktext"),function(t){ return t.value.trim(); }); if(!busy&&JSON.stringify(JOBS.map(function(j){ return j.id+j.status; }))!==was) renderList(); else JOBPOLL=setTimeout(again,30000); }); },30000);
 }
@@ -1415,14 +1500,15 @@ function copyText(b,t){ var was=b.textContent; function ok(){ b.textContent="Cop
 
 // ---- Track record clause (item 3): written by src/track on the server ----
 function loadTrack(){ return sbGet("tenders?select=id,build_blockers&build_reusable=eq.track-1&stage=eq.tender&or=(deadline_date.gte."+encodeURIComponent(new Date().toISOString())+",deadline_date.is.null)&limit=1000").then(function(rs){ TRACK={}; rs.forEach(function(x){ try{ TRACK[String(x.id)]=JSON.parse(x.build_blockers); }catch(e){} }); return TRACK; }).catch(function(){ return TRACK; }); }
-var T_CHIP={NONE:["No track record asked","rgba(27,127,71,.16)","var(--match)"],ANY:["Any-sector examples","rgba(27,127,71,.16)","var(--match)"],TEAM:["Team CVs scored","rgba(27,127,71,.16)","var(--match)"],PUBLIC:["Not yet: public sector required","rgba(192,57,43,.12)","var(--hard)"],UNREAD:["Track record: read the pack","var(--chip)","var(--dim)"]};
+var T_CHIP={NONE:["No track record asked","rgba(27,127,71,.16)","var(--match)"],ANY:["Any-sector examples","rgba(27,127,71,.16)","var(--match)"],TEAM:["Team CVs scored","rgba(27,127,71,.16)","var(--match)"],PUBLIC:["Not yet: public sector required","rgba(192,57,43,.12)","var(--hard)"],UNREAD:["Track record: not in the notice, look in the pack","var(--chip)","var(--dim)"]};
 function tRank(id){ var t=TRACK[String(id)]; return !t||t.mark==="UNREAD"?1:(t.mark==="PUBLIC"?2:0); }
-function trackHtml(id,kind){ if(kind==="Early chat with buyer") return ''; var t=TRACK[String(id)]; if(!t) return '<div class="b" style="margin-top:4px">Track record: being read tonight</div>';
+function trackHtml(id,kind){ if(kind==="Early chat with buyer") return ''; var t=TRACK[String(id)]; if(!t) return '<div class="b" style="margin-top:4px">Track record: not checked yet, the agents read it overnight</div>';
   return '<div style="margin-top:6px">'+pill(T_CHIP[t.mark]||T_CHIP.UNREAD)+(t.clause?' &ldquo;'+esc(t.clause)+'&rdquo; <b>'+(t.weighting?'Weighting: '+esc(t.weighting):'Weighting not stated')+'</b>':'')+(t.note?'<div class="b">'+esc(t.note)+'</div>':'')+'</div>'; }
 
 // ---- Small jobs: Tammy's call list (item 4) ----
 var BELOW_EX_VAT=112515;   // lowest services threshold from 1 Jan 2026, £135,018 with VAT (central government and NHS trusts); used only when the notice does not say
-function contactIn(parties){ var p=arr(parties).filter(function(x){ return arr(x.roles).some(function(r){ return /buyer|procuringEntity/i.test(r); }); })[0], c=p&&p.contactPoint; return c&&(c.name||c.email||c.telephone)?{name:c.name||"",email:c.email||"",phone:c.telephone||""}:null; }
+function contactIn(parties){ var p=arr(parties).filter(function(x){ return arr(x.roles).some(function(r){ return /buyer|procuringEntity/i.test(r); }); })[0], c=p&&p.contactPoint; return c&&(c.name||c.email||c.telephone)?{name:c.name||"",email:c.email||"",phone:/[1-9]/.test(String(c.telephone||"").replace(/^\+?44/,""))?c.telephone:""}:null; }
+function clip(x,n){ x=String(x||"").trim(); if(x.length<=n) return x; x=x.slice(0,n+1); var k=x.lastIndexOf(" "); return x.slice(0,k>n/2?k:n).replace(/[\s,;:(\-]+$/,"")+"\u2026"; }
 function ourKind(t){ var c=classify(Object.assign({},t,{is_dps:false})); return c.bucket==="primeable"||(c.bucket==="dropped"&&c.reasons.length===1&&/^closes in/.test(c.reasons[0])&&workingDays(t.deadline_date)>=3&&classify(Object.assign({},t,{deadline_date:null})).bucket==="primeable"); }
 function chunk(a,n){ var o=[]; for(var i=0;i<a.length;i+=n) o.push(a.slice(i,i+n)); return o; }
 function loadSmall(){
@@ -1442,7 +1528,7 @@ function loadSmall(){
 function escA(x){ return esc(x).replace(/"/g,"&quot;"); }
 function telHtml(c){ if(!c) return '<span class="hint">No contact in the notice we hold. Open the notice.</span>'; return [c.name?esc(c.name):'',c.phone?'<a href="tel:'+esc(String(c.phone).replace(/[^\d+]/g,""))+'"><b>'+esc(c.phone)+'</b></a>':'',c.email?'<a href="mailto:'+escA(c.email)+'">'+esc(c.email)+'</a>':''].filter(Boolean).join(" &middot; "); }
 function why(r){ return r.ends?("their contract"+(r.supplier?" with "+r.supplier:"")+" ends "+fmtDate(r.ends)+": ask how they will buy it next time"):((r.type==="Quote wanted"?"wants a quote":"open")+(r.date?(" until "+fmtDate(r.date)):"")+": ask what matters most to them"); }
-function smallCard(r){ return '<div class="card" style="padding:12px 16px" data-small="'+escA(r.key)+'"><div>'+pill([esc(r.type),"var(--chip)","var(--ink)"])+(r.local?' <span class="tag local">Near us</span>':'')+' '+(r.url?'<a href="'+escA(r.url)+'" target="_blank" rel="noopener"><b>'+esc(r.title)+'</b></a>':'<b>'+esc(r.title)+'</b>')+'</div><div class="line" style="margin-top:4px"><b>'+esc(r.buyer||"")+'</b>'+(r.value?' &middot; £'+Number(r.value).toLocaleString("en-GB"):' &middot; value not stated')+(r.date?' &middot; closes '+fmtDate(r.date):'')+(r.supplier?' &middot; now with '+esc(r.supplier):'')+'</div><div class="line">'+telHtml(r.contact)+'</div><button class="btn" data-called style="margin-top:4px">Called, keep it</button> <button class="btn" data-smallno style="margin-top:4px">Not for us</button> <span class="hint smmsg"></span></div>'; }
+function smallCard(r){ return '<div class="card" style="padding:12px 16px" data-small="'+escA(r.key)+'"><div>'+pill([esc(r.type),"var(--chip)","var(--ink)"])+(r.local?' <span class="tag local">Near us</span>':'')+' '+(r.url?'<a href="'+escA(r.url)+'" target="_blank" rel="noopener"><b>'+esc(r.title)+'</b></a>':'<b>'+esc(r.title)+'</b>')+'</div><div class="line" style="margin-top:4px"><b>'+esc(r.buyer||"")+'</b>'+(r.value?' &middot; £'+Math.round(Number(r.value)).toLocaleString("en-GB"):' &middot; value not stated')+(r.date?' &middot; closes '+fmtDate(r.date):'')+(r.supplier?' &middot; now with '+esc(r.supplier):'')+'</div><div class="line">'+telHtml(r.contact)+'</div><button class="btn" data-called style="margin-top:4px">Called, keep it</button> <button class="btn" data-smallno style="margin-top:4px">Not for us</button> <span class="hint smmsg"></span></div>'; }
 function renderSmall(){
   markTabs(); var list=document.getElementById("list"); list.innerHTML='<div class="state">Loading&hellip;</div>'; SMALL=null;
   loadSmall().then(function(s){ if(MODE==="small") drawSmall(s); }).catch(function(e){ list.innerHTML='<div class="state">Could not load ('+esc(e.message)+').</div>'; });
@@ -1459,7 +1545,7 @@ function regsHtml(s){ var ok=s.bodies.filter(function(b){ return b.ok; }).length
 function wireSmall(){
   document.querySelectorAll("#list [data-regf]").forEach(function(b){ b.addEventListener("click",function(){ REGF=b.getAttribute("data-regf"); drawSmall(SMALL); }); });
   document.querySelectorAll("#list [data-small]").forEach(function(c){ var r=(SMALL?SMALL.open.concat(SMALL.ending,SMALL.regs):[]).filter(function(x){ return x.key===c.getAttribute("data-small"); })[0]; if(!r) return;
-    function put(st,note,done){ var m=c.querySelector(".smmsg"); m.textContent="Saving…"; var ct=r.contact||{}; pipelineUpsert(r.key,{stage:st,title:r.title,buyer:r.buyer||null,source_url:r.url||null,entity:"Edwards Bros",deadline:r.date?String(r.date).slice(0,10):null,value_text:r.value?"£"+Number(r.value).toLocaleString("en-GB"):null,buyer_contact:[ct.name,ct.phone,ct.email].filter(Boolean).join(", ")||null,notes:note}).then(function(x){ if(x&&x.ok===false) throw new Error(x.status); if(x&&x.undo) setUndo(done+": "+r.title,x.undo); SMALL=null; renderList(); }).catch(function(){ m.textContent="Not saved, try again"; }); }
+    function put(st,note,done){ var m=c.querySelector(".smmsg"); m.textContent="Saving…"; var ct=r.contact||{}; pipelineUpsert(r.key,{stage:st,title:r.title,buyer:r.buyer||null,source_url:r.url||null,entity:"Edwards Bros",deadline:r.date?String(r.date).slice(0,10):null,value_text:r.value?"£"+Math.round(Number(r.value)).toLocaleString("en-GB"):null,buyer_contact:[ct.name,ct.phone,ct.email].filter(Boolean).join(", ")||null,notes:note}).then(function(x){ if(x&&x.ok===false) throw new Error(x.status); if(x&&x.undo) setUndo(done+": "+r.title,x.undo); SMALL=null; renderList(); }).catch(function(){ m.textContent="Not saved, try again"; }); }
     c.querySelector("[data-called]").addEventListener("click",function(){ put("deciding","Called "+fmtDate(todayISO())+(r.ends?". Contract with "+(r.supplier||"current supplier")+" ends "+fmtDate(r.ends):""),"Called"); });
     c.querySelector("[data-smallno]").addEventListener("click",function(){ put("no-bid","Small jobs list: not for us","Not for us"); }); });
 }
@@ -1473,18 +1559,21 @@ function reportLines(x){
   L.push("<b>Since yesterday:</b> "+(did.length?did.join(", "):"nothing new from the agents")+".");
   var rdy=JOBS.filter(function(j){ return (j.status==="done"||j.status==="failed")&&!j.seen; }).length, wait=[]; if(rdy) wait.push(n(rdy,"finished job","finished jobs")+" to look at"); if(x.overdue) wait.push(n(x.overdue,"overdue date","overdue dates"));
   L.push("<b>Waiting for you:</b> "+(wait.length?wait.join(", "):"nothing")+".");
-  var calls=[]; arr(x.primes).filter(function(p){ return p.contact_name&&/\d{6,}/.test(String(p.contact_name).replace(/\s/g,"")); }).slice(0,1).forEach(function(p){ calls.push(esc(p.contact_name)+", "+esc(p.supplier_name)+": follow-up due"); });
-  if(SMALL) SMALL.open.concat(SMALL.ending).filter(function(r){ return r.contact&&r.contact.phone; }).slice(0,3).forEach(function(r){ calls.push(telHtml({name:r.contact.name||"Procurement",phone:r.contact.phone})+", "+esc(r.buyer)+": "+esc(String(r.title).slice(0,70))+", "+esc(why(r))); });
-  if(calls.length) calls.slice(0,3).forEach(function(c){ L.push("<b>Call</b> "+c+"."); }); else L.push("<b>Calls:</b> no notice on the list gives a phone number today. "+(SMALL&&SMALL.open.length+SMALL.ending.length?"Emails are under Small jobs.":""));
-  return L.slice(0,5);
+  return L;
 }
-function reportCard(x){ return '<div class="card" id="report"><h3 style="margin-top:0">Today&rsquo;s report</h3>'+reportLines(x).map(function(l){ return '<div class="rl" style="margin:6px 0">'+l+'</div>'; }).join("")+'</div>'; }
+function callLines(x){ var L=[];
+  var calls=[]; arr(x.primes).filter(function(p){ return p.contact_name&&/\d{6,}/.test(String(p.contact_name).replace(/\s/g,"")); }).slice(0,1).forEach(function(p){ calls.push(esc(p.contact_name)+", "+esc(p.supplier_name)+": follow-up due"); });
+  if(SMALL) SMALL.open.concat(SMALL.ending).filter(function(r){ return r.contact&&r.contact.phone; }).slice(0,3).forEach(function(r){ calls.push(telHtml({name:r.contact.name||"Procurement",phone:r.contact.phone})+", "+esc(r.buyer)+": "+esc(clip(r.title,70))+", "+esc(why(r))); });
+  if(calls.length) calls.slice(0,3).forEach(function(c){ L.push("<b>Call</b> "+c+"."); }); else L.push("<b>Calls:</b> no notice on the list gives a phone number today. "+(SMALL&&SMALL.open.length+SMALL.ending.length?"Emails are under Call list.":""));
+  return L;
+}
+function reportCard(x){ return '<div class="card" id="report">'+reportLines(x).map(function(l){ return '<div class="rl" style="margin:6px 0">'+l+'</div>'; }).join("")+'</div>'; }
 
 // ---- Track record counter and case studies (item 5) ----
 var DONE_TARGET=3;
 function loadDone(){ return sbGet("pipeline?select=id,done:checklist->done&tender_id=like.done:*&order=updated_at.asc").then(function(rs){ DONE=rs.filter(function(r){ return r.done; }).map(function(r){ return Object.assign({id:r.id},r.done); }); return DONE; }).catch(function(){ return DONE; }); }
 function counts(d){ return !!(d.paid&&d.finished&&d.finished<=todayISO()&&d.referee&&d.referee_contact); }
-function caseStudy(d){ return [d.title,"","Client: "+d.client+(d.sector?" ("+d.sector+")":""),"Finished: "+fmtDate(d.finished)+(d.value?"    Value: £"+Number(d.value).toLocaleString("en-GB"):""),"","The problem",d.problem,"","What we did",d.what,"","The result",d.result,"","Referee: "+d.referee+", "+d.referee_contact].join("\n"); }
+function caseStudy(d){ return [d.title,"","Client: "+d.client+(d.sector?" ("+d.sector+")":""),"Finished: "+fmtDate(d.finished)+(d.value?"    Value: £"+Math.round(Number(d.value)).toLocaleString("en-GB"):""),"","The problem",d.problem,"","What we did",d.what,"","The result",d.result,"","Referee: "+d.referee+", "+d.referee_contact].join("\n"); }
 function doneCard(){
   var n=DONE.filter(counts).length;
   return '<div class="card" id="trackrec"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><div><b style="font-size:20px">'+n+' of '+DONE_TARGET+'</b> paid jobs finished with a named referee</div><button class="btn" id="doneAdd" style="margin-top:0">+ Add a finished job</button></div><div id="doneForm"></div>'
@@ -1503,18 +1592,16 @@ function wireDone(){
   document.querySelectorAll("#list [data-dedit]").forEach(function(b){ b.addEventListener("click",function(){ form(by(b.getAttribute("data-dedit"))); document.getElementById("doneForm").scrollIntoView({block:"center"}); }); });
 }
 
-// ---- My desk (Peter, 28 Dec 2026: Tammy wants this here and not an email). Rows are in desk_items, written by the operators repo; nothing here sends anything ----
+// ---- What the agents found, contracts and questions, on Today (28 Dec 2026: first a tab of its own, then one landing page at Tammy's request). Rows are in desk_items, written by the operators repo; nothing here sends anything ----
 var DESK=null;
 function loadDesk(){ return sbGet("desk_items?select=id,kind,business,body,answer&or=(kind.in.(question,finds),business.in.(contracts,hedgerow))&order=id.desc&limit=200"); }
 function deskPatch(id,o){ return fetch(SUPABASE_URL+"/rest/v1/desk_items?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:{"Content-Type":"application/json",apikey:ANON,Authorization:"Bearer "+ACCESS,Prefer:"return=representation"},body:JSON.stringify(o)}).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); }).then(function(x){ if(!x.length) throw new Error("this sign-in cannot answer it"); return x; }); }
 function safeUrl(u){ return /^https?:\/\//.test(u||"")?esc(u).replace(/"/g,"&quot;"):""; }
 function deskLine(x){ return safeUrl(x)?'<a href="'+safeUrl(x)+'" target="_blank" rel="noopener">Open it</a>':esc(x); }
-function renderDesk(){ markTabs(); var list=document.getElementById("list"); if(!DESK) list.innerHTML='<div class="state">Loading your desk&hellip;</div>';
-  loadDesk().then(function(d){ DESK=d; if(MODE==="desk") drawDesk(); }).catch(function(e){ list.innerHTML='<div class="state">Could not load your desk ('+esc(e.message)+').</div>'; }); }
-function drawDesk(){ var list=document.getElementById("list"), q=DESK.filter(function(r){ return r.kind==="question"; }).sort(function(a,b){ return a.id<b.id?-1:1; }), f=DESK.filter(function(r){ return r.kind==="finds"; }).slice(0,10), c=DESK.filter(function(r){ return r.id==="list-contracts"; })[0], rows=(c&&c.body.rows)||[], h="";
-  if(q.length) h+='<h2 style="font-size:19px;margin:6px 0 4px">Questions for you</h2><div class="hint" style="margin-bottom:10px">Copy one into your Claude. It will ask you what it needs. Then paste its answer here.</div>'+q.map(function(r,i){ return '<div class="card" data-q="'+i+'"><h3>'+esc(r.body.title)+'</h3><div class="line">'+esc(r.body.why)+'</div><details><summary style="cursor:pointer;color:var(--link);padding:8px 0">See the question</summary><div style="white-space:pre-wrap;font-size:14px">'+esc(r.body.ask)+'</div></details><button class="btn" data-qcopy="'+i+'">Copy for my Claude</button><label style="display:block;font-size:14px;margin:12px 0 4px" for="dq'+i+'">Your answer</label><textarea class="ta" style="min-height:80px;font-size:16px" id="dq'+i+'" maxlength="4000">'+esc(r.answer||"")+'</textarea><button class="btn" data-qsave="'+i+'">'+(r.answer?"Save the change":"Save my answer")+'</button> <span class="hint" role="status">'+(r.answer?"Saved":"")+'</span></div>'; }).join("");
-  h+='<h2 style="font-size:19px;margin:26px 0 4px">What your agents found</h2>'+(f.length?f.map(function(r,n){ return '<div class="hint" style="margin:14px 0 6px"><b>'+new Date(r.body.date+"T12:00:00").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})+'</b></div>'+r.body.sections.map(function(s){ return '<details class="card"'+(n===0&&s.items.length<6?" open":"")+'><summary style="cursor:pointer"><b>'+esc(s.who)+'</b>, '+esc(s.role)+': '+esc(s.intro[0]||"")+'</summary>'+s.intro.slice(1).map(function(x){ return '<div class="line">'+esc(x)+'</div>'; }).join("")+s.items.map(function(x){ return '<div style="border-top:1px solid var(--line);padding:10px 0;margin-top:8px"><b>'+esc(x.title)+'</b>'+x.lines.map(function(l){ return '<div class="line">'+deskLine(l)+'</div>'; }).join("")+'</div>'; }).join("")+(s.more?'<div class="hint">'+esc(s.more)+'</div>':"")+'</details>'; }).join(""); }).join(""):'<div class="state">Nothing yet. Your agents report here each weekday morning.</div>');
-  h+='<h2 style="font-size:19px;margin:26px 0 4px">Contracts we could take over</h2>'+(rows.length?'<div class="hint" style="margin-bottom:10px">Local first, then the ones ending soonest. All '+rows.length+' are under Small jobs.</div>'+rows.slice(0,12).map(function(x){ return '<div class="card'+(x.local?" local":"")+'"><h3>'+esc(x.title)+'</h3>'+(x.local?'<span class="tag local">Local</span>':"")+'<div class="line">'+esc(x.body)+(x.dept?", "+esc(x.dept):"")+'</div><div class="line">Now with '+esc(x.supplier||"not named")+', £'+Number(x.value||0).toLocaleString("en-GB",{maximumFractionDigits:0})+', ends <b>'+fmtDate(x.end)+'</b></div>'+(x.contact?'<div class="line">Ask: '+esc(x.contact)+'</div>':"")+(safeUrl(x.url)?'<a href="'+safeUrl(x.url)+'" target="_blank" rel="noopener">Their list</a>':"")+'</div>'; }).join("")+'<button class="btn" id="deskAll">See them all in Small jobs</button>':'<div class="state">Nothing yet.</div>');
+function drawDesk(){ var list=document.getElementById("desk"); if(!list||!DESK) return; var q=DESK.filter(function(r){ return r.kind==="question"; }).sort(function(a,b){ return a.id<b.id?-1:1; }), f=DESK.filter(function(r){ return r.kind==="finds"; }).slice(0,10), c=DESK.filter(function(r){ return r.id==="list-contracts"; })[0], rows=(c&&c.body.rows)||[], h="";
+  if(q.length) h+='<h2 style="font-size:19px;margin:6px 0 4px">Questions for you</h2><div class="hint" style="margin-bottom:10px">Copy one into your Claude. It will ask you what it needs. Then paste its answer here.</div>'+q.map(function(r,i){ return '<div class="card" data-dq="'+i+'"><h3>'+esc(r.body.title)+'</h3><div class="line">'+esc(r.body.why)+'</div><details><summary style="cursor:pointer;color:var(--link);padding:8px 0">See the question</summary><div style="white-space:pre-wrap;font-size:14px">'+esc(r.body.ask)+'</div></details><button class="btn" data-qcopy="'+i+'">Copy for my Claude</button><label style="display:block;font-size:14px;margin:12px 0 4px" for="dq'+i+'">Your answer</label><textarea class="ta" style="min-height:80px;font-size:16px" id="dq'+i+'" maxlength="4000">'+esc(r.answer||"")+'</textarea><button class="btn" data-qsave="'+i+'">'+(r.answer?"Save the change":"Save my answer")+'</button> <span class="hint" role="status">'+(r.answer?"Saved":"")+'</span></div>'; }).join("");
+  h+='<h2 style="font-size:19px;margin:26px 0 4px">Found this week</h2>'+(f.length?f.map(function(r,n){ return '<div class="hint" style="margin:14px 0 6px"><b>'+new Date(r.body.date+"T12:00:00").toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})+'</b></div>'+r.body.sections.map(function(s){ return '<details class="card"'+(n===0&&s.items.length<6?" open":"")+'><summary style="cursor:pointer"><b>'+esc(s.who)+'</b>, '+esc(s.role)+': '+esc(s.intro[0]||"")+'</summary>'+s.intro.slice(1).map(function(x){ return '<div class="line">'+esc(x)+'</div>'; }).join("")+s.items.map(function(x){ return '<div style="border-top:1px solid var(--line);padding:10px 0;margin-top:8px"><b>'+esc(x.title)+'</b>'+x.lines.map(function(l){ return '<div class="line">'+deskLine(l)+'</div>'; }).join("")+'</div>'; }).join("")+(s.more?'<div class="hint">'+esc(s.more)+'</div>':"")+'</details>'; }).join(""); }).join(""):'<div class="hint">Nothing yet. They report here each weekday morning.</div>');
+  if(rows.length) h+='<h2 style="font-size:19px;margin:26px 0 4px">Contracts we could take over</h2>'+(rows.length?'<div class="hint" style="margin-bottom:10px">Local first, then the ones ending soonest. All '+rows.length+' are under Call list.</div>'+rows.slice(0,12).map(function(x){ return '<div class="card'+(x.local?" local":"")+'"><h3>'+esc(x.title)+'</h3>'+(x.local?'<span class="tag local">Local</span>':"")+'<div class="line">'+esc(x.body)+(x.dept?", "+esc(x.dept):"")+'</div><div class="line">Now with '+esc(x.supplier||"not named")+', £'+Number(x.value||0).toLocaleString("en-GB",{maximumFractionDigits:0})+', ends <b>'+fmtDate(x.end)+'</b></div>'+(x.contact?'<div class="line">Ask: '+esc(x.contact)+'</div>':"")+(safeUrl(x.url)?'<a href="'+safeUrl(x.url)+'" target="_blank" rel="noopener">Their list</a>':"")+'</div>'; }).join("")+'<button class="btn" id="deskAll">See them all in Call list</button>':'<div class="state">Nothing yet.</div>');
   list.innerHTML=h; var all=document.getElementById("deskAll"); if(all) all.addEventListener("click",function(){ setMode("small"); });
   list.querySelectorAll("[data-qcopy]").forEach(function(b){ b.addEventListener("click",function(){ copyText(b,q[+b.getAttribute("data-qcopy")].body.ask); }); });
   list.querySelectorAll("[data-qsave]").forEach(function(b){ b.addEventListener("click",function(){ var i=+b.getAttribute("data-qsave"), t=document.getElementById("dq"+i).value.trim(), m=b.nextElementSibling; if(!t){ m.textContent="Write or paste your answer first."; return; } b.disabled=true; m.textContent="Saving"; deskPatch(q[i].id,{answer:t}).then(function(){ q[i].answer=t; m.textContent="Saved. Peter can see it here."; b.disabled=false; }).catch(function(e){ m.textContent="Not saved ("+e.message+"). Try again."; b.disabled=false; }); }); });
