@@ -28,7 +28,7 @@ section{scroll-margin-top:60px}
 </style></head><body>
 <div id="login" class="login hidden"><h1>Sales desk</h1><p class="mut">Forgotten your password? Put in your email and tap the first button.</p>
 <label for="em">Email</label><input id="em" type="email" autocomplete="username" value="peter@edwardsbros.co.uk"><button class="main" id="mailme">Email me a sign-in link</button><p id="lk" class="mut" role="status"></p>
-<div id="paste" class="hidden"><label for="ln">Or paste the link from the email here</label><input id="ln" type="url" autocomplete="off"><button id="uselink">Use this link</button></div>
+<div id="paste"><label for="ln">Paste the address here</label><input id="ln" type="text" inputmode="url" autocapitalize="off" autocomplete="off"><button id="uselink">Use this address</button></div>
 <label for="pw">Or your Bid Radar password</label><input id="pw" type="password" autocomplete="current-password">
 <button id="go">Sign in with password</button><p id="lm" class="mut" role="status"></p></div>
 <p id="wait" class="wrap mut">Opening your desk&hellip;</p>
@@ -122,10 +122,13 @@ function post(path, body) { return fetch(SB + "/auth/v1/" + path, { method: "POS
 $("mailme").onclick = function () {
   var m = $("lk"), e = $("em").value.trim(); if (!e) { m.textContent = "Put your email in first."; return; } $("mailme").disabled = true; m.textContent = "Sending";
   post("otp?redirect_to=" + encodeURIComponent(location.href.split(/[?#]/)[0]), { email: e, create_user: false })   // only someone who already has a sign-in gets one
-    .then(function () { m.textContent = "Sent to " + e + ". Press and hold the link in that email, copy it, and paste it below."; $("paste").classList.remove("hidden"); }).catch(function (x) { m.textContent = x.message; $("mailme").disabled = false; });
+    .then(function () { m.textContent = "Sent to " + e + ". Tap Sign in in that email. The page it opens will say it cannot connect: copy that page’s address and paste it below."; }).catch(function (x) { m.textContent = x.message; $("mailme").disabled = false; });
 };
 $("uselink").onclick = function () {
-  var m = $("lk"), u; try { u = new URL($("ln").value.trim()); } catch (x) { u = null; }
+  var m = $("lk"), u; try { u = new URL(($("ln").value.match(/https?:\/\/\S+/) || [""])[0]); } catch (x) { u = null; }
+  var h = new URLSearchParams(u ? u.hash.slice(1) : ""), rt = h.get("refresh_token");   // the address of the page that would not open: the sign-in is in it
+  if (rt) { m.textContent = "Signing in"; return auth("refresh_token", { refresh_token: rt }).then(start).catch(function () { m.textContent = "That address has run out. Ask for a new link."; $("mailme").disabled = false; }); }
+  if (h.get("error_description")) { m.textContent = "That link was already used. Ask for a new one."; $("mailme").disabled = false; return; }
   var t = u && u.origin === SB && (u.searchParams.get("token") || u.searchParams.get("token_hash")); if (!t) { m.textContent = "That is not the sign-in link. Copy the whole link from the email."; return; }
   m.textContent = "Signing in"; post("verify", { type: u.searchParams.get("type") || "magiclink", token_hash: t }).then(function (d) { if (!d.access_token) throw new Error("That link did not work. Ask for a new one."); keep(d.access_token, d.refresh_token, d.user && d.user.email); start(); }).catch(function (x) { m.textContent = x.message + ". A link works once: ask for a new one."; $("mailme").disabled = false; });
 };

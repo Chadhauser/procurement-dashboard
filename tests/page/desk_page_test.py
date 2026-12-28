@@ -33,7 +33,7 @@ with sync_playwright() as p:
         T(case + ': no script errors, fits the phone', not er and g.evaluate('document.documentElement.scrollWidth') == 390); c.close()
 with sync_playwright() as p:
     b = p.chromium.launch(); SBU = 'https://xeadalusejspxhqesisv.supabase.co'; IDX = URL.replace('desk.html', 'index.html')
-    for case in ('paste', 'tap', 'tap via front page', 'used link'):
+    for case in ('paste', 'paste the page that would not open', 'tap', 'tap via front page', 'used link'):
         c = b.new_context(viewport={'width': 390, 'height': 844}); g = c.new_page(); er = []; asked = []; g.on('pageerror', lambda e: er.append(str(e)))
         def r2(rt):
             u = rt.request.url
@@ -44,6 +44,9 @@ with sync_playwright() as p:
             g.goto(URL); g.wait_for_timeout(400); g.screenshot(path='/tmp/desk_login.png'); g.click('#mailme'); g.wait_for_timeout(400); T('asks for a link, never makes a new user', '"create_user":false' in asked[0][1])
             g.fill('#ln', 'https://evil.example/verify?token=abc'); g.click('#uselink'); T('another site refused', 'not the sign-in link' in g.inner_text('#lk') and len(asked) == 1)
             g.fill('#ln', SBU + '/auth/v1/verify?token=abc123&type=magiclink&redirect_to=x'); g.click('#uselink')
+        elif case.startswith('paste the'):
+            g.goto(URL); g.fill('#ln', 'http://localhost:3000/#error=access_denied&error_description=expired'); g.click('#uselink'); T('used address says so', 'already used' in g.inner_text('#lk'))
+            g.fill('#ln', 'http://localhost:3000/#access_token=a&expires_in=3600&refresh_token=zz&token_type=bearer&type=magiclink'); g.click('#uselink')
         elif case == 'used link': g.goto(URL + '#error=access_denied&error_description=expired'); g.wait_for_timeout(400); T('used link says so', 'Ask for a new one' in g.inner_text('#lk'))
         else: g.goto((IDX if 'front' in case else URL) + '#access_token=a&refresh_token=zz&type=magiclink')
         g.wait_for_timeout(900)
