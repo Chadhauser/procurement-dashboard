@@ -32,7 +32,10 @@ section{scroll-margin-top:60px}
 <label for="pw">Or your Bid Radar password</label><input id="pw" type="password" autocomplete="current-password">
 <button id="go">Sign in with password</button><p id="lm" class="mut" role="status"></p></div>
 <p id="wait" class="wrap mut">Opening your desk&hellip;</p>
-<main id="app" class="wrap hidden"><div class="top"><h1>Sales desk</h1><span><button class="small" id="push">Phone alerts</button> <button class="small" id="out">Sign out</button></span></div>
+<main id="app" class="wrap hidden"><div class="top"><h1>Sales desk</h1><span><button class="small" id="setpw">Set password</button> <button class="small" id="push">Phone alerts</button> <button class="small" id="out">Sign out</button></span></div>
+<form id="pwbox" class="card hidden"><input type="text" id="pwu" autocomplete="username" readonly aria-label="Your sign-in email" style="width:100%;font:inherit;border:0;background:none;color:inherit;padding:0">
+<label for="np" class="mut">Choose a password, 10 characters or more</label><input id="np" type="password" autocomplete="new-password" style="width:100%;font:inherit;padding:11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)">
+<div class="row"><button class="main" id="savepw" type="submit">Save password</button></div><p id="pm" class="mut" role="status"></p></form>
 <p id="msg" class="notice hidden" role="status"></p><div id="page"><p class="mut">Loading&hellip;</p></div></main>
 <script>
 var SB = "https://xeadalusejspxhqesisv.supabase.co", ANON = "sb_publishable_J77Yt-cHJ5M9plyww-UFdg_8IBds-MI"; // publishable key, the same one Bid Radar uses; the database decides who may see or press anything
@@ -135,6 +138,14 @@ $("uselink").onclick = function () {
 function keep(a, r, e) { ACCESS = a; EMAIL = e || $("em").value.trim(); store("sb_access", a); store("sb_refresh", r); store("sb_email", EMAIL); }
 $("go").onclick = function () { var m = $("lm"); $("go").disabled = true; m.textContent = "Signing in"; EMAIL = $("em").value.trim(); auth("password", { email: EMAIL, password: $("pw").value }).then(start).catch(function (e) { m.textContent = e.message; }).then(function () { $("go").disabled = false; }); };
 $("pw").onkeydown = function (e) { if (e.key === "Enter") $("go").click(); };
+$("setpw").onclick = function () { $("pwu").value = EMAIL || ""; $("pwbox").classList.toggle("hidden"); $("pm").textContent = ""; };
+$("pwbox").onsubmit = function (e) {
+  e.preventDefault(); var m = $("pm"), p = $("np").value; if (p.length < 10) { m.textContent = "Make it 10 characters or more."; return; } $("savepw").disabled = true; m.textContent = "Saving";
+  (function put(again) { return fetch(SB + "/auth/v1/user", { method: "PUT", headers: { "Content-Type": "application/json", apikey: ANON, Authorization: "Bearer " + ACCESS }, body: JSON.stringify({ password: p }) }).then(function (r) {
+    if (r.status === 401 && !again) return auth("refresh_token", { refresh_token: get("sb_refresh") }).then(function () { return put(true); });
+    return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw new Error(d.msg || d.message || "It was not saved. Try again."); }); }); })()
+    .then(function () { $("np").value = ""; m.textContent = "Saved. Sign in to the phone app, and to Bid Radar, with " + EMAIL + " and this password."; }).catch(function (x) { m.textContent = x.message; }).then(function () { $("savepw").disabled = false; });
+};
 $("out").onclick = function () { ACCESS = null; ["sb_access", "sb_refresh", "sb_email"].forEach(function (k) { store(k, null); }); location.reload(); };
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("desk-sw.js", { scope: "./desk" }).then(function (r) { SW = r; return r.pushManager && r.pushManager.getSubscription(); }).then(function (s) { if (s) $("push").textContent = "Phone alerts on"; }).catch(function () {});
 function key(p) { var s = atob((p + "=".repeat((4 - p.length % 4) % 4)).replace(/-/g, "+").replace(/_/g, "/")), a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; }

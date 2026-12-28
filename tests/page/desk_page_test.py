@@ -52,4 +52,18 @@ with sync_playwright() as p:
         g.wait_for_timeout(900)
         if case != 'used link': T(case + ': desk shows', 'Invented Town Council' in g.inner_text('body')); T(case + ': stays signed in, link gone from the address', g.evaluate("localStorage.getItem('sb_refresh')") == 'r2' and 'token' not in g.url)
         T(case + ': no script errors', not er); c.close()
+with sync_playwright() as p:
+    c = p.chromium.launch().new_context(viewport={'width': 390, 'height': 844}); g = c.new_page(); er = []; puts = []; g.on('pageerror', lambda e: er.append(str(e)))
+    def r3(rt):
+        u = rt.request.url
+        if u.endswith('/auth/v1/user'):
+            puts.append((rt.request.method, rt.request.post_data, rt.request.headers.get('authorization')))
+            return rt.fulfill(status=401, json={}) if len(puts) == 1 else rt.fulfill(status=422, json={'msg': 'New password should be different'}) if len(puts) == 3 else rt.fulfill(json={'id': 'x'})
+        if '/auth/' in u: return rt.fulfill(json={'access_token': 't', 'refresh_token': 'r', 'user': {'email': 'x@example.org'}})
+        return rt.fulfill(json='peter' if 'desk_role' in u else ROWS)
+    c.route('**/*.supabase.co/**', r3); g.goto(URL); g.evaluate("localStorage.setItem('sb_refresh','r')"); g.reload(); g.wait_for_timeout(600)
+    g.click('#setpw'); g.fill('#np', 'short'); g.click('#savepw'); T('short password refused, nothing sent', not puts and '10 characters' in g.inner_text('#pm')); g.screenshot(path='/tmp/desk_pw.png')
+    g.fill('#np', 'invented-pass-1'); g.click('#savepw'); g.wait_for_timeout(500)
+    T('password saved, after renewing an old sign-in', len(puts) == 2 and puts[1] == ('PUT', '{"password":"invented-pass-1"}', 'Bearer t') and 'Saved' in g.inner_text('#pm')); T('password not left on the page or kept', g.input_value('#np') == '' and 'invented-pass' not in g.evaluate('JSON.stringify(localStorage)'))
+    g.fill('#np', 'invented-pass-1'); g.click('#savepw'); g.wait_for_timeout(400); T('a refusal is shown', 'should be different' in g.inner_text('#pm')); T('set password: no script errors, fits the phone', not er and g.evaluate('document.documentElement.scrollWidth') == 390)
 print(sum(ok), 'of', len(ok)); sys.exit(sum(ok) != len(ok))
