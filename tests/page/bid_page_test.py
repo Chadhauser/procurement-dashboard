@@ -21,7 +21,7 @@ def bid(i,title,stage,**k): return dict(dict(id=f'b{i}',tender_id=f'manual-{i}',
 P=[bid(1,'Farm decision tool','submitted',deadline=day(-31)),bid(2,'Dynamic market','preparing'),bid(3,'Audit list','submitted',submitted_on=day(-5)),bid(4,'Old tender','no-bid',notes='Too big'),bid(5,'Segmentation tool','lost'),bid(6,'Mediation','not-pursuing')]
 J=[dict(id='j1',updated_at=d(0),job=dict(bid='b1',ask='we did not win this. on 5 Jan I will email',status='done',headline='Tender was not won.',body='x',kind='other',asked_at=d(0),done_at=d(0),title='Farm decision tool',seen=True))]
 AH=[dict(notice_id='n1',url='https://x.example/a',buyer='Heritage Body',title='Provision of independent financial monitoring and reporting advice for the regional grants programme across England',value=20000,end_date=day(90),supplier_name='X Ltd',service_line='Finance / audit',is_local=False)]
-DESK=[dict(id='question-1',kind='question',business='hedgerow',body=dict(title='What does it sell?',why='w',ask='a'),answer=None)]
+DESK=[dict(id='question-1',kind='question',business='hedgerow',body=dict(title='What does it sell?',why='w',ask='a'),answer=None),dict(id='listing-glebe-a',kind='listing',business='glebe',decision=None,body=dict(name='A county register',users='Councils',cost='c',rule='r',how='form',link='https://x.example',place=0,entry=dict(text='words',answers=['Business: Edwards Bros'])))]
 patches=[];unk=set()
 def route(rt):
     r=rt.request;u=U.unquote(r.url);p=u.split('/rest/v1/')[-1].split('?')[0]
@@ -37,6 +37,7 @@ def route(rt):
         return rt.fulfill(json=P)
     if p=='v_cf': return rt.fulfill(json=T if 'offset=0' in u else [])
     if p=='v_premarket': return rt.fulfill(json=PM)
+    if p=='desk_items' and r.method=='PATCH': patches.append(('desk',json.loads(r.post_data))); return rt.fulfill(json=[{}])
     if p=='desk_items': return rt.fulfill(json=DESK)
     if p=='award_history': return rt.fulfill(json=AH)
     if p=='tenders' and 'title' in u and 'build_core' in u: return rt.fulfill(json=[x|dict(build_core=json.dumps(V[x['id']])) for x in T if x['id'] in V])
@@ -51,8 +52,9 @@ with sync_playwright() as pw:
     c.route('**/*.supabase.co/**',route); pg.goto('http://127.0.0.1:8769/bid.html'); pg.evaluate("localStorage.setItem('sb_lastvisit',String(Date.now()-3*86400000))"); pg.reload(); pg.fill('#liEmail','a'); pg.fill('#liPass','b'); pg.click('#liGo'); pg.wait_for_selector('#report',timeout=20000)
     txt=lambda:pg.inner_text('#list'); w=lambda:pg.evaluate('document.documentElement.scrollWidth')
     T_('Today first thing is Overdue',txt().strip().startswith('Overdue')); T_('five tabs + More',pg.locator('#tabs button:visible').all_inner_texts()==['Today','New work','Our bids','Call list','Search','More ▾']); print(pg.locator('#tabs button:visible').all_inner_texts())
-    T_('auto review of the applied bid is overdue',"Farm decision tool" in txt().split('Due in the next')[0]); T_('no all-zero phone','000000000' not in txt()); T_('No early chat not on Today','uncrewed' not in pg.inner_html('#list').lower()); T_('question on Today','What does it sell?' in txt()); T_('width today',w()==390); shot(pg,'today')
+    T_('auto review of the applied bid is overdue',"Farm decision tool" in txt().split('Due in the next')[0]); T_('no all-zero phone','000000000' not in txt()); T_('No early chat not on Today','uncrewed' not in pg.inner_html('#list').lower()); T_('question on Today','What does it sell?' in txt()); T_('list for Tammy, in the right name','A county register' in txt() and 'Not Insight' in txt()); T_('width today',w()==390); shot(pg,'today')
     pg.locator('[data-dcdone]',has_text='look again').last.click(); pg.wait_for_timeout(600); T_('checked moves an automatic date on',patches[-1][1]['next_date']==day(14)); pg.click('#undoBtn'); pg.wait_for_timeout(600)
+    pg.click('[data-ldone]'); pg.wait_for_timeout(300); T_('done takes it off',patches[-1][1]['decision']=='done' and 'A county register' not in txt())
     cnt=pg.evaluate("newWork(PMROWS,Object.values(BIDS)).open.length")
     pg.click('#tabs [data-m=shortlist]'); t0=time.time(); pg.wait_for_selector('[data-sec=fresh]'); print('open ms',int(1000*(time.time()-t0)))
     T_('count shared',f'{cnt} tenders to look at' in txt()); T_('20 rows then more',pg.locator('[data-sec=fresh] .slst').count()==20); pg.click('[data-secmore=fresh]'); T_('more rows',pg.locator('[data-sec=fresh] .slst').count()==25)
