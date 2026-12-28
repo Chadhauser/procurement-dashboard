@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Sales desk &middot; Edwards Bros</title>
+<link rel="manifest" href="desk.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sales desk"><meta name="theme-color" content="#14202b">
+<style>
+:root{--bg:#f5f6f8;--panel:#fff;--line:#d5dbe1;--ink:#14202b;--dim:#4f5d6a;--link:#0a5fbf;--good:#1b7f47;--warn:#8a5700;--bad:#b23225;--onink:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1216;--panel:#161c22;--line:#2a343d;--ink:#eef2f4;--dim:#a3b0ba;--link:#83c0ff;--good:#5fd08a;--warn:#f4c560;--bad:#f08a7a;--onink:#0e1216}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px 90px}.hidden{display:none!important}
+h1{font-size:24px;margin:0}h2{font-size:19px;margin:34px 0 4px}h3{font-size:16px;margin:0 0 4px;line-height:1.35}h4{font-size:14px;margin:16px 0 6px;color:var(--dim);font-weight:600}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+button{font:inherit;cursor:pointer;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:9px 14px;min-height:44px}
+button.main{background:var(--ink);color:var(--onink);border-color:var(--ink);font-weight:600;width:100%;padding:13px}button.small{padding:6px 11px;font-size:14px}button.no{color:var(--bad)}button.on{background:var(--ink);color:var(--onink)}button:disabled{opacity:.55;cursor:default}
+:is(button,a,summary,input):focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);background:var(--panel);border:1px solid var(--line);border-radius:12px;text-align:center}
+.nums div{padding:11px 4px}.nums b{display:block;font-size:23px;line-height:1.15;font-variant-numeric:tabular-nums}.nums span{font-size:13px;color:var(--dim)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin:0 0 10px}.card.off{opacity:.5}
+.mut{color:var(--dim);font-size:14px}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:10px 0;padding:12px;border-radius:9px;background:var(--bg)}
+summary{cursor:pointer;color:var(--link);padding:10px 0}a{color:var(--link);overflow-wrap:anywhere}ul{padding-left:20px}li{margin-bottom:8px}
+.t{display:inline-block;font-size:12px;font-weight:600;border:1px solid currentColor;border-radius:5px;padding:0 6px;margin:0 6px 4px 0}.t.g{color:var(--good)}.t.w{color:var(--warn)}.t.b{color:var(--bad)}
+.notice{border:1px solid var(--warn);background:var(--panel);padding:10px 13px;border-radius:9px;margin:12px 0}
+nav{position:sticky;top:0;background:var(--bg);display:flex;gap:6px;overflow-x:auto;padding:10px 0;z-index:2}nav a{white-space:nowrap;text-decoration:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:99px;padding:9px 13px;font-size:14px}
+section{scroll-margin-top:60px}
+.login{max-width:360px;margin:60px auto;padding:22px;background:var(--panel);border:1px solid var(--line);border-radius:14px}.login label{display:block;font-size:14px;margin:12px 0 4px}.login input{width:100%;font:inherit;padding:11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}.login button{margin-top:16px}
+</style></head><body>
+<div id="login" class="login hidden"><h1>Sales desk</h1><p class="mut">Use your Bid Radar email and password.</p>
+<label for="em">Email</label><input id="em" type="email" autocomplete="username"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password">
+<button class="main" id="go">Sign in</button><p id="lm" class="mut" role="status"></p></div>
+<main id="app" class="wrap hidden"><div class="top"><h1>Sales desk</h1><span><button class="small" id="push">Phone alerts</button> <button class="small" id="out">Sign out</button></span></div>
+<p id="msg" class="notice hidden" role="status"></p><div id="page"><p class="mut">Loading&hellip;</p></div></main>
+<script>
+var SB = "https://xeadalusejspxhqesisv.supabase.co", ANON = "sb_publishable_J77Yt-cHJ5M9plyww-UFdg_8IBds-MI"; // publishable key, the same one Bid Radar uses; the database decides who may see or press anything
+var ACCESS = null, EMAIL = null, ROLE = null, ROWS = [], SW = null, FILTER = "ready";
+var NAMES = { glebe: "Glebe Assurance", ai: "AI set-up", passcyber: "PassCyber", insight: "Insight finance work", charity: "Insight charity examinations", contracts: "Contracts", hedgerow: "Hedgerow project" }, ORDER = ["glebe", "ai", "passcyber", "insight", "charity"];
+function $(i) { return document.getElementById(i); }
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+function web(u) { return /^https?:\/\//.test(u || "") ? esc(u) : "#"; }
+function day(d) { return d ? new Date(d + "T12:00:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }) : ""; }
+function store(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
+function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function say(t) { $("msg").textContent = t; $("msg").classList.toggle("hidden", !t); }
+function auth(grant, body) {
+  return fetch(SB + "/auth/v1/token?grant_type=" + grant, { method: "POST", headers: { "Content-Type": "application/json", apikey: ANON }, body: JSON.stringify(body) })
+    .then(function (r) { return r.json().then(function (d) {
+      if (!r.ok || !d.access_token) throw new Error(d.error_description || d.msg || "Sign-in failed");
+      ACCESS = d.access_token; EMAIL = (d.user && d.user.email) || EMAIL || get("sb_email"); store("sb_access", ACCESS); store("sb_refresh", d.refresh_token); store("sb_email", EMAIL); return d; }); });
+}
+function api(path, o, again) {
+  o = o || {}; var q = { method: o.method || "GET", body: o.body, headers: Object.assign({ "Content-Type": "application/json", apikey: ANON, Authorization: "Bearer " + ACCESS }, o.headers || {}) };
+  return fetch(SB + "/rest/v1/" + path, q).then(function (r) {
+    if (r.status === 401 && !again) return auth("refresh_token", { refresh_token: get("sb_refresh") }).then(function () { return api(path, o, true); });
+    if (!r.ok) throw new Error("The desk did not answer (" + r.status + "). Try again."); return r; });
+}
+function start() { $("login").classList.add("hidden"); $("app").classList.remove("hidden"); load(); }
+function load() {
+  return Promise.all([api("rpc/desk_role", { method: "POST", body: "{}" }).then(function (r) { return r.json(); }).catch(function () { return null; }),
+    api("desk_items?select=id,kind,business,body,decision,decided_at&order=id.asc&limit=1000").then(function (r) { return r.json(); })])
+    .then(function (d) { ROLE = d[0]; ROWS = d[1]; draw(); }).catch(function (e) { $("page").innerHTML = '<p class="notice">The page could not load. ' + esc(e.message) + "</p>"; });
+}
+function hers(r) { return r.business === "contracts" || r.business === "hedgerow"; }
+function can(r) { return ROLE === (hers(r) ? "tammy" : "peter"); }   // the database enforces this as well
+function of(k, b) { return ROWS.filter(function (r) { return r.kind === k && (!b || r.business === b); }); }
+var NONE = '<p class="mut">Nothing this week.</p>';
+function nums(c) { c = c || {}; return '<div class="nums">' + [["sent", "Sent"], ["replies", "Replies"], ["calls", "Calls"], ["paid", "Paid first jobs"]].map(function (x) { return "<div><b>" + (c[x[0]] || 0) + "</b><span>" + x[1] + "</span></div>"; }).join("") + "</div>"; }
+function btn(r, d, label, cls) { return '<button class="' + (cls || "small") + '" data-id="' + esc(r.id) + '" data-d="' + d + '">' + label + "</button>"; }
+function mail(r) {
+  var b = r.body, off = r.decision === "drop";
+  return '<div class="card' + (off ? " off" : "") + '"><h3>' + esc(b.buyer) + "</h3>" + (b.sample ? '<span class="t w">Sample, not sent</span>' : "") + '<div class="mut">' + esc(b.why) + '</div><details><summary>Read the email</summary><div class="mut">To ' + esc(b.to) + "<br>From " + esc(b.from) + "<br>Subject: <b>" + esc(b.subject) + "</b></div><pre>" + esc(b.text) + '</pre><a href="' + web(b.source) + '" target="_blank" rel="noopener">What they published</a></details>' +
+    (can(r) ? '<div class="row">' + (off ? btn(r, "keep", "Put it back") : btn(r, "drop", "Drop this one", "small no")) + "</div>" : "") + "</div>";
+}
+function reply(r) {
+  var b = r.body, x = r.decision;
+  return '<div class="card"><h3>' + esc(b.buyer) + "</h3>" + (b.test ? '<span class="t w">Test, not a real reply</span>' : "") + '<div class="mut">They wrote:</div><pre>' + esc(b.said) + '</pre><div class="mut">Our answer:</div><pre>' + esc(b.draft) + "</pre>" +
+    (can(r) ? '<div class="row">' + btn(r, "yes", "Yes", x === "yes" ? "on" : "") + btn(r, "no", "No", x === "no" ? "on" : "no") + "</div>" : "") + "</div>";
+}
+function call(r) { var b = r.body; return '<div class="card"><h3>' + esc(b.buyer) + "</h3>" + (b.test ? '<span class="t w">Test, not a real call</span>' : "") + '<div class="mut">For ' + esc(b.for) + "</div><details><summary>Call brief</summary><pre>" + esc(b.brief) + "</pre></details></div>"; }
+function section(b) {
+  var e = of("email", b), r = of("reply", b), c = of("call", b), l = of("list", b)[0], n = (of("counts", b)[0] || { body: {} }).body;
+  var first = l ? '<div class="card"><div class="mut">' + esc(l.body.note) + "</div><details><summary>" + l.body.rows.length + " firms on the list</summary><ul>" + l.body.rows.map(function (x) { return "<li><b>" + esc(x.buyer) + '</b><br><span class="mut">' + esc(x.why) + "</span></li>"; }).join("") + "</ul></details></div>" : e.length ? e.map(mail).join("") : NONE;
+  return '<section id="' + b + '"><h2>' + NAMES[b] + "</h2><h4>This Tuesday's emails</h4>" + first + "<h4>Replies</h4>" + (r.length ? r.map(reply).join("") : NONE) + "<h4>Calls</h4>" + (c.length ? c.map(call).join("") : NONE) + "<h4>This week</h4>" + nums(n.week) + "</section>";
+}
+function copy(t, label) { return "<pre>" + esc(t) + '</pre><button class="small" data-copy="' + esc(t) + '">' + label + "</button>"; }
+function listing(r) {
+  var b = r.body, d = r.decision === "done";
+  return '<div class="card' + (d ? " off" : "") + '"><h3>' + esc(b.name) + '</h3><span class="t ' + (b.free ? "g" : "b") + '">' + (b.free ? "FREE" : "PAID") + '</span><span class="t ' + (b.open ? "g" : "w") + '">' + (b.open ? "OPEN NOW" : "WINDOW") + "</span>" + (b.portal ? '<span class="t b">PORTAL</span>' : "") + '<div class="mut">' + NAMES[r.business] + ". Run by " + esc(b.runs) + "." + (b.portal ? " Tammy's to register." : "") + "</div><details><summary>Rules and how to apply</summary><p><b>Who uses it:</b> " + esc(b.users) + "<br><b>Cost:</b> " + esc(b.cost) + "<br><b>Their words:</b> &ldquo;" + esc(b.rule) + "&rdquo;<br><b>How:</b> " + esc(b.how) + "<br><b>When:</b> " + esc(b.window) + '</p><p><a href="' + web(b.link) + '" target="_blank" rel="noopener">Open the page</a></p>' +
+    (b.entry ? "<b>Ready to paste</b>" + copy(b.entry.text, "Copy the text") + copy(b.entry.answers.join("\n"), "Copy the answers") : "") + '</details><div class="row">' + btn(r, d ? "open" : "done", d ? "Done" : "Mark as done", "small" + (d ? " on" : "")) + "</div></div>";
+}
+var SHOW = { ready: ["Free and open", function (b) { return b.free && b.open && !b.portal; }], tammy: ["Tammy's portals", function (b) { return b.portal; }], all: ["All", function () { return true; }] };
+function listings() {
+  var a = of("listing").sort(function (x, y) { return (x.body.place || 0) - (y.body.place || 0); });
+  return '<section id="listings"><h2>Listings</h2><p class="mut">Places a buyer looks for someone like us. Tick one when you have applied.</p>' + (a.length ? '<div class="row" style="margin-bottom:12px">' + Object.keys(SHOW).map(function (k) { return '<button class="small' + (k === FILTER ? " on" : "") + '" data-f="' + k + '">' + SHOW[k][0] + " (" + a.filter(function (r) { return SHOW[k][1](r.body); }).length + ")</button>"; }).join("") + "</div>" + a.filter(function (r) { return SHOW[FILTER][1](r.body); }).map(listing).join("") : NONE) + "</section>";
+}
+function release(b, mails) {
+  if (!b) return ""; var keep = mails.filter(function (r) { return r.decision !== "drop"; }).length, p = b.body.practice, hit = b.decision === "release";
+  return '<div class="card" style="margin-top:12px"><h3>' + day(b.body.date) + ": " + keep + " email" + (keep === 1 ? "" : "s") + '</h3><div class="mut">' + (p ? "Set-up only. These are samples: pressing the button sends nothing." : "One press sends them all.") + "</div>" +
+    (can(b) ? '<div class="row"><button class="main" data-id="' + esc(b.id) + '" data-d="release"' + (hit || !keep ? " disabled" : "") + ">" + (hit ? (p ? "Pressed. Nothing was sent" : "Released") : p ? "Release all (practice)" : "Release all " + keep) + "</button></div>" : "") + "</div>";
+}
+function money(v) { return "£" + Number(v || 0).toLocaleString("en-GB", { maximumFractionDigits: 0 }); }
+function ends(d) { return new Date(d + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); }
+function tammy() {
+  var l = (of("list", "contracts")[0] || { body: { rows: [] } }).body, e = of("email", "contracts"), hg = (of("list", "hedgerow")[0] || { body: {} }).body, all = l.rows || [], a = LOCAL ? all.filter(function (x) { return x.local; }) : all;
+  return '<section id="tammy"><h2>Tammy\'s desk</h2><h3 style="margin-top:14px">Contracts</h3><p class="mut">' + esc(l.note || "") + "</p>" + (all.length ? '<div class="row" style="margin-bottom:12px"><button class="small' + (LOCAL ? "" : " on") + '" data-l="0">All (' + all.length + ')</button><button class="small' + (LOCAL ? " on" : "") + '" data-l="1">Local (' + all.filter(function (x) { return x.local; }).length + ")</button></div>" +
+    a.slice(0, MORE).map(function (x) { return '<div class="card"><h3>' + esc(x.title) + "</h3>" + (x.local ? '<span class="t g">LOCAL</span>' : "") + '<div class="mut">' + esc(x.body) + (x.dept ? ", " + esc(x.dept) : "") + "<br>Now with " + esc(x.supplier || "not named") + ", " + money(x.value) + ", ends <b>" + ends(x.end) + "</b>" + (x.contact ? "<br>Ask: " + esc(x.contact) : "") + '</div><a href="' + web(x.url) + '" target="_blank" rel="noopener">Their list</a></div>'; }).join("") + (a.length > MORE ? '<button class="small" data-more="1">Show more</button>' : "") : NONE) +
+    "<h4>Your Tuesday emails</h4>" + release(of("batch", "contracts")[0], e) + (e.length ? e.map(mail).join("") : NONE) + "<h4>Replies</h4>" + (of("reply", "contracts").map(reply).join("") || NONE) + "<h4>This week</h4>" + nums((of("counts", "contracts")[0] || { body: {} }).body.week) +
+    '<h3 style="margin-top:26px">Hedgerow project</h3><p class="mut">' + esc(hg.note || "Nothing this week.") + "</p></section>";
+}
+var LOCAL = false, MORE = 15;
+function draw() {
+  var all = (of("counts", "all")[0] || { body: {} }).body, b = of("batch", "all").sort(function (x, y) { return x.id < y.id ? 1 : -1; })[0], mine = ROLE === "tammy";
+  var h = '<h4 style="margin-top:0">This week, everything</h4>' + nums(all.week) + release(b, of("email").filter(function (r) { return !hers(r); })), t = '<a href="#tammy">Tammy\'s desk</a>';
+  h += '<nav aria-label="Sections">' + (mine ? t : "") + ORDER.map(function (k) { return '<a href="#' + k + '">' + NAMES[k] + "</a>"; }).join("") + '<a href="#listings">Listings</a>' + (mine ? "" : t) + "</nav>" + (mine ? tammy() : "") + ORDER.map(section).join("") + listings() + (mine ? "" : tammy()) + (all.change ? "<h2>One change for next week</h2><p>" + esc(all.change) + "</p>" : "");
+  var open = [].map.call(document.querySelectorAll("details"), function (d) { return d.open; }); $("page").innerHTML = h;
+  var n = document.querySelectorAll("details"); if (n.length === open.length) open.forEach(function (o, i) { n[i].open = o; });
+}
+$("page").addEventListener("click", function (e) {
+  var t = e.target.closest("button"); if (!t) return;
+  if (t.dataset.l) { LOCAL = t.dataset.l === "1"; MORE = 15; return draw(); }
+  if (t.dataset.more) { MORE += 30; return draw(); }
+  if (t.dataset.f) { FILTER = t.dataset.f; return draw(); }
+  if (t.dataset.copy != null) return navigator.clipboard.writeText(t.dataset.copy).then(function () { t.textContent = "Copied"; }, function () { say("Copying is blocked on this phone. Press and hold the text instead."); });
+  if (!t.dataset.id) return; t.disabled = true; say(""); var id = t.dataset.id, d = t.dataset.d;
+  api("desk_items?id=eq." + encodeURIComponent(id), { method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ decision: d, decided_by: EMAIL, decided_at: new Date().toISOString() }) })
+    .then(function (r) { return r.json(); }).then(function (x) { if (!x.length) throw new Error("Not saved. This sign-in may not decide that."); ROWS.forEach(function (r) { if (r.id === id) r.decision = d; }); draw(); })
+    .catch(function (er) { t.disabled = false; say(er.message); });
+});
+$("go").onclick = function () { var m = $("lm"); $("go").disabled = true; m.textContent = "Signing in"; EMAIL = $("em").value.trim(); auth("password", { email: EMAIL, password: $("pw").value }).then(start).catch(function (e) { m.textContent = e.message; }).then(function () { $("go").disabled = false; }); };
+$("pw").onkeydown = function (e) { if (e.key === "Enter") $("go").click(); };
+$("out").onclick = function () { ACCESS = null; ["sb_access", "sb_refresh", "sb_email"].forEach(function (k) { store(k, null); }); location.reload(); };
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("desk-sw.js", { scope: "./desk" }).then(function (r) { SW = r; return r.pushManager && r.pushManager.getSubscription(); }).then(function (s) { if (s) $("push").textContent = "Phone alerts on"; }).catch(function () {});
+function key(p) { var s = atob((p + "=".repeat((4 - p.length % 4) % 4)).replace(/-/g, "+").replace(/_/g, "/")), a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; }
+$("push").onclick = function () {
+  if (!SW || !SW.pushManager || typeof Notification === "undefined") return say("On an iPhone: tap Share in Safari, choose Add to Home Screen, open Sales desk from there, then tap Phone alerts again.");
+  Notification.requestPermission().then(function (p) { if (p !== "granted") throw new Error("Alerts are switched off for this page in your phone's settings."); return api("app_config?select=value&key=eq.vapid_public"); })
+    .then(function (r) { return r.json(); }).then(function (k) { return SW.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key((k[0] || {}).value || "") }); })
+    .then(function (s) { var j = s.toJSON(); return api("desk_items", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ id: "sub-" + j.endpoint.slice(-60), kind: "sub", body: { endpoint: j.endpoint, keys: j.keys } }) }).catch(function (e) { if (!/409/.test(e.message)) throw e; }); })
+    .then(function () { $("push").textContent = "Phone alerts on"; say("Alerts are on for this phone: when a batch is ready, when a reply comes in and when a call is booked."); }).catch(function (e) { say(e.message); });
+};
+(function () { if (!get("sb_refresh")) { $("login").classList.remove("hidden"); return; } EMAIL = get("sb_email"); auth("refresh_token", { refresh_token: get("sb_refresh") }).then(start).catch(function () { $("login").classList.remove("hidden"); }); })();
+</script></body></html>
