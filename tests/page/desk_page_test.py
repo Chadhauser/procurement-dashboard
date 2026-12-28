@@ -31,4 +31,22 @@ with sync_playwright() as p:
         else:
             T(case + ': sign-in shows', g.is_visible('#go')); g.fill('#em', 'x@example.org'); g.fill('#pw', 'x'); g.click('#go'); g.wait_for_timeout(700); T(case + ': desk after sign-in', 'Invented Town Council' in g.inner_text('body'))
         T(case + ': no script errors, fits the phone', not er and g.evaluate('document.documentElement.scrollWidth') == 390); c.close()
+with sync_playwright() as p:
+    b = p.chromium.launch(); SBU = 'https://xeadalusejspxhqesisv.supabase.co'; IDX = URL.replace('desk.html', 'index.html')
+    for case in ('paste', 'tap', 'tap via front page', 'used link'):
+        c = b.new_context(viewport={'width': 390, 'height': 844}); g = c.new_page(); er = []; asked = []; g.on('pageerror', lambda e: er.append(str(e)))
+        def r2(rt):
+            u = rt.request.url
+            if '/auth/' in u: asked.append((u, rt.request.post_data)); return rt.fulfill(json={} if '/otp' in u else {'access_token': 't', 'refresh_token': 'r2', 'user': {'email': 'x@example.org'}})
+            return rt.fulfill(json='peter' if 'desk_role' in u else ROWS)
+        c.route('**/*.supabase.co/**', r2)
+        if case == 'paste':
+            g.goto(URL); g.wait_for_timeout(400); g.screenshot(path='/tmp/desk_login.png'); g.click('#mailme'); g.wait_for_timeout(400); T('asks for a link, never makes a new user', '"create_user":false' in asked[0][1])
+            g.fill('#ln', 'https://evil.example/verify?token=abc'); g.click('#uselink'); T('another site refused', 'not the sign-in link' in g.inner_text('#lk') and len(asked) == 1)
+            g.fill('#ln', SBU + '/auth/v1/verify?token=abc123&type=magiclink&redirect_to=x'); g.click('#uselink')
+        elif case == 'used link': g.goto(URL + '#error=access_denied&error_description=expired'); g.wait_for_timeout(400); T('used link says so', 'Ask for a new one' in g.inner_text('#lk'))
+        else: g.goto((IDX if 'front' in case else URL) + '#access_token=a&refresh_token=zz&type=magiclink')
+        g.wait_for_timeout(900)
+        if case != 'used link': T(case + ': desk shows', 'Invented Town Council' in g.inner_text('body')); T(case + ': stays signed in, link gone from the address', g.evaluate("localStorage.getItem('sb_refresh')") == 'r2' and 'token' not in g.url)
+        T(case + ': no script errors', not er); c.close()
 print(sum(ok), 'of', len(ok)); sys.exit(sum(ok) != len(ok))

@@ -26,9 +26,11 @@ nav{position:sticky;top:0;background:var(--bg);display:flex;gap:6px;overflow-x:a
 section{scroll-margin-top:60px}
 .login{max-width:360px;margin:60px auto;padding:22px;background:var(--panel);border:1px solid var(--line);border-radius:14px}.login label{display:block;font-size:14px;margin:12px 0 4px}.login input{width:100%;font:inherit;padding:11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}.login button{margin-top:16px}
 </style></head><body>
-<div id="login" class="login hidden"><h1>Sales desk</h1><p class="mut">Use your Bid Radar email and password.</p>
-<label for="em">Email</label><input id="em" type="email" autocomplete="username"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password">
-<button class="main" id="go">Sign in</button><p id="lm" class="mut" role="status"></p></div>
+<div id="login" class="login hidden"><h1>Sales desk</h1><p class="mut">Forgotten your password? Put in your email and tap the first button.</p>
+<label for="em">Email</label><input id="em" type="email" autocomplete="username" value="peter@edwardsbros.co.uk"><button class="main" id="mailme">Email me a sign-in link</button><p id="lk" class="mut" role="status"></p>
+<div id="paste" class="hidden"><label for="ln">Or paste the link from the email here</label><input id="ln" type="url" autocomplete="off"><button id="uselink">Use this link</button></div>
+<label for="pw">Or your Bid Radar password</label><input id="pw" type="password" autocomplete="current-password">
+<button id="go">Sign in with password</button><p id="lm" class="mut" role="status"></p></div>
 <p id="wait" class="wrap mut">Opening your desk&hellip;</p>
 <main id="app" class="wrap hidden"><div class="top"><h1>Sales desk</h1><span><button class="small" id="push">Phone alerts</button> <button class="small" id="out">Sign out</button></span></div>
 <p id="msg" class="notice hidden" role="status"></p><div id="page"><p class="mut">Loading&hellip;</p></div></main>
@@ -116,6 +118,18 @@ $("page").addEventListener("click", function (e) {
     .then(function (r) { return r.json(); }).then(function (x) { if (!x.length) throw new Error("Not saved. This sign-in may not decide that."); ROWS.forEach(function (r) { if (r.id === id) r.decision = d; }); draw(); })
     .catch(function (er) { t.disabled = false; say(er.message); });
 });
+function post(path, body) { return fetch(SB + "/auth/v1/" + path, { method: "POST", headers: { "Content-Type": "application/json", apikey: ANON }, body: JSON.stringify(body) }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw new Error(r.status === 429 ? "Too many emails asked for. Wait an hour, or use the last one sent." : d.msg || d.error_description || "That did not work"); return d; }); }); }
+$("mailme").onclick = function () {
+  var m = $("lk"), e = $("em").value.trim(); if (!e) { m.textContent = "Put your email in first."; return; } $("mailme").disabled = true; m.textContent = "Sending";
+  post("otp?redirect_to=" + encodeURIComponent(location.href.split(/[?#]/)[0]), { email: e, create_user: false })   // only someone who already has a sign-in gets one
+    .then(function () { m.textContent = "Sent to " + e + ". Press and hold the link in that email, copy it, and paste it below."; $("paste").classList.remove("hidden"); }).catch(function (x) { m.textContent = x.message; $("mailme").disabled = false; });
+};
+$("uselink").onclick = function () {
+  var m = $("lk"), u; try { u = new URL($("ln").value.trim()); } catch (x) { u = null; }
+  var t = u && u.origin === SB && (u.searchParams.get("token") || u.searchParams.get("token_hash")); if (!t) { m.textContent = "That is not the sign-in link. Copy the whole link from the email."; return; }
+  m.textContent = "Signing in"; post("verify", { type: u.searchParams.get("type") || "magiclink", token_hash: t }).then(function (d) { if (!d.access_token) throw new Error("That link did not work. Ask for a new one."); keep(d.access_token, d.refresh_token, d.user && d.user.email); start(); }).catch(function (x) { m.textContent = x.message + ". A link works once: ask for a new one."; $("mailme").disabled = false; });
+};
+function keep(a, r, e) { ACCESS = a; EMAIL = e || $("em").value.trim(); store("sb_access", a); store("sb_refresh", r); store("sb_email", EMAIL); }
 $("go").onclick = function () { var m = $("lm"); $("go").disabled = true; m.textContent = "Signing in"; EMAIL = $("em").value.trim(); auth("password", { email: EMAIL, password: $("pw").value }).then(start).catch(function (e) { m.textContent = e.message; }).then(function () { $("go").disabled = false; }); };
 $("pw").onkeydown = function (e) { if (e.key === "Enter") $("go").click(); };
 $("out").onclick = function () { ACCESS = null; ["sb_access", "sb_refresh", "sb_email"].forEach(function (k) { store(k, null); }); location.reload(); };
@@ -128,5 +142,10 @@ $("push").onclick = function () {
     .then(function (s) { var j = s.toJSON(); return api("desk_items", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ id: "sub-" + j.endpoint.slice(-60), kind: "sub", body: { endpoint: j.endpoint, keys: j.keys } }) }).catch(function (e) { if (!/409/.test(e.message)) throw e; }); })
     .then(function () { $("push").textContent = "Phone alerts on"; say("Alerts are on for this phone: when a batch is ready, when a reply comes in and when a call is booked."); }).catch(function (e) { say(e.message); });
 };
-(function () { if (!get("sb_refresh")) { signin(); return; } setTimeout(function () { if (!ACCESS) signin(); }, 10000); EMAIL = get("sb_email"); auth("refresh_token", { refresh_token: get("sb_refresh") }).then(start).catch(function () { signin(); }); })();
+(function () {
+  var h = new URLSearchParams(location.hash.slice(1)), rt = h.get("refresh_token");   // back from the email link
+  if (rt || h.get("error_description")) history.replaceState(null, "", location.pathname);
+  if (rt) return auth("refresh_token", { refresh_token: rt }).then(start).catch(function () { signin(); $("lk").textContent = "That link has run out. Ask for a new one."; });
+  if (h.get("error_description")) { signin(); $("lk").textContent = "That link has run out or was already used. Ask for a new one."; return; }
+  if (!get("sb_refresh")) { signin(); return; } setTimeout(function () { if (!ACCESS) signin(); }, 10000); EMAIL = get("sb_email"); auth("refresh_token", { refresh_token: get("sb_refresh") }).then(start).catch(function () { signin(); }); })();
 </script></body></html>
