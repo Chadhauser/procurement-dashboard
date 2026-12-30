@@ -24,6 +24,7 @@ summary{cursor:pointer;color:var(--link);padding:10px 0}a{color:var(--link);over
 .notice{border:1px solid var(--warn);background:var(--panel);padding:10px 13px;border-radius:9px;margin:12px 0}
 nav{position:sticky;top:0;background:var(--bg);display:flex;gap:6px;overflow-x:auto;padding:10px 0;z-index:2}nav a{white-space:nowrap;text-decoration:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:99px;padding:9px 13px;font-size:14px}
 .four{margin:12px 0 0}.four>div{border-top:1px solid var(--line);padding:9px 0}.four dt{font-size:14px;color:var(--dim)}.four dd{margin:2px 0 0;overflow-wrap:anywhere}.four q{display:block;font-size:14px;color:var(--dim);margin-top:3px}.on{font-size:15px}#ideas h4{margin:18px 0 2px}
+#ideas .four b{font-size:16px}#ideas details details{border-top:1px solid var(--line);padding:8px 0}
 section{scroll-margin-top:60px}
 .login{max-width:360px;margin:60px auto;padding:22px;background:var(--panel);border:1px solid var(--line);border-radius:14px}.login label{display:block;font-size:14px;margin:12px 0 4px}.login input{width:100%;font:inherit;padding:11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}.login button{margin-top:16px}
 </style></head><body>
@@ -140,29 +141,19 @@ function cell(x) {
   return "<div><dt>" + esc(x.k) + "</dt><dd>" + (x.v === "not found" ? "<b>not found</b>" : esc(x.v)) + (x.u ? ' <a href="' + web(x.u) + '" target="_blank" rel="noopener" aria-label="Source: ' + esc(x.k) + '">Source</a>' : "") + (x.q ? '<q>' + esc(x.q) + "</q>" : "") +
     (x.list && x.list.length ? '<details><summary>Show them</summary><ul>' + x.list.map(function (s) { return '<li><a href="' + web(s.u) + '" target="_blank" rel="noopener">' + esc(s.t) + "</a></li>"; }).join("") + "</ul></details>" : "") + "</dd></div>";
 }
-function mcard(g) {
-  return '<div class="card"><h3>' + esc(g.what) + " (" + esc(g.region) + ")</h3>" + (g.why ? "<p>" + esc(g.why) + "</p>" : "") + (g.three !== undefined ? "<p>Meets " + esc(g.three) + " of the 3: buyers pay, most sellers fail the count, a licensed firm would deliver.</p>" : "") + (g.note ? "<p><b>Checked by hand:</b> " + esc(g.note) + "</p>" : "") +
-    (g.on ? '<ul class="on">' + g.on.map(function (o) { return "<li>" + esc(o.trail) + ": " + esc(o.name) + "</li>"; }).join("") + "</ul>" : "") + '<dl class="four">' + g.cells.map(cell).join("") + "</dl></div>";
-}
-function dropped(rows) {
-  return rows.length ? '<details class="card"><summary>Dropped (' + rows.length + ")</summary><ul>" + rows.map(function (g) { return "<li><b>" + esc(g.what) + " (" + esc(g.region) + ")</b>: " + esc(g.why) + "</li>"; }).join("") + "</ul></details>" : "";
-}
-function ranked(o) {
-  return o ? "<h2>" + esc(o.title) + "</h2>" + (o.say ? "<p>" + esc(o.say) + "</p>" : "") + (o.rows.length ? o.rows.slice(0, 10).map(mcard).join("") : "<p>Nothing survived.</p>") + (o.rows.length > 10 ? '<details class="card"><summary>The rest, in order (' + (o.rows.length - 10) + ")</summary>" + o.rows.slice(10).map(mcard).join("") + "</details>" : "") + dropped(o.gone) : "";
-}
-function mechanism() {
-  var m = ROWS.filter(function (r) { return r.kind === "list" && r.body.mechanism; }).map(function (r) { return r.body; }).sort(function (a, b) { return a.order - b.order; });
-  var is = function (k) { return m.filter(function (b) { return b.mechanism === k; }); }, a = is("answer")[0], o = is("oldway")[0], y = is("yearly")[0];
-  if (!a) return "";
-  return '<section id="ideas"><h2>' + esc(a.title) + "</h2>" + (a.say ? "<p>" + esc(a.say) + "</p>" : "") + '<p class="mut">Research only. Nobody was contacted. Every quote was found on its page.</p>' + (a.rows.length ? a.rows.map(mcard).join("") : "<p>Nothing survived.</p>") + dropped(a.gone) +
-    ranked(y) + ranked(o) +
-    '<h3>The evidence</h3>' + is("trail").map(function (t) { return '<details class="card"><summary>' + esc(t.title) + " (" + t.rows.length + ")</summary>" + t.rows.map(function (r) { return "<h4>" + esc(r.name) + " (" + esc(r.region) + ")</h4><p>" + esc(r.sold) + '</p><dl class="four">' + r.cells.map(cell).join("") + "</dl>"; }).join("") + "</details>"; }).join("") +
-    '<details class="card"><summary>How this was done, and what it can miss</summary><ul>' + a.notes.map(function (n) { return "<li>" + esc(n.t) + (n.u ? ' <a href="' + web(n.u) + '" target="_blank" rel="noopener">Source</a>' : "") + "</li>"; }).join("") + "</ul></details></section>";
+function ones() {
+  var m = ROWS.filter(function (r) { return r.kind === "list" && r.body.one; }).map(function (r) { return r.body; }).sort(function (a, b) { return a.order - b.order; }), a = m[0];
+  if (!a || a.one !== "shapes") return "";
+  var rows = [].concat.apply([], m.slice(1).map(function (b) { return b.rows; }));
+  return '<section id="ideas"><h2>' + esc(a.title) + "</h2>" + (a.say ? "<p>" + esc(a.say) + "</p>" : "") + '<p class="mut">Research only. Nobody was contacted and no product is proposed. "Claimed" means a page was named but the words or the figure could not be proved on it. The sales score is out of 10: 4 for buyers already looking, 4 for reaching them where they gather or by adverts shown to pay, 1 for paying by card, 1 for nobody speaking to them.</p>' +
+    a.shapes.map(function (s) { return '<div class="card"><h3>' + esc(s.shape) + "</h3>" + (s.hard.length ? '<span class="t w">Hard fail</span>' : "") + "<p><b>Sales score " + esc(s.sales) + " of 10</b>, from " + esc(s.count) + (s.count === 1 ? " business" : " businesses") + "</p><p>" + esc(s.how) + "</p>" + (s.note ? "<p><b>Checked by hand:</b> " + esc(s.note) + "</p>" : "") +
+      '<dl class="four">' + s.tests.map(function (t) { return "<div><dt>" + esc(t.t) + "</dt><dd><b>" + esc(t.r === "FAIL" ? "Hard fail" : t.r.charAt(0).toUpperCase() + t.r.slice(1)) + ".</b> " + esc(t.why) + "</dd></div>"; }).join("") + "</dl><p class=\"mut\">" + esc(s.names.join(", ")) + "</p></div>"; }).join("") +
+    '<details class="card"><summary>All ' + rows.length + " businesses and how each sale happens</summary>" + rows.map(function (r) { return "<details><summary>" + esc(r.name) + (r.founder ? ", " + esc(r.founder) : "") + (r.country ? " (" + esc(r.country) + ")" : "") + '</summary><p class="mut">Revenue is ' + (r.basis === "verified" ? "checked by someone other than the founder" : "the founder's word") + ".</p>" + (r.note ? "<p><b>Checked by hand:</b> " + esc(r.note) + "</p>" : "") + '<dl class="four">' + r.cells.map(cell).join("") + "</dl></details>"; }).join("") + "</details></section>";
 }
 function draw() {
   var all = (of("counts", "all")[0] || { body: {} }).body, b = of("batch", "all").sort(function (x, y) { return x.id < y.id ? 1 : -1; })[0];
   var h = '<h4 style="margin-top:0">This week, everything</h4>' + nums(all.week) + release(b, of("email").filter(function (r) { return !hers(r); }));
-  h += review(all.review) + '<nav aria-label="Sections">' + (ROWS.some(function (r) { return r.body && r.body.mechanism; }) ? '<a href="#ideas">The mechanism</a>' : "") + '<a href="#offers">Offers</a><a href="#views">Point of view</a>' + ORDER.map(function (k) { return '<a href="#' + k + '">' + NAMES[k] + "</a>"; }).join("") + '<a href="#roles">New in post</a><a href="#words">Buyers\' words</a><a href="#listings">Listings</a></nav>' + mechanism() + offers() + views() + ORDER.map(section).join("") + lists() + listings() + (all.change ? "<h2>One change for next week</h2><p>" + esc(all.change) + "</p>" : "");
+  h += review(all.review) + '<nav aria-label="Sections">' + (ROWS.some(function (r) { return r.body && r.body.one; }) ? '<a href="#ideas">One-person shapes</a>' : "") + '<a href="#offers">Offers</a><a href="#views">Point of view</a>' + ORDER.map(function (k) { return '<a href="#' + k + '">' + NAMES[k] + "</a>"; }).join("") + '<a href="#roles">New in post</a><a href="#words">Buyers\' words</a><a href="#listings">Listings</a></nav>' + ones() + offers() + views() + ORDER.map(section).join("") + lists() + listings() + (all.change ? "<h2>One change for next week</h2><p>" + esc(all.change) + "</p>" : "");
   var open = [].map.call(document.querySelectorAll("details"), function (d) { return d.open; }); $("page").innerHTML = h;
   var n = document.querySelectorAll("details"); if (n.length === open.length) open.forEach(function (o, i) { n[i].open = o; });
 }
