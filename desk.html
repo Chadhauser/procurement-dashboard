@@ -76,7 +76,7 @@ function nums(c) { c = c || {}; return '<div class="nums">' + [["sent", "Sent"],
 function btn(r, d, label, cls) { return '<button class="' + (cls || "small") + '" data-id="' + esc(r.id) + '" data-d="' + d + '">' + label + "</button>"; }
 function mail(r) {
   var b = r.body, off = r.decision === "drop";
-  return '<div class="card' + (off ? " off" : "") + '"><h3>' + esc(b.buyer) + "</h3>" + (b.sample ? '<span class="t w">Sample, not sent</span>' : "") + '<div class="mut">' + esc(b.why) + '</div><details><summary>Read the email</summary><div class="mut">To ' + esc(b.to) + "<br>From " + esc(b.from) + "<br>Subject: <b>" + esc(b.subject) + "</b></div><pre>" + esc(b.text) + '</pre><a href="' + web(b.source) + '" target="_blank" rel="noopener">What they published</a></details>' +
+  return '<div class="card' + (off ? " off" : "") + '"><h3>' + esc(b.buyer) + "</h3>" + (b.sample ? '<span class="t w">Sample, not sent</span>' : "") + '<div class="mut">' + esc(b.why) + '</div><details><summary>Read the email</summary><div class="mut">To ' + esc(b.to) + (b.person ? " (" + esc(b.person) + ")" : "") + "<br>From " + esc(b.from) + "<br>Subject: <b>" + esc(b.subject) + "</b></div><pre>" + esc(b.text) + '</pre><a href="' + web(b.source) + '" target="_blank" rel="noopener">What they published</a></details>' +
     (can(r) ? '<div class="row">' + (off ? btn(r, "keep", "Put it back") : btn(r, "drop", "Drop this one", "small no")) + "</div>" : "") + "</div>";
 }
 function reply(r) {
@@ -110,10 +110,14 @@ function lists() {
   return h;
 }
 function review(c) { return c ? '<h2>Why nobody is answering</h2><div class="card"><div class="mut">' + c.sent + " emails since the last real reply. " + esc(c.facts) + "</div><p><b>Tone:</b> " + esc(c.tone) + "</p><p><b>Proof:</b> " + esc(c.proof) + "</p><p><b>What we ask for:</b> " + esc(c.ask) + "</p><p><b>Change first:</b> " + esc(c.first) + "</p></div>" : ""; }
+function heldFor(b) {
+  var t = of("batch", "all").sort(function (x, y) { return x.id < y.id ? 1 : -1; })[0], h = ((t && t.body.held) || []).filter(function (x) { return x.business === b; });
+  return h.length ? '<details class="card"><summary>Held: ' + h.length + ", no named person's address found</summary><ul>" + h.map(function (x) { return "<li><b>" + esc(x.buyer) + '</b><br><span class="mut">Only found: ' + esc(x.to) + "</span></li>"; }).join("") + "</ul></details>" : "";
+}
 function section(b) {
   var e = of("email", b), r = of("reply", b).filter(function (x) { return !x.body.view && !x.body.offer; }), c = of("call", b), l = of("list", b)[0], n = (of("counts", b)[0] || { body: {} }).body;
   var first = l ? '<div class="card"><div class="mut">' + esc(l.body.note) + "</div><details><summary>" + l.body.rows.length + (l.body.rows.length === 1 ? " firm" : " firms") + " on the list</summary><ul>" + l.body.rows.map(function (x) { return "<li><b>" + esc(x.buyer) + '</b><br><span class="mut">' + esc(x.why) + "</span></li>"; }).join("") + "</ul></details></div>" : e.length ? e.map(mail).join("") : NONE;
-  return '<section id="' + b + '"><h2>' + NAMES[b] + "</h2><h4>This Tuesday's emails</h4>" + first + "<h4>Replies</h4>" + (r.length ? r.map(reply).join("") : NONE) + "<h4>Calls</h4>" + (c.length ? c.map(call).join("") : NONE) + "<h4>This week</h4>" + nums(n.week) + "</section>";
+  return '<section id="' + b + '"><h2>' + NAMES[b] + "</h2><h4>This Tuesday's emails</h4>" + first + heldFor(b) + "<h4>Replies</h4>" + (r.length ? r.map(reply).join("") : NONE) + "<h4>Calls</h4>" + (c.length ? c.map(call).join("") : NONE) + "<h4>This week</h4>" + nums(n.week) + "</section>";
 }
 function copy(t, label) { return "<pre>" + esc(t) + '</pre><button class="small" data-copy="' + esc(t) + '">' + label + "</button>"; }
 function listing(r) {
