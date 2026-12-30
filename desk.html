@@ -143,12 +143,15 @@ function mcard(g) {
 function dropped(rows) {
   return rows.length ? '<details class="card"><summary>Dropped (' + rows.length + ")</summary><ul>" + rows.map(function (g) { return "<li><b>" + esc(g.what) + " (" + esc(g.region) + ")</b>: " + esc(g.why) + "</li>"; }).join("") + "</ul></details>" : "";
 }
+function ranked(o) {
+  return o ? "<h2>" + esc(o.title) + "</h2>" + (o.say ? "<p>" + esc(o.say) + "</p>" : "") + (o.rows.length ? o.rows.slice(0, 10).map(mcard).join("") : "<p>Nothing survived.</p>") + (o.rows.length > 10 ? '<details class="card"><summary>The rest, in order (' + (o.rows.length - 10) + ")</summary>" + o.rows.slice(10).map(mcard).join("") + "</details>" : "") + dropped(o.gone) : "";
+}
 function mechanism() {
   var m = ROWS.filter(function (r) { return r.kind === "list" && r.body.mechanism; }).map(function (r) { return r.body; }).sort(function (a, b) { return a.order - b.order; });
-  var is = function (k) { return m.filter(function (b) { return b.mechanism === k; }); }, a = is("answer")[0], o = is("oldway")[0];
+  var is = function (k) { return m.filter(function (b) { return b.mechanism === k; }); }, a = is("answer")[0], o = is("oldway")[0], y = is("yearly")[0];
   if (!a) return "";
   return '<section id="ideas"><h2>' + esc(a.title) + "</h2>" + (a.say ? "<p>" + esc(a.say) + "</p>" : "") + '<p class="mut">Research only. Nobody was contacted. Every quote was found on its page.</p>' + (a.rows.length ? a.rows.map(mcard).join("") : "<p>Nothing survived.</p>") + dropped(a.gone) +
-    (o ? '<h2 id="oldway">' + esc(o.title) + "</h2>" + (o.say ? "<p>" + esc(o.say) + "</p>" : "") + (o.rows.length ? o.rows.slice(0, 10).map(mcard).join("") : "<p>Nothing survived.</p>") + (o.rows.length > 10 ? '<details class="card"><summary>The rest, in order (' + (o.rows.length - 10) + ")</summary>" + o.rows.slice(10).map(mcard).join("") + "</details>" : "") + dropped(o.gone) : "") +
+    ranked(y) + ranked(o) +
     '<h3>The evidence</h3>' + is("trail").map(function (t) { return '<details class="card"><summary>' + esc(t.title) + " (" + t.rows.length + ")</summary>" + t.rows.map(function (r) { return "<h4>" + esc(r.name) + " (" + esc(r.region) + ")</h4><p>" + esc(r.sold) + '</p><dl class="four">' + r.cells.map(cell).join("") + "</dl>"; }).join("") + "</details>"; }).join("") +
     '<details class="card"><summary>How this was done, and what it can miss</summary><ul>' + a.notes.map(function (n) { return "<li>" + esc(n.t) + (n.u ? ' <a href="' + web(n.u) + '" target="_blank" rel="noopener">Source</a>' : "") + "</li>"; }).join("") + "</ul></details></section>";
 }
