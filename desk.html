@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Sales desk &middot; Edwards Bros</title>
+<title>Desk &middot; Edwards Bros</title>
 <link rel="manifest" href="desk.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sales desk"><meta name="theme-color" content="#14202b">
 <style>
 :root{--bg:#f5f6f8;--panel:#fff;--line:#d5dbe1;--ink:#14202b;--dim:#4f5d6a;--link:#0a5fbf;--good:#1b7f47;--warn:#8a5700;--bad:#b23225;--onink:#fff}
@@ -11,7 +11,8 @@
 .wrap{max-width:720px;margin:0 auto;padding:16px 16px 90px}.hidden{display:none!important}
 h1{font-size:24px;margin:0}h2{font-size:19px;margin:34px 0 4px}h3{font-size:16px;margin:0 0 4px;line-height:1.35}h4{font-size:14px;margin:16px 0 6px;color:var(--dim);font-weight:600}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
-.tabs{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}.tabs button{border:0;border-radius:0;padding:8px 14px}.tabs button[aria-selected=true]{background:var(--ink);color:var(--onink)}
+.tabs{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}.tabs button{border:0;border-radius:0;padding:8px 11px;white-space:nowrap}.tabs button[aria-selected=true]{background:var(--ink);color:var(--onink)}
+.one.due>details>summary{grid-template-columns:minmax(0,1fr) 62px;column-gap:6px}.one.due>details>summary::after{display:none}.due .cut,.due .cut b,.due .cut i{white-space:normal}.one.due{padding-left:12px}.due .d{text-align:right;font-size:14px;color:var(--dim);line-height:1.25}.due .d b{display:block;color:var(--ink);font-size:17px;font-variant-numeric:tabular-nums}.due.late .d b,.due.late .cut b,h2.late{color:var(--bad)}.due.soon .d b{color:var(--warn)}.due>button{min-width:58px}.addbox{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:12px 0 0}.addbox input{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink);min-width:0}
 h2.s{font-size:16px;margin:16px 0 6px}
 .list{background:var(--panel);border:1px solid var(--line);border-radius:12px}.list>*{border-top:1px solid var(--line)}.list>:first-child{border-top:0}
 .one{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 8px;padding:0 10px 0 14px}.one>details{min-width:0}.one>details[open]{grid-column:1/-1}.one>details[open]+button{display:none}
@@ -37,13 +38,13 @@ summary{cursor:pointer;color:var(--link);padding:10px 0}a{color:var(--link);over
 section{scroll-margin-top:60px}
 .login{max-width:360px;margin:60px auto;padding:22px;background:var(--panel);border:1px solid var(--line);border-radius:14px}.login label{display:block;font-size:14px;margin:12px 0 4px}.login input{width:100%;font:inherit;padding:11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}.login button{margin-top:16px}
 </style></head><body>
-<div id="login" class="login hidden"><h1>Sales desk</h1><p class="mut">Forgotten your password? Put in your email and tap the first button.</p>
+<div id="login" class="login hidden"><h1>Desk</h1><p class="mut">Forgotten your password? Put in your email and tap the first button.</p>
 <label for="em">Email</label><input id="em" type="email" autocomplete="username" value="peter@edwardsbros.co.uk"><button class="main" id="mailme">Email me a sign-in link</button><p id="lk" class="mut" role="status"></p>
 <div id="paste"><label for="ln">Paste the address here</label><input id="ln" type="text" inputmode="url" autocapitalize="off" autocomplete="off"><button id="uselink">Use this address</button></div>
 <label for="pw">Or your Bid Radar password</label><input id="pw" type="password" autocomplete="current-password">
 <button id="go">Sign in with password</button><p id="lm" class="mut" role="status"></p></div>
 <p id="wait" class="wrap mut">Opening your desk&hellip;</p>
-<main id="app" class="wrap hidden"><div class="top"><h1>Desk</h1><div class="tabs" role="tablist"><button role="tab" id="tab-sales" data-tab="sales">Sales</button><button role="tab" id="tab-research" data-tab="research">Research</button></div></div>
+<main id="app" class="wrap hidden"><div class="top"><h1>Desk</h1><div class="tabs" role="tablist"><button role="tab" id="tab-needs" data-tab="needs">Needs you</button><button role="tab" id="tab-todo" data-tab="todo">To do</button><button role="tab" id="tab-research" data-tab="research">Research</button></div></div>
 <p id="msg" class="notice hidden" role="status"></p><div id="page"><p class="mut">Loading&hellip;</p></div>
 <details id="settings" class="card line"><summary>Settings</summary><div class="row"><button class="small" id="setpw">Set password</button> <button class="small" id="push">Phone alerts</button> <button class="small" id="out">Sign out</button></div>
 <form id="pwbox" class="card hidden"><input type="text" id="pwu" autocomplete="username" readonly aria-label="Your sign-in email" style="width:100%;font:inherit;border:0;background:none;color:inherit;padding:0">
@@ -188,29 +189,73 @@ function research() {
         '<dl class="four">' + g.cells.map(cell).join("") + '</dl><p><a href="' + web(g.page) + '" target="_blank" rel="noopener">Open the listing</a></p></div></details>'; }).join("") + "</div>" : "") +
     '<div class="list" style="margin-top:12px">' + line("own", "Our own products", "", list("", b.own)) + line("read", "Which marketplaces were read", b.read.length + " read, " + b.unread.length + " not", list("Read", b.read) + list("Not read, and why", b.unread)) + "</div></section>";
 }
-var TAB = location.hash === "#research" ? "research" : "sales";
+// TO DO: every dated thing, nearest first. The dates are worked out on the server each morning; a tick or a line of his own is kept here
+var MON = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+function iso(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+function left(d) { return Math.round((new Date(d + "T12:00:00") - new Date(iso(new Date()) + "T12:00:00")) / 864e5); }
+function short(d) { return new Date(d + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + (d.slice(0, 4) === iso(new Date()).slice(0, 4) || left(d) < 300 ? "" : " " + d.slice(0, 4)); }
+function real(y, m, d) { var x = new Date(y, m, d, 12); return x.getMonth() === m && x.getDate() === d ? x : null; }
+// "MOT 14 March" -> what and when. A day and month with no year is the next one to come. No date found = nothing is saved
+function parse(t) {
+  t = t.trim(); var now = new Date(iso(new Date()) + "T12:00:00"), x, m, w;
+  if ((m = t.match(/\b(today|tomorrow)\b/i))) { x = new Date(now); if (/tom/i.test(m[1])) x.setDate(x.getDate() + 1); }
+  else if ((m = t.match(/\b(\d{1,2})\s*[\/.-]\s*(\d{1,2})(?:\s*[\/.-]\s*(\d{4}|\d{2}))?\b/)) && +m[2] >= 1 && +m[2] <= 12) w = [+m[1], +m[2] - 1, m[3]];
+  else if ((m = t.match(/\b(\d{1,2})(?:st|nd|rd|th)?(?:\s+of)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*(?:\s+(\d{4}))?\b/i))) w = [+m[1], MON.indexOf(m[2].toLowerCase()), m[3]];
+  else return null;
+  if (w) { var y = w[2] ? +w[2] + (w[2].length === 2 ? 2000 : 0) : now.getFullYear(); x = real(y, w[1], w[0]); if (!w[2] && (!x || x < now)) x = real(y + 1, w[1], w[0]); }
+  var what = (t.slice(0, m.index) + " " + t.slice(m.index + m[0].length)).replace(/\s+/g, " ").replace(/^[\s,:-]+|[\s,:-]+$/g, "").replace(/\s+(on|by|before|due)$/i, "").replace(/^(on|by)\s+/i, "");
+  return x && what ? { what: what, due: iso(x) } : null;
+}
+function due(r) {
+  var b = r.body, n = left(b.due), done = r.decision === "done", late = !done && (b.ch ? b.overdue : n < 0), own = r.id.indexOf("todo-own-") === 0;
+  var full = "<p>Due <b>" + day(b.due) + " " + b.due.slice(0, 4) + "</b>" + (done && r.decided_at ? ". Done " + when(r.decided_at.slice(0, 10)) : "") + "</p>" + (b.note ? "<p>" + esc(b.note) + "</p>" : "") + (b.unsure ? '<p class="notice">Date not proved: ' + esc(b.unsure) + ".</p>" : "") + (b.checked ? '<p class="mut">Checked: ' + esc(b.checked) + ".</p>" : "") + (b.source ? '<p><a href="' + web(b.source) + '" target="_blank" rel="noopener">Open the source</a></p>' : "") +
+    (own && can(r) ? '<div class="row">' + btn(r, "drop", "Remove this line", "small no") + "</div>" : "");
+  return '<div class="one two due' + (late ? " late" : n <= 14 && !done ? " soon" : "") + '"><details data-k="' + esc(r.id) + '"><summary><span class="cut"><b>' + esc(b.what) + "</b><i>" + esc([b.company, b.who].filter(function (x, i, a) { return x && a.indexOf(x) === i; }).join(", ") || "Yours") + (b.unsure ? ", date not proved" : "") + '</i></span><span class="d"><b>' + (done ? "" : n < 0 ? (late ? -n + "d late" : "passed") : n === 0 ? "today" : n + "d") + "</b>" + short(b.due) + '</span></summary><div class="in">' + full + "</div></details>" + (can(r) ? btn(r, done ? "open" : "done", done ? "Undo" : "Done") : "") + "</div>";
+}
+function folded(key, title, rows) { return rows.length ? '<div class="list" style="margin-top:12px"><details class="line" data-k="' + key + '" style="padding:0 14px"><summary>' + title + ": " + rows.length + '</summary><div class="list" style="margin:0 -14px;border-width:1px 0 0;border-radius:0">' + rows.map(due).join("") + "</div></details></div>" : ""; }
+function todo() {
+  var a = of("todo").filter(function (r) { return r.decision !== "drop" && r.body.due; }).sort(function (x, y) { return x.body.due < y.body.due ? -1 : x.body.due > y.body.due ? 1 : 0; });
+  var open = a.filter(function (r) { return r.decision !== "done"; }), late = open.filter(function (r) { return r.body.ch ? r.body.overdue : left(r.body.due) < 0; }), next = open.filter(function (r) { return late.indexOf(r) < 0; }), soon = next.filter(function (r) { return left(r.body.due) <= 60; }), far = next.filter(function (r) { return left(r.body.due) > 60; }), first = soon.slice(0, 8);
+  return (late.length ? '<section id="late"><h2 class="s late">Overdue: ' + late.length + '</h2><div class="list">' + late.map(due).join("") + "</div></section>" : "") +
+    '<section id="soon"><h2 class="s">Next 60 days: ' + soon.length + "</h2>" + (first.length ? '<div class="list">' + first.map(due).join("") + "</div>" : '<div class="list"><p class="none">Nothing is due in the next 60 days</p></div>') + folded("soon-more", "The rest of the 60 days", soon.slice(8)) +
+    (ROLE === "peter" ? '<form class="addbox" id="add"><input id="own" type="text" maxlength="160" aria-label="Add a line: what and when" placeholder="What and when, such as MOT 14 March" autocomplete="off"><button type="submit">Add</button></form>' : "") + "</section>" +
+    folded("far", "Later", far) + folded("done", "Done", a.filter(function (r) { return r.decision === "done"; }).reverse());
+}
+function crm(p) {
+  p = p || []; var row = function (x, i) { var n = left(x.date); return '<div class="one two due' + (n < 0 ? " late" : "") + '"><details data-k="crm-' + i + '"><summary><span class="cut"><b>' + esc(x.buyer) + "</b><i>" + esc(x.stage) + ", " + (n <= 0 && x.next.indexOf("your yes") === 0 ? "waits for " : "next: ") + esc(x.next) + '</i></span><span class="d">' + short(x.date) + '</span></summary><div class="in"><p>' + esc(NAMES[x.business] || "") + ". " + esc(x.stage.charAt(0).toUpperCase() + x.stage.slice(1)) + ".</p><p><b>Next:</b> " + esc(x.next) + ", " + day(x.date) + ".</p></div></details></div>"; };
+  return '<section id="crm"><h2 class="s">Buyers talking to us: ' + p.length + "</h2>" + (p.length ? '<div class="list">' + p.slice(0, 5).map(row).join("") + (p.length > 5 ? '<details class="line" data-k="crm-more" style="padding:0 14px"><summary>Show the other ' + (p.length - 5) + '</summary><div style="margin:0 -14px">' + p.slice(5).map(function (x, i) { return row(x, i + 5); }).join("") + "</div></details>" : "") + "</div>" : '<div class="list"><p class="none">Nobody yet. The first emails go on Tuesday 5 January.</p></div>') + "</section>";
+}
+function hashTab() { var h = location.hash.slice(1); return h === "research" || h === "todo" ? h : "needs"; }
+var TAB = hashTab();
 function draw() {
   var open = [].map.call($("page").querySelectorAll("details[open][data-k]"), function (d) { return d.dataset.k; });
-  ["sales", "research"].forEach(function (t) { $("tab-" + t).setAttribute("aria-selected", t === TAB); });
+  ["needs", "todo", "research"].forEach(function (t) { $("tab-" + t).setAttribute("aria-selected", t === TAB); });
   if (TAB === "research") $("page").innerHTML = research();
+  else if (TAB === "todo") $("page").innerHTML = todo();
   else {
     var all = (of("counts", "all")[0] || { body: {} }).body, b = of("batch", "all").sort(function (x, y) { return x.id < y.id ? 1 : -1; })[0];
     var o = ROWS.filter(is.offer).sort(byBiz), g = ROWS.filter(is.give).sort(byBiz), v = ROWS.filter(is.view).sort(function (x, y) { return x.body.date < y.body.date ? 1 : -1; });
     var more = [o.length ? fold("offers", "Offers", o.length, group(o.map(function (r) { return offer(r); }))) : "", g.length ? fold("gives", "What the emails offer", g.length, group(g.map(function (r) { return give(r); }))) : "", ROWS.some(is.fee) ? fold("fees", "Councils and charities: prices", ROWS.filter(is.fee).length, group(ROWS.filter(is.fee).sort(byBiz).map(function (r) { return fee(r); }))) : "", v.length ? fold("views", "Written pieces", v.length, group(v.map(function (r) { return view(r); }))) : ""]
       .concat(lists(), listings(), all.review ? [line("review", "Why nobody is answering", "", review(all.review))] : [], all.change ? [line("change", "One change for next week", "", "<p>" + esc(all.change) + "</p>")] : []).filter(Boolean);
-    $("page").innerHTML = nums(all.week) + needs() + '<section id="biz"><h2 class="s tri" style="padding:0 41px 0 14px"><span style="font-size:16px;color:var(--ink)">Each business</span><span>Sent</span><span>Replies</span><span>Calls</span></h2>' + group(ORDER.map(biz)) + "</section>" + release(b, of("email").filter(function (r) { return !hers(r); })) + '<section id="more"><h2 class="s">Everything else</h2>' + group(more) + "</section>";
+    $("page").innerHTML = nums(all.week) + needs() + crm(all.people) + '<section id="biz"><h2 class="s tri" style="padding:0 41px 0 14px"><span style="font-size:16px;color:var(--ink)">Each business</span><span>Sent</span><span>Replies</span><span>Calls</span></h2>' + group(ORDER.map(biz)) + "</section>" + release(b, of("email").filter(function (r) { return !hers(r); })) + '<section id="more"><h2 class="s">Everything else</h2>' + group(more) + "</section>";
   }
   [].forEach.call($("page").querySelectorAll("details[data-k]"), function (d) { if (open.indexOf(d.dataset.k) > -1) d.open = true; });
 }
-document.querySelector(".tabs").addEventListener("click", function (e) { var t = e.target.closest("[data-tab]"); if (!t) return; TAB = t.dataset.tab; history.replaceState(null, "", location.pathname + (TAB === "research" ? "#research" : "")); draw(); scrollTo(0, 0); });
+document.querySelector(".tabs").addEventListener("click", function (e) { var t = e.target.closest("[data-tab]"); if (!t) return; TAB = t.dataset.tab; history.replaceState(null, "", location.pathname + (TAB === "needs" ? "" : "#" + TAB)); draw(); scrollTo(0, 0); });
+addEventListener("hashchange", function () { TAB = hashTab(); draw(); });
+$("page").addEventListener("submit", function (e) {
+  e.preventDefault(); var p = parse($("own").value), b = e.target.querySelector("button"); if (!p) return say("Put what it is and a date, such as MOT 14 March."); b.disabled = true; say("");
+  var row = { id: "todo-own-" + p.due + "-" + Date.now().toString(36), kind: "todo", body: { what: p.what, company: "", due: p.due, who: "Peter", source: "", note: "", checked: "you added this", unsure: "", overdue: false } };
+  api("desk_items", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify(row) }).then(function () { ROWS.push(Object.assign({ business: "all", decision: null, decided_at: null }, row)); draw(); say("Added: " + p.what + ", " + day(p.due) + " " + p.due.slice(0, 4) + "."); }).catch(function (x) { b.disabled = false; say(x.message); });
+});
 $("page").addEventListener("click", function (e) {
-  var t = e.target.closest("button"); if (!t) return;
+  var t = e.target.closest("button"); if (!t || t.type === "submit" && t.form) return;
   if (t.dataset.f) { FILTER = t.dataset.f; return draw(); }
   if (t.dataset.copy != null) return navigator.clipboard.writeText(t.dataset.copy).then(function () { t.textContent = "Copied"; }, function () { say("Copying is blocked on this phone. Press and hold the text instead."); });
   if (t.dataset.own) { var n = ($("in-" + t.dataset.own).value || "").replace(/[£, ]/g, ""); if (!/^\d{2,5}$/.test(n)) return say("Put the price in whole pounds, such as 650."); t.dataset.id = t.dataset.own; t.dataset.d = "fee:" + n; }
   if (!t.dataset.id) return; t.disabled = true; say(""); var id = t.dataset.id, d = t.dataset.d;
   api("desk_items?id=eq." + encodeURIComponent(id), { method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ decision: d, decided_by: EMAIL, decided_at: new Date().toISOString() }) })
-    .then(function (r) { return r.json(); }).then(function (x) { if (!x.length) throw new Error("Not saved. This sign-in may not decide that."); ROWS.forEach(function (r) { if (r.id === id) r.decision = d; }); draw(); })
+    .then(function (r) { return r.json(); }).then(function (x) { if (!x.length) throw new Error("Not saved. This sign-in may not decide that."); ROWS.forEach(function (r) { if (r.id === id) { r.decision = d; r.decided_at = x[0].decided_at || new Date().toISOString(); } }); draw(); })
     .catch(function (er) { t.disabled = false; say(er.message); });
 });
 function post(path, body) { return fetch(SB + "/auth/v1/" + path, { method: "POST", headers: { "Content-Type": "application/json", apikey: ANON }, body: JSON.stringify(body) }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw new Error(r.status === 429 ? "Too many emails asked for. Wait an hour, or use the last one sent." : d.msg || d.error_description || "That did not work"); return d; }); }); }
