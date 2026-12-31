@@ -123,9 +123,9 @@ function fee(r, b1) {
 }
 function feeFor(r) { return ROWS.filter(function (x) { return x.id === r.id.replace(/^email-/, "fee-"); })[0]; }
 function view(r, b1) {
-  var b = r.body; return line(r.id, b.title, "written piece, " + (b.live ? "live" : b.problem ? "stopped" : r.decision === "yes" ? "goes up next" : status(r, "waiting for you")), '<div class="mut">' + esc(b.event) + ", " + day(b.date) + ' <a href="' + web(b.source) + '" target="_blank" rel="noopener">See the source</a></div><pre>' + esc(b.text) + "</pre>" +
-    (b.live ? '<p><a href="' + web(b.live) + '" target="_blank" rel="noopener">See it on the site</a></p>' : (b.problem ? '<p class="notice">' + esc(b.problem) + "</p>" : "") + '<div class="mut">Yes puts it on the ' + esc(b.site) + " site, at midday or 5pm on a weekday.</div>" + yesNo(r, ["Yes, publish", "Yes. It goes up next"], ["No", "Dropped"])) +
-    (r.decision === "yes" || b.live ? '<div class="row"><button class="small" data-copy="' + esc(b.text + (b.live ? "\n\n" + b.live : "")) + '">Copy for LinkedIn</button></div>' : ""), b1);
+  var b = r.body; return line(r.id, b.title, "written piece, " + (b.live ? "live" : b.held ? "on hold: " + b.held : b.problem ? "stopped" : r.decision === "yes" ? "goes up next" : status(r, "waiting for you")), '<div class="mut">' + esc(b.event) + ", " + day(b.date) + ' <a href="' + web(b.source) + '" target="_blank" rel="noopener">See the source</a></div><pre>' + esc(b.text) + "</pre>" +
+    (b.live ? '<p><a href="' + web(b.live) + '" target="_blank" rel="noopener">See it on the site</a></p>' : (b.problem ? '<p class="notice">' + esc(b.problem) + "</p>" : "") + (b.held ? "" : '<div class="mut">Yes puts it on the '  + esc(b.site) + " site, at midday or 5pm on a weekday.</div>" + yesNo(r, ["Yes, publish", "Yes. It goes up next"], ["No", "Dropped"]))) +
+    ((r.decision === "yes" || b.live) && !b.held ? '<div class="row"><button class="small" data-copy="' + esc(b.text + (b.live ? "\n\n" + b.live : "")) + '">Copy for LinkedIn</button></div>' : ""), b1);
 }
 var is = { offer: function (r) { return r.kind === "reply" && r.body.offer; }, give: function (r) { return r.kind === "reply" && r.body.give; }, view: function (r) { return r.kind === "reply" && r.body.view; }, fee: function (r) { return r.kind === "reply" && r.body.fee && !r.body.test; }, said: function (r) { return r.kind === "reply" && !r.body.fee && !r.body.offer && !r.body.give && !r.body.view; } };
 var SHORT = { glebe: "Glebe", ai: "AI set-up", passcyber: "PassCyber", insight: "Insight", charity: "Charities", contracts: "Contracts" };
@@ -133,7 +133,7 @@ function byBiz(a, b) { var k = ORDER.concat(["contracts"]); return k.indexOf(a.b
 function needs() {
   var w = ROWS.filter(function (r) { return can(r) && !r.decision; }), b1 = function (r, t) { return btn(r, "yes", t); };
   var rows = [].concat(w.filter(function (r) { return is.said(r) && !r.body.test; }).map(function (r) { return reply(r, b1(r, "Yes")); }), w.filter(is.give).sort(byBiz).map(function (r) { return give(r, b1(r, "Approve")); }), w.filter(is.fee).sort(byBiz).map(function (r) { return fee(r, r.body.suggest ? b1(r, "Yes " + gbp(r.body.suggest)) : ""); }),
-    w.filter(function (r) { return is.offer(r) && !r.body.held; }).sort(byBiz).map(function (r) { return offer(r, b1(r, "Approve")); }), w.filter(function (r) { return is.view(r) && !r.body.live; }).map(function (r) { return view(r, b1(r, "Publish")); }));
+    w.filter(function (r) { return is.offer(r) && !r.body.held; }).sort(byBiz).map(function (r) { return offer(r, b1(r, "Approve")); }), w.filter(function (r) { return is.view(r) && !r.body.live && !r.body.held; }).map(function (r) { return view(r, b1(r, "Publish")); }));
   var more = rows.slice(5), h = rows.slice(0, 5); if (more.length) h.push('<details class="line" data-k="needs-more" style="padding:0 14px"><summary>Show the other ' + more.length + '</summary><div style="margin:0 -14px">' + more.join("") + "</div></details>");
   return '<section id="needs"><h2 class="s">Needs you: ' + rows.length + "</h2>" + (rows.length ? group(h) : '<div class="list"><p class="none">Nothing is waiting for you</p></div>') + "</section>";
 }
