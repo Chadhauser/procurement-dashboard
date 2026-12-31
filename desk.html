@@ -92,7 +92,7 @@ function line(k, who, what, full, button) { return '<div class="one"><details da
 function group(rows) { return rows.length ? '<div class="list">' + rows.join("") + "</div>" : '<div class="list"><p class="none">Nothing this week</p></div>'; }
 function mail(r) {
   var b = r.body, off = r.decision === "drop", f = feeFor(r);
-  return line(r.id, b.buyer, (NAMES[r.business] || "") + ", " + (off ? "dropped" : b.sample ? "sample, not sent" : b.status || "ready"), '<div class="mut">To ' + esc(b.to) + (b.person ? " (" + esc(b.person) + ")" : "") + "<br>From " + esc(b.from) + "<br>Subject: <b>" + esc(b.subject) + "</b></div><pre>" + esc(b.text) + '</pre><div class="mut">Why them: ' + esc(b.why) + ' <a href="' + web(b.source) + '" target="_blank" rel="noopener">What they published</a></div>' + (f ? feeText(f) : "") +
+  return line(r.id, b.buyer, (NAMES[r.business] || "") + ", " + (off ? "dropped" : b.wait ? "on hold" : b.sample ? "sample, not sent" : b.status || "ready"), '<div class="mut">To ' + esc(b.to) + (b.person ? " (" + esc(b.person) + ")" : "") + (b.wait ? "<br>On hold until: " + esc(b.wait) : "") + "<br>From " + esc(b.from) + "<br>Subject: <b>" + esc(b.subject) + "</b></div><pre>" + esc(b.text) + '</pre><div class="mut">Why them: ' + esc(b.why) + ' <a href="' + web(b.source) + '" target="_blank" rel="noopener">What they published</a></div>' + (f ? feeText(f) : "") +
     (can(r) ? '<div class="row">' + (off ? btn(r, "keep", "Put it back") : btn(r, "drop", "Drop this one", "small no")) + "</div>" : ""));
 }
 function status(r, wait) { return r.decision === "yes" ? "approved" : r.decision === "no" ? "turned down" : wait; }
@@ -169,10 +169,10 @@ function listings() {
 }
 function release(b, mails) {
   if (!b) return '<section id="batch"><h2 class="s">Tuesday</h2>' + group([]) + "</section>";
-  var keep = mails.filter(function (r) { return r.decision !== "drop"; }).length, p = b.body.practice, hit = b.decision === "release";
+  var keep = mails.filter(function (r) { return r.decision !== "drop" && !r.body.wait; }).length, late = mails.filter(function (r) { return r.body.wait; }).length, p = b.body.practice, hit = b.decision === "release";
   var wait = (b.body.waiting || []).filter(function (n) { return [is.offer, is.give].some(function (f) { return ROWS.some(function (r) { return f(r) && r.body.buyer === n && !r.body.held; }) && !ROWS.some(function (r) { return f(r) && r.body.buyer === n && r.decision === "yes"; }); }); });
-  mails.forEach(function (r) { var f = feeFor(r); if (r.business === "charity" && r.decision !== "drop" && f && !priced(f)) wait.push("a price for " + r.body.buyer); });   // the email offers this year's fee, so the fee has to exist
-  return '<section id="batch"><h2 class="s">' + day(b.body.date) + '</h2><div class="list">' + line("batch", keep + " email" + (keep === 1 ? "" : "s"), p ? "samples" : wait.length ? "waiting for your approvals above" : "ready", (wait.length ? '<p class="mut">First approve what is waiting for ' + esc(wait.join(", ")) + ".</p>" : "") + group(mails.sort(byBiz).map(mail)),
+  mails.forEach(function (r) { var f = feeFor(r); if (r.business === "charity" && r.decision !== "drop" && !r.body.wait && f && !priced(f)) wait.push("a price for " + r.body.buyer); });   // the email offers this year's fee, so the fee has to exist
+  return '<section id="batch"><h2 class="s">' + day(b.body.date) + '</h2><div class="list">' + line("batch", keep + " email" + (keep === 1 ? "" : "s"), (p ? "samples" : wait.length ? "waiting for your approvals above" : "ready") + (late ? ", " + late + " on hold" : ""), (wait.length ? '<p class="mut">First approve what is waiting for ' + esc(wait.join(", ")) + ".</p>" : "") + group(mails.sort(byBiz).map(mail)),
     can(b) ? '<button class="small on" data-id="' + esc(b.id) + '" data-d="release"' + (hit || !keep || (wait.length && !p) ? " disabled" : "") + ">" + (hit ? (p ? "Pressed" : "Released") : p ? "Release (practice)" : "Release all") + "</button>" : "") + "</div></section>";
 }
 function cell(x) {
