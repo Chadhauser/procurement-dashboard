@@ -10,19 +10,28 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
 .wrap{max-width:720px;margin:0 auto;padding:16px 16px 90px}.hidden{display:none!important}
 h1{font-size:24px;margin:0}h2{font-size:19px;margin:34px 0 4px}h3{font-size:16px;margin:0 0 4px;line-height:1.35}h4{font-size:14px;margin:16px 0 6px;color:var(--dim);font-weight:600}
-.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.tabs{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}.tabs button{border:0;border-radius:0;padding:8px 14px}.tabs button[aria-selected=true]{background:var(--ink);color:var(--onink)}
+h2.s{font-size:16px;margin:16px 0 6px}
+.list{background:var(--panel);border:1px solid var(--line);border-radius:12px}.list>*{border-top:1px solid var(--line)}.list>:first-child{border-top:0}
+.one{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 8px;padding:0 10px 0 14px}.one>details{min-width:0}.one>details[open]{grid-column:1/-1}.one>details[open]+button{display:none}
+.one summary,.line summary{list-style:none;color:var(--ink);padding:11px 0;min-height:44px;overflow-wrap:anywhere}.one summary::-webkit-details-marker,.line summary::-webkit-details-marker{display:none}
+.one summary b{font-weight:600}.one summary i{font-style:normal;color:var(--dim);font-size:14px}.one .cut{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.one>details[open]>summary .cut{white-space:normal}
+.one summary::after,.line summary::after{content:"";float:right;width:7px;height:7px;margin:8px 4px 0 8px;border:solid var(--dim);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.one>details>summary{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}.one>details>summary::after{float:none;margin:0 6px 3px 10px}details[open]>summary::after{transform:rotate(225deg)}
+.one .in{padding:0 0 12px}.tri{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,52px);text-align:center;align-items:center}.tri>:first-child{text-align:left}.tri span{font-size:13px;color:var(--dim)}.tri b{font-variant-numeric:tabular-nums}
+.one>button{min-height:38px;margin:4px 0}.none{padding:11px 14px;margin:0;color:var(--dim);font-size:14px}#settings{margin-top:22px;padding:0 14px}.asks dt{font-size:13px;color:var(--dim)}.asks dd{margin:0 0 6px}
 button{font:inherit;cursor:pointer;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:9px 14px;min-height:44px}
 button.main{background:var(--ink);color:var(--onink);border-color:var(--ink);font-weight:600;width:100%;padding:13px}button.small{padding:6px 11px;font-size:14px}button.no{color:var(--bad)}button.on{background:var(--ink);color:var(--onink)}button:disabled{opacity:.55;cursor:default}
 :is(button,a,summary,input):focus-visible{outline:3px solid var(--link);outline-offset:2px}
 .nums{display:grid;grid-template-columns:repeat(4,1fr);background:var(--panel);border:1px solid var(--line);border-radius:12px;text-align:center}
-.nums div{padding:11px 4px}.nums b{display:block;font-size:23px;line-height:1.15;font-variant-numeric:tabular-nums}.nums span{font-size:13px;color:var(--dim)}
+.nums div{padding:8px 4px}.nums b{display:block;font-size:23px;line-height:1.15;font-variant-numeric:tabular-nums}.nums span{font-size:13px;color:var(--dim)}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin:0 0 10px}.card.off{opacity:.5}
 .mut{color:var(--dim);font-size:14px}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:10px 0;padding:12px;border-radius:9px;background:var(--bg)}
 summary{cursor:pointer;color:var(--link);padding:10px 0}a{color:var(--link);overflow-wrap:anywhere}ul{padding-left:20px}li{margin-bottom:8px}
 .t{display:inline-block;font-size:12px;font-weight:600;border:1px solid currentColor;border-radius:5px;padding:0 6px;margin:0 6px 4px 0}.t.g{color:var(--good)}.t.w{color:var(--warn)}.t.b{color:var(--bad)}
 .notice{border:1px solid var(--warn);background:var(--panel);padding:10px 13px;border-radius:9px;margin:12px 0}
-nav{position:sticky;top:0;background:var(--bg);display:flex;gap:6px;overflow-x:auto;padding:10px 0;z-index:2}nav a{white-space:nowrap;text-decoration:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:99px;padding:9px 13px;font-size:14px}
 .four{margin:12px 0 0}.four>div{border-top:1px solid var(--line);padding:9px 0}.four dt{font-size:14px;color:var(--dim)}.four dd{margin:2px 0 0;overflow-wrap:anywhere}.four q{display:block;font-size:14px;color:var(--dim);margin-top:3px}.on{font-size:15px}#ideas h4{margin:18px 0 2px}
 #ideas .four b{font-size:16px}#ideas details details{border-top:1px solid var(--line);padding:8px 0}
 section{scroll-margin-top:60px}
@@ -34,11 +43,13 @@ section{scroll-margin-top:60px}
 <label for="pw">Or your Bid Radar password</label><input id="pw" type="password" autocomplete="current-password">
 <button id="go">Sign in with password</button><p id="lm" class="mut" role="status"></p></div>
 <p id="wait" class="wrap mut">Opening your desk&hellip;</p>
-<main id="app" class="wrap hidden"><div class="top"><h1>Sales desk</h1><span><button class="small" id="setpw">Set password</button> <button class="small" id="push">Phone alerts</button> <button class="small" id="out">Sign out</button></span></div>
+<main id="app" class="wrap hidden"><div class="top"><h1>Desk</h1><div class="tabs" role="tablist"><button role="tab" id="tab-sales" data-tab="sales">Sales</button><button role="tab" id="tab-research" data-tab="research">Research</button></div></div>
+<p id="msg" class="notice hidden" role="status"></p><div id="page"><p class="mut">Loading&hellip;</p></div>
+<details id="settings" class="card line"><summary>Settings</summary><div class="row"><button class="small" id="setpw">Set password</button> <button class="small" id="push">Phone alerts</button> <button class="small" id="out">Sign out</button></div>
 <form id="pwbox" class="card hidden"><input type="text" id="pwu" autocomplete="username" readonly aria-label="Your sign-in email" style="width:100%;font:inherit;border:0;background:none;color:inherit;padding:0">
 <label for="np" class="mut">Choose a password, 10 characters or more</label><input id="np" type="password" autocomplete="new-password" style="width:100%;font:inherit;padding:11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)">
 <div class="row"><button class="main" id="savepw" type="submit">Save password</button></div><p id="pm" class="mut" role="status"></p></form>
-<p id="msg" class="notice hidden" role="status"></p><div id="page"><p class="mut">Loading&hellip;</p></div></main>
+</details></main>
 <script>
 var SB = "https://xeadalusejspxhqesisv.supabase.co", ANON = "sb_publishable_J77Yt-cHJ5M9plyww-UFdg_8IBds-MI"; // publishable key, the same one Bid Radar uses; the database decides who may see or press anything
 var ACCESS = null, EMAIL = null, ROLE = null, ROWS = [], SW = null, FILTER = "ready";
@@ -73,90 +84,111 @@ function hers(r) { return r.business === "contracts" || r.business === "hedgerow
 function can(r) { return ROLE === (hers(r) ? "tammy" : "peter"); }   // the database enforces this as well
 function of(k, b) { return ROWS.filter(function (r) { return r.kind === k && (!b || r.business === b); }); }
 var NONE = '<p class="mut">Nothing this week.</p>';
-function nums(c) { c = c || {}; return '<div class="nums">' + [["sent", "Sent"], ["replies", "Replies"], ["calls", "Calls"], ["paid", "Paid first jobs"]].map(function (x) { return "<div><b>" + (c[x[0]] || 0) + "</b><span>" + x[1] + "</span></div>"; }).join("") + "</div>"; }
+function nums(c) { c = c || {}; return '<div class="nums">' + [["sent", "Sent"], ["replies", "Replies"], ["calls", "Calls"], ["paid", "Paid jobs"]].map(function (x) { return "<div><b>" + (c[x[0]] || 0) + "</b><span>" + x[1] + "</span></div>"; }).join("") + "</div>"; }
 function btn(r, d, label, cls) { return '<button class="' + (cls || "small") + '" data-id="' + esc(r.id) + '" data-d="' + d + '">' + label + "</button>"; }
+function yesNo(r, yes, no) { var x = r.decision; return can(r) ? '<div class="row">' + btn(r, "yes", x === "yes" ? yes[1] : yes[0], x === "yes" ? "on" : "") + btn(r, "no", x === "no" ? no[1] : no[0], x === "no" ? "on" : "no") + "</div>" : ""; }
+// one line: who, what, status. The full text opens on a tap; a button, if there is one, sits beside it
+function line(k, who, what, full, button) { return '<div class="one"><details data-k="' + esc(k) + '"><summary><span class="cut"><b>' + esc(who) + "</b>" + (what ? " <i>" + esc(what) + "</i>" : "") + '</span></summary><div class="in">' + full + "</div></details>" + (button || "") + "</div>"; }
+function group(rows) { return rows.length ? '<div class="list">' + rows.join("") + "</div>" : '<div class="list"><p class="none">Nothing this week</p></div>'; }
 function mail(r) {
   var b = r.body, off = r.decision === "drop";
-  return '<div class="card' + (off ? " off" : "") + '"><h3>' + esc(b.buyer) + "</h3>" + (b.sample ? '<span class="t w">Sample, not sent</span>' : "") + '<div class="mut">' + esc(b.why) + '</div><details><summary>Read the email</summary><div class="mut">To ' + esc(b.to) + (b.person ? " (" + esc(b.person) + ")" : "") + "<br>From " + esc(b.from) + "<br>Subject: <b>" + esc(b.subject) + "</b></div><pre>" + esc(b.text) + '</pre><a href="' + web(b.source) + '" target="_blank" rel="noopener">What they published</a></details>' +
-    (can(r) ? '<div class="row">' + (off ? btn(r, "keep", "Put it back") : btn(r, "drop", "Drop this one", "small no")) + "</div>" : "") + "</div>";
+  return line(r.id, b.buyer, (NAMES[r.business] || "") + ", " + (off ? "dropped" : b.sample ? "sample, not sent" : b.status || "ready"), '<div class="mut">To ' + esc(b.to) + (b.person ? " (" + esc(b.person) + ")" : "") + "<br>From " + esc(b.from) + "<br>Subject: <b>" + esc(b.subject) + "</b></div><pre>" + esc(b.text) + '</pre><div class="mut">Why them: ' + esc(b.why) + ' <a href="' + web(b.source) + '" target="_blank" rel="noopener">What they published</a></div>' +
+    (can(r) ? '<div class="row">' + (off ? btn(r, "keep", "Put it back") : btn(r, "drop", "Drop this one", "small no")) + "</div>" : ""));
 }
-function reply(r) {
-  var b = r.body, x = r.decision;
-  return '<div class="card"><h3>' + esc(b.buyer) + "</h3>" + (b.test ? '<span class="t w">Test, not a real reply</span>' : "") + '<div class="mut">They wrote:</div><pre>' + esc(b.said) + '</pre><div class="mut">Our answer:</div><pre>' + esc(b.draft) + "</pre>" +
-    (can(r) ? '<div class="row">' + btn(r, "yes", "Yes", x === "yes" ? "on" : "") + btn(r, "no", "No", x === "no" ? "on" : "no") + "</div>" : "") + "</div>";
+function status(r, wait) { return r.decision === "yes" ? "approved" : r.decision === "no" ? "turned down" : wait; }
+function reply(r, b1) {
+  var b = r.body; return line(r.id, b.buyer, (b.test ? "test, not a real reply" : "replied, " + status(r, "answer waiting")), '<div class="mut">They wrote:</div><pre>' + esc(b.said) + '</pre><div class="mut">Our answer:</div><pre>' + esc(b.draft) + "</pre>" + yesNo(r, ["Yes", "Yes"], ["No", "No"]), b1);
 }
-function call(r) { var b = r.body; return '<div class="card"><h3>' + esc(b.buyer) + "</h3>" + (b.test ? '<span class="t w">Test, not a real call</span>' : "") + '<div class="mut">For ' + esc(b.for) + "</div><details><summary>Call brief</summary><pre>" + esc(b.brief) + "</pre></details></div>"; }
-function yesNo(r, yes, no) { var x = r.decision; return can(r) ? '<div class="row">' + btn(r, "yes", x === "yes" ? yes[1] : yes[0], x === "yes" ? "on" : "") + btn(r, "no", x === "no" ? no[1] : no[0], x === "no" ? "on" : "no") + "</div>" : ""; }
-function offers() {
-  var o = ROWS.filter(function (r) { return r.kind === "reply" && r.body.offer; }).sort(function (a, b) { var k = ORDER.concat(["contracts"]); return k.indexOf(a.business) - k.indexOf(b.business); });
-  if (!o.length) return "";
-  return '<section id="offers"><h2>The offers</h2><p class="mut">The last line of each one ends every first email for that business. Nothing goes out for a business until its offer is approved. Prices are blank: they are yours to give.</p>' + o.map(function (r) {
-    var b = r.body; return '<div class="card' + (r.decision === "no" ? " off" : "") + '"><h3>' + esc(b.buyer) + "</h3>" + (r.business === "contracts" ? '<span class="t w">Tammy approves this one</span>' : b.held ? '<span class="t w">On hold: ' + esc(b.held) + "</span>" : "") + "<p>" + esc(b.result) + "</p><p><b>How fast:</b> " + esc(b.speed) + "</p><b>What's included</b><ul>" + b.included.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") +
-      "</ul><p><b>What they do:</b> " + esc(b.you_do) + "</p><p><b>Our guarantee:</b> " + esc(b.guarantee) + "</p><p><b>Price:</b> blank, for you</p><b>Last line of the email</b><pre>" + esc(b.line) + "</pre>" + yesNo(r, ["Approve", "Approved"], ["No, write another", "Another one is coming"]) + "</div>"; }).join("") + "</section>";
+function call(r) { var b = r.body; return line(r.id, b.buyer, b.test ? "test, not a real call" : "call for " + b.for, "<pre>" + esc(b.brief) + "</pre>"); }
+function offer(r, b1) {
+  var b = r.body; return line(r.id, b1 ? SHORT[r.business] : b.buyer, b1 ? "our offer" : "offer, " + (r.business === "contracts" ? "Tammy approves this one" : b.held ? "on hold: " + b.held : status(r, "waiting for you")), "<p>" + esc(b.result) + "</p><p><b>How fast:</b> " + esc(b.speed) + "</p><b>What's included</b><ul>" + b.included.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") +
+    "</ul><p><b>What they do:</b> " + esc(b.you_do) + "</p><p><b>Our guarantee, used in the reply:</b> " + esc(b.guarantee) + "</p><p><b>Price:</b> blank, for you</p>" + yesNo(r, ["Approve", "Approved"], ["No, write another", "Another one is coming"]), b1);
 }
-function views() {
-  var v = ROWS.filter(function (r) { return r.kind === "reply" && r.body.view; }).sort(function (a, b) { return a.body.date < b.body.date ? 1 : -1; });
-  return '<section id="views"><h2>Your point of view</h2>' + (v.length ? v.map(function (r) {
-    var b = r.body; return '<div class="card' + (r.decision === "no" ? " off" : "") + '"><h3>' + esc(b.title) + '</h3><div class="mut">' + esc(b.event) + ", " + day(b.date) + ' <a href="' + web(b.source) + '" target="_blank" rel="noopener">See the source</a></div><pre>' + esc(b.text) + "</pre>" +
-      (b.live ? '<p><span class="t g">Live</span><a href="' + web(b.live) + '" target="_blank" rel="noopener">See it on the site</a></p>' : (b.problem ? '<p class="notice">' + esc(b.problem) + "</p>" : "") + '<div class="mut">Yes puts it on the ' + esc(b.site) + " site, at midday or 5pm on a weekday.</div>" + yesNo(r, ["Yes, publish", "Yes. It goes up next"], ["No", "Dropped"])) +
-      (r.decision === "yes" || b.live ? '<div class="row"><button class="small" data-copy="' + esc(b.text + (b.live ? "\n\n" + b.live : "")) + '">Copy for LinkedIn</button></div>' : "") + "</div>"; }).join("") : '<p class="mut">Nothing has happened worth a piece. One is written only when something does.</p>') + "</section>";
+function give(r, b1) {
+  var b = r.body; return line(r.id, b1 ? SHORT[r.business] : b.buyer, b1 ? (r.business === "charity" ? "fee page" : r.business === "ai" ? "one-page list" : "one-page plan") + (b.needs ? ", no price" : "") : "what the email offers, " + status(r, "waiting for you"), "<p><b>" + esc(b.name) + "</b></p>" + (b.needs ? '<p class="notice">It needs ' + esc(b.needs) + ".</p>" : "") + "<pre>" + esc(b.text) + "</pre>" + yesNo(r, ["Approve", "Approved"], ["No, write another", "Another one is coming"]), b1);
+}
+function view(r, b1) {
+  var b = r.body; return line(r.id, b.title, "written piece, " + (b.live ? "live" : b.problem ? "stopped" : r.decision === "yes" ? "goes up next" : status(r, "waiting for you")), '<div class="mut">' + esc(b.event) + ", " + day(b.date) + ' <a href="' + web(b.source) + '" target="_blank" rel="noopener">See the source</a></div><pre>' + esc(b.text) + "</pre>" +
+    (b.live ? '<p><a href="' + web(b.live) + '" target="_blank" rel="noopener">See it on the site</a></p>' : (b.problem ? '<p class="notice">' + esc(b.problem) + "</p>" : "") + '<div class="mut">Yes puts it on the ' + esc(b.site) + " site, at midday or 5pm on a weekday.</div>" + yesNo(r, ["Yes, publish", "Yes. It goes up next"], ["No", "Dropped"])) +
+    (r.decision === "yes" || b.live ? '<div class="row"><button class="small" data-copy="' + esc(b.text + (b.live ? "\n\n" + b.live : "")) + '">Copy for LinkedIn</button></div>' : ""), b1);
+}
+var is = { offer: function (r) { return r.kind === "reply" && r.body.offer; }, give: function (r) { return r.kind === "reply" && r.body.give; }, view: function (r) { return r.kind === "reply" && r.body.view; }, said: function (r) { return r.kind === "reply" && !r.body.offer && !r.body.give && !r.body.view; } };
+var SHORT = { glebe: "Glebe", ai: "AI set-up", passcyber: "PassCyber", insight: "Insight", charity: "Charities", contracts: "Contracts" };
+function byBiz(a, b) { var k = ORDER.concat(["contracts"]); return k.indexOf(a.business) - k.indexOf(b.business); }
+function needs() {
+  var w = ROWS.filter(function (r) { return can(r) && !r.decision; }), b1 = function (r, t) { return btn(r, "yes", t); };
+  var rows = [].concat(w.filter(function (r) { return is.said(r) && !r.body.test; }).map(function (r) { return reply(r, b1(r, "Yes")); }), w.filter(is.give).sort(byBiz).map(function (r) { return give(r, b1(r, "Approve")); }),
+    w.filter(function (r) { return is.offer(r) && !r.body.held; }).sort(byBiz).map(function (r) { return offer(r, b1(r, "Approve")); }), w.filter(function (r) { return is.view(r) && !r.body.live; }).map(function (r) { return view(r, b1(r, "Publish")); }));
+  var more = rows.slice(5), h = rows.slice(0, 5); if (more.length) h.push('<details class="line" data-k="needs-more" style="padding:0 14px"><summary>Show the other ' + more.length + '</summary><div style="margin:0 -14px">' + more.join("") + "</div></details>");
+  return '<section id="needs"><h2 class="s">Needs you: ' + rows.length + "</h2>" + (rows.length ? group(h) : '<div class="list"><p class="none">Nothing is waiting for you</p></div>') + "</section>";
 }
 function when(d) { return new Date(d + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); }
+function fold(k, title, n, full) { return line(k, title, String(n), full); }
 function lists() {
-  var R = ROWS.filter(function (r) { return r.id === "list-roles"; })[0], W = ROWS.filter(function (r) { return r.id === "list-words"; })[0], h = "";
-  if (R) h += '<section id="roles"><h2>New in post</h2><p class="mut">People who have just started, or a post being filled. A buyer with one of these is written to first. Nobody is named in the email.</p>' + [["clerk", "Council clerks and finance officers"], ["trustee", "Charity trustees"], ["director", "Company directors"]].map(function (k) {
-    var x = R.body.rows.filter(function (r) { return r.kind === k[0]; }); return '<div class="card"><details><summary>' + k[1] + ": " + x.length + "</summary><ul>" + x.slice(0, 40).map(function (r) { return "<li><b>" + esc(r.buyer) + "</b><br>" + esc(r.happened === "advert" ? "Advert for a " + r.role + ", closes " : r.happened === "leaving" ? r.role + " leaving, " : "New " + r.role + ", ") + when(r.date) + ' <a href="' + web(r.source) + '" target="_blank" rel="noopener">Source</a></li>'; }).join("") + "</ul>" + (x.length > 40 ? '<p class="mut">The 40 to look at first. ' + (x.length - 40) + " more are kept.</p>" : "") + "</details></div>"; }).join("") + "</section>";
-  if (W) h += '<section id="words"><h2>Words buyers use</h2><p class="mut">Copied from their own papers. The writer and the researcher both read this list.</p>' + ORDER.concat(["contracts"]).map(function (b) {
-    var x = W.body.rows.filter(function (r) { return r.business === b; }); return x.length ? '<div class="card"><details><summary>' + NAMES[b] + ": " + x.length + "</summary><ul>" + x.map(function (r) { return "<li>&ldquo;" + esc(r.phrase) + "&rdquo;<br><span class=\"mut\">" + esc(r.who) + ", " + esc(r.kind) + (r.url ? ' <a href="' + web(r.url) + '" target="_blank" rel="noopener">Source</a>' : "") + "</span></li>"; }).join("") + "</ul></details></div>" : ""; }).join("") + "</section>";
+  var R = ROWS.filter(function (r) { return r.id === "list-roles"; })[0], W = ROWS.filter(function (r) { return r.id === "list-words"; })[0], h = [];
+  if (R) h.push(fold("roles", "New in post", R.body.rows.length, '<p class="mut">People who have just started, or a post being filled. A buyer with one of these is written to first. Nobody is named in the email.</p>' + [["clerk", "Council clerks and finance officers"], ["trustee", "Charity trustees"], ["director", "Company directors"]].map(function (k) {
+    var x = R.body.rows.filter(function (r) { return r.kind === k[0]; }); return '<details class="line" data-k="roles-' + k[0] + '"><summary>' + k[1] + ": " + x.length + "</summary><ul>" + x.slice(0, 40).map(function (r) { return "<li><b>" + esc(r.buyer) + "</b><br>" + esc(r.happened === "advert" ? "Advert for a " + r.role + ", closes " : r.happened === "leaving" ? r.role + " leaving, " : "New " + r.role + ", ") + when(r.date) + ' <a href="' + web(r.source) + '" target="_blank" rel="noopener">Source</a></li>'; }).join("") + "</ul>" + (x.length > 40 ? '<p class="mut">The 40 to look at first. ' + (x.length - 40) + " more are kept.</p>" : "") + "</details>"; }).join("")));
+  if (W) h.push(fold("words", "Words buyers use", W.body.rows.length, '<p class="mut">Copied from their own papers. The writer reads this list.</p>' + ORDER.concat(["contracts"]).map(function (b) {
+    var x = W.body.rows.filter(function (r) { return r.business === b; }); return x.length ? '<details class="line" data-k="words-' + b + '"><summary>' + NAMES[b] + ": " + x.length + "</summary><ul>" + x.map(function (r) { return "<li>&ldquo;" + esc(r.phrase) + "&rdquo;<br><span class=\"mut\">" + esc(r.who) + ", " + esc(r.kind) + (r.url ? ' <a href="' + web(r.url) + '" target="_blank" rel="noopener">Source</a>' : "") + "</span></li>"; }).join("") + "</ul></details>" : ""; }).join("")));
   return h;
 }
-function review(c) { return c ? '<h2>Why nobody is answering</h2><div class="card"><div class="mut">' + c.sent + " emails since the last real reply. " + esc(c.facts) + "</div><p><b>Tone:</b> " + esc(c.tone) + "</p><p><b>Proof:</b> " + esc(c.proof) + "</p><p><b>What we ask for:</b> " + esc(c.ask) + "</p><p><b>Change first:</b> " + esc(c.first) + "</p></div>" : ""; }
+function review(c) { return c ? '<div><div class="mut">' + c.sent + " emails since the last real reply. " + esc(c.facts) + "</div><p><b>Tone:</b> " + esc(c.tone) + "</p><p><b>Proof:</b> " + esc(c.proof) + "</p><p><b>What we ask for:</b> " + esc(c.ask) + "</p><p><b>Change first:</b> " + esc(c.first) + "</p></div>" : ""; }
 function heldFor(b) {
   var t = of("batch", "all").sort(function (x, y) { return x.id < y.id ? 1 : -1; })[0], h = ((t && t.body.held) || []).filter(function (x) { return x.business === b; });
-  return h.length ? '<details class="card"><summary>Held: ' + h.length + ", no named person's address found</summary><ul>" + h.map(function (x) { return "<li><b>" + esc(x.buyer) + '</b><br><span class="mut">Only found: ' + esc(x.to) + "</span></li>"; }).join("") + "</ul></details>" : "";
+  return h.length ? '<details class="line" data-k="held-' + b + '"><summary>Held: ' + h.length + "</summary><ul>" + h.map(function (x) { return "<li><b>" + esc(x.buyer) + '</b><br><span class="mut">' + (x.why ? esc(String(x.why).replace(/^held: /, "")) + ". " : "") + "Found: " + esc(x.to) + "</span></li>"; }).join("") + "</ul></details>" : "";
 }
-function section(b) {
-  var e = of("email", b), r = of("reply", b).filter(function (x) { return !x.body.view && !x.body.offer; }), c = of("call", b), l = of("list", b)[0], n = (of("counts", b)[0] || { body: {} }).body;
-  var first = l ? '<div class="card"><div class="mut">' + esc(l.body.note) + "</div><details><summary>" + l.body.rows.length + (l.body.rows.length === 1 ? " firm" : " firms") + " on the list</summary><ul>" + l.body.rows.map(function (x) { return "<li><b>" + esc(x.buyer) + '</b><br><span class="mut">' + esc(x.why) + "</span></li>"; }).join("") + "</ul></details></div>" : e.length ? e.map(mail).join("") : NONE;
-  return '<section id="' + b + '"><h2>' + NAMES[b] + "</h2><h4>This Tuesday's emails</h4>" + first + heldFor(b) + "<h4>Replies</h4>" + (r.length ? r.map(reply).join("") : NONE) + "<h4>Calls</h4>" + (c.length ? c.map(call).join("") : NONE) + "<h4>This week</h4>" + nums(n.week) + "</section>";
+function biz(b) {
+  var n = ((of("counts", b)[0] || { body: {} }).body.week) || {}, r = of("reply", b).filter(is.said), c = of("call", b), l = of("list", b)[0];
+  var full = "<h4>Replies</h4>" + group(r.map(function (x) { return reply(x); })) + "<h4>Calls</h4>" + group(c.map(call)) + heldFor(b) + (l ? '<details class="line" data-k="firms-' + b + '"><summary>' + l.body.rows.length + (l.body.rows.length === 1 ? " firm" : " firms") + ' on the list</summary><p class="mut">' + esc(l.body.note) + "</p><ul>" + l.body.rows.map(function (x) { return "<li><b>" + esc(x.buyer) + '</b><br><span class="mut">' + esc(x.why) + "</span></li>"; }).join("") + "</ul></details>" : "");
+  return '<div class="one" id="' + b + '"><details data-k="biz-' + b + '"><summary><span class="tri"><b>' + NAMES[b].replace("Insight charity examinations", "Insight charities").replace("Insight finance work", "Insight finance") + "</b>" + ["sent", "replies", "calls"].map(function (k) { return "<b>" + (n[k] || 0) + "</b>"; }).join("") + '</span></summary><div class="in">' + full + "</div></details></div>";
 }
 function copy(t, label) { return "<pre>" + esc(t) + '</pre><button class="small" data-copy="' + esc(t) + '">' + label + "</button>"; }
 function listing(r) {
-  var b = r.body, d = r.decision === "done";
-  return '<div class="card' + (d ? " off" : "") + '"><h3>' + esc(b.name) + '</h3><span class="t ' + (b.free ? "g" : "b") + '">' + (b.free ? "FREE" : "PAID") + '</span><span class="t ' + (b.open ? "g" : "w") + '">' + (b.open ? "OPEN NOW" : "WINDOW") + "</span>" + (b.portal ? '<span class="t b">PORTAL</span>' : "") + '<div class="mut">' + NAMES[r.business] + ". Run by " + esc(b.runs) + "." + (b.portal || r.business === "glebe" || r.business === "ai" || r.business === "passcyber" ? " Tammy's to do." : "") + "</div><details><summary>Rules and how to apply</summary><p><b>Who uses it:</b> " + esc(b.users) + "<br><b>Cost:</b> " + esc(b.cost) + "<br><b>Their words:</b> &ldquo;" + esc(b.rule) + "&rdquo;<br><b>How:</b> " + esc(b.how) + "<br><b>When:</b> " + esc(b.window) + '</p><p><a href="' + web(b.link) + '" target="_blank" rel="noopener">Open the page</a></p>' +
-    (b.entry ? "<b>Ready to paste</b>" + copy(b.entry.text, "Copy the text") + copy(b.entry.answers.join("\n"), "Copy the answers") : "") + '</details><div class="row">' + btn(r, d ? "open" : "done", d ? "Done" : "Mark as done", "small" + (d ? " on" : "")) + "</div></div>";
+  var b = r.body, d = r.decision === "done", hersToo = b.portal || r.business === "glebe" || r.business === "ai" || r.business === "passcyber";
+  return line(r.id, b.name, (d ? "done" : b.free ? "free" : "paid") + (d ? "" : b.open ? ", open now" : ", window") + (hersToo ? ", Tammy's to do" : ""), '<p class="mut">' + NAMES[r.business] + ". Run by " + esc(b.runs) + ".</p><p><b>Who uses it:</b> " + esc(b.users) + "<br><b>Cost:</b> " + esc(b.cost) + "<br><b>Their words:</b> &ldquo;" + esc(b.rule) + "&rdquo;<br><b>How:</b> " + esc(b.how) + "<br><b>When:</b> " + esc(b.window) + '</p><p><a href="' + web(b.link) + '" target="_blank" rel="noopener">Open the page</a></p>' +
+    (b.entry ? "<b>Ready to paste</b>" + copy(b.entry.text, "Copy the text") + copy(b.entry.answers.join("\n"), "Copy the answers") : "") + '<div class="row">' + btn(r, d ? "open" : "done", d ? "Done" : "Mark as done", "small" + (d ? " on" : "")) + "</div>");
 }
 var SHOW = { ready: ["Free and open", function (b) { return b.free && b.open && !b.portal; }], tammy: ["Tammy's portals", function (b) { return b.portal; }], all: ["All", function () { return true; }] };
 function listings() {
-  var a = of("listing").sort(function (x, y) { return (x.body.place || 0) - (y.body.place || 0); });
-  return '<section id="listings"><h2>Listings</h2><p class="mut">Places a buyer looks for someone like us. Edwards Bros names (Glebe Assurance, AI set-up, PassCyber) are Tammy&rsquo;s to put forward, and Glebe&rsquo;s are on her Today page. Insight&rsquo;s are yours.</p>' + (a.length ? '<div class="row" style="margin-bottom:12px">' + Object.keys(SHOW).map(function (k) { return '<button class="small' + (k === FILTER ? " on" : "") + '" data-f="' + k + '">' + SHOW[k][0] + " (" + a.filter(function (r) { return SHOW[k][1](r.body); }).length + ")</button>"; }).join("") + "</div>" + a.filter(function (r) { return SHOW[FILTER][1](r.body); }).map(listing).join("") : NONE) + "</section>";
+  var a = of("listing").sort(function (x, y) { return (x.body.place || 0) - (y.body.place || 0); }); if (!a.length) return [];
+  return [fold("listings", "Listings", a.length, '<p class="mut">Places a buyer looks for someone like us. Insight&rsquo;s are yours. The rest are Tammy&rsquo;s to put forward.</p><div class="row" style="margin-bottom:12px">' + Object.keys(SHOW).map(function (k) { return '<button class="small' + (k === FILTER ? " on" : "") + '" data-f="' + k + '">' + SHOW[k][0] + " (" + a.filter(function (r) { return SHOW[k][1](r.body); }).length + ")</button>"; }).join("") + "</div>" + group(a.filter(function (r) { return SHOW[FILTER][1](r.body); }).map(listing)))];
 }
 function release(b, mails) {
-  if (!b) return ""; var keep = mails.filter(function (r) { return r.decision !== "drop"; }).length, p = b.body.practice, hit = b.decision === "release";
-  var wait = (b.body.waiting || []).filter(function (n) { return !ROWS.some(function (r) { return r.body && r.body.offer && r.body.buyer === n && r.decision === "yes"; }); });
-  return '<div class="card" style="margin-top:12px"><h3>' + day(b.body.date) + ": " + keep + " email" + (keep === 1 ? "" : "s") + '</h3><div class="mut">' + (p ? "Set-up only. These are samples: pressing the button sends nothing." : "One press sends them all.") + "</div>" + (wait.length ? '<p>First approve <a href="#offers">the offers</a>: ' + esc(wait.join(", ")) + ".</p>" : "") +
-    (can(b) ? '<div class="row"><button class="main" data-id="' + esc(b.id) + '" data-d="release"' + (hit || !keep || (wait.length && !p) ? " disabled" : "") + ">" + (hit ? (p ? "Pressed. Nothing was sent" : "Released") : p ? "Release all (practice)" : "Release all " + keep) + "</button></div>" : "") + "</div>";
+  if (!b) return '<section id="batch"><h2 class="s">Tuesday</h2>' + group([]) + "</section>";
+  var keep = mails.filter(function (r) { return r.decision !== "drop"; }).length, p = b.body.practice, hit = b.decision === "release";
+  var wait = (b.body.waiting || []).filter(function (n) { return [is.offer, is.give].some(function (f) { return ROWS.some(function (r) { return f(r) && r.body.buyer === n && !r.body.held; }) && !ROWS.some(function (r) { return f(r) && r.body.buyer === n && r.decision === "yes"; }); }); });
+  return '<section id="batch"><h2 class="s">' + day(b.body.date) + '</h2><div class="list">' + line("batch", keep + " email" + (keep === 1 ? "" : "s"), p ? "samples" : wait.length ? "waiting for your approvals above" : "ready", (wait.length ? '<p class="mut">First approve what is waiting for ' + esc(wait.join(", ")) + ".</p>" : "") + group(mails.sort(byBiz).map(mail)),
+    can(b) ? '<button class="small on" data-id="' + esc(b.id) + '" data-d="release"' + (hit || !keep || (wait.length && !p) ? " disabled" : "") + ">" + (hit ? (p ? "Pressed" : "Released") : p ? "Release (practice)" : "Release all") + "</button>" : "") + "</div></section>";
 }
 function cell(x) {
   return "<div><dt>" + esc(x.k) + "</dt><dd>" + (x.v === "not found" ? "<b>not found</b>" : esc(x.v)) + (x.u ? ' <a href="' + web(x.u) + '" target="_blank" rel="noopener" aria-label="Source: ' + esc(x.k) + '">Source</a>' : "") + (x.q ? '<q>' + esc(x.q) + "</q>" : "") +
     (x.list && x.list.length ? '<details><summary>Show them</summary><ul>' + x.list.map(function (s) { return '<li><a href="' + web(s.u) + '" target="_blank" rel="noopener">' + esc(s.t) + "</a></li>"; }).join("") + "</ul></details>" : "") + "</dd></div>";
 }
-function ones() {
+function research() {
   var m = ROWS.filter(function (r) { return r.kind === "list" && r.body.one; }).map(function (r) { return r.body; }).sort(function (a, b) { return a.order - b.order; }), a = m[0];
-  if (!a || a.one !== "shapes") return "";
+  if (!a || a.one !== "shapes") return group([]);
   var rows = [].concat.apply([], m.slice(1).map(function (b) { return b.rows; }));
-  return '<section id="ideas"><h2>' + esc(a.title) + "</h2>" + (a.say ? "<p>" + esc(a.say) + "</p>" : "") + '<p class="mut">Research only. Nobody was contacted and no product is proposed. "Claimed" means a page was named but the words or the figure could not be proved on it. The sales score is out of 10: 4 for buyers already looking, 4 for reaching them where they gather or by adverts shown to pay, 1 for paying by card, 1 for nobody speaking to them.</p>' +
+  var ask = '<dl class="asks"><dt>Asked</dt><dd>' + esc(a.asked || a.title) + "</dd><dt>Found</dt><dd>" + esc(a.found || rows.length + " businesses in " + a.shapes.length + " shapes.") + "</dd><dt>Needs from you</dt><dd><b>" + esc(a.needs || "Nothing yet.") + "</b></dd></dl>";
+  return '<section id="ideas" class="card">' + ask + '<details class="line" data-k="research-1"><summary>Open the full result</summary>' + (a.say ? "<p>" + esc(a.say) + "</p>" : "") + '<p class="mut">Research only. Nobody was contacted and no product is proposed. "Claimed" means a page was named but the words or the figure could not be proved on it. The sales score is out of 10: 4 for buyers already looking, 4 for reaching them where they gather or by adverts shown to pay, 1 for paying by card, 1 for nobody speaking to them.</p>' +
     a.shapes.map(function (s) { return '<div class="card"><h3>' + esc(s.shape) + "</h3>" + (s.hard.length ? '<span class="t w">Hard fail</span>' : "") + "<p><b>Sales score " + esc(s.sales) + " of 10</b>, from " + esc(s.count) + (s.count === 1 ? " business" : " businesses") + "</p><p>" + esc(s.how) + "</p>" + (s.note ? "<p><b>Checked by hand:</b> " + esc(s.note) + "</p>" : "") +
       '<dl class="four">' + s.tests.map(function (t) { return "<div><dt>" + esc(t.t) + "</dt><dd><b>" + esc(t.r === "FAIL" ? "Hard fail" : t.r.charAt(0).toUpperCase() + t.r.slice(1)) + ".</b> " + esc(t.why) + "</dd></div>"; }).join("") + "</dl><p class=\"mut\">" + esc(s.names.join(", ")) + "</p></div>"; }).join("") +
-    '<details class="card"><summary>All ' + rows.length + " businesses and how each sale happens</summary>" + rows.map(function (r) { return "<details><summary>" + esc(r.name) + (r.founder ? ", " + esc(r.founder) : "") + (r.country ? " (" + esc(r.country) + ")" : "") + '</summary><p class="mut">Revenue is ' + (r.basis === "verified" ? "checked by someone other than the founder" : "the founder's word") + ".</p>" + (r.note ? "<p><b>Checked by hand:</b> " + esc(r.note) + "</p>" : "") + '<dl class="four">' + r.cells.map(cell).join("") + "</dl></details>"; }).join("") + "</details></section>";
+    '<details class="card" data-k="research-all"><summary>All ' + rows.length + " businesses and how each sale happens</summary>" + rows.map(function (r) { return '<details data-k="rb-' + esc(r.name) + '"><summary>' + esc(r.name) + (r.founder ? ", " + esc(r.founder) : "") + (r.country ? " (" + esc(r.country) + ")" : "") + '</summary><p class="mut">Revenue is ' + (r.basis === "verified" ? "checked by someone other than the founder" : "the founder's word") + ".</p>" + (r.note ? "<p><b>Checked by hand:</b> " + esc(r.note) + "</p>" : "") + '<dl class="four">' + r.cells.map(cell).join("") + "</dl></details>"; }).join("") + "</details></details></section>";
 }
+var TAB = location.hash === "#research" ? "research" : "sales";
 function draw() {
-  var all = (of("counts", "all")[0] || { body: {} }).body, b = of("batch", "all").sort(function (x, y) { return x.id < y.id ? 1 : -1; })[0];
-  var h = '<h4 style="margin-top:0">This week, everything</h4>' + nums(all.week) + release(b, of("email").filter(function (r) { return !hers(r); }));
-  h += review(all.review) + '<nav aria-label="Sections">' + (ROWS.some(function (r) { return r.body && r.body.one; }) ? '<a href="#ideas">One-person shapes</a>' : "") + '<a href="#offers">Offers</a><a href="#views">Point of view</a>' + ORDER.map(function (k) { return '<a href="#' + k + '">' + NAMES[k] + "</a>"; }).join("") + '<a href="#roles">New in post</a><a href="#words">Buyers\' words</a><a href="#listings">Listings</a></nav>' + ones() + offers() + views() + ORDER.map(section).join("") + lists() + listings() + (all.change ? "<h2>One change for next week</h2><p>" + esc(all.change) + "</p>" : "");
-  var open = [].map.call(document.querySelectorAll("details"), function (d) { return d.open; }); $("page").innerHTML = h;
-  var n = document.querySelectorAll("details"); if (n.length === open.length) open.forEach(function (o, i) { n[i].open = o; });
+  var open = [].map.call($("page").querySelectorAll("details[open][data-k]"), function (d) { return d.dataset.k; });
+  ["sales", "research"].forEach(function (t) { $("tab-" + t).setAttribute("aria-selected", t === TAB); });
+  if (TAB === "research") $("page").innerHTML = research();
+  else {
+    var all = (of("counts", "all")[0] || { body: {} }).body, b = of("batch", "all").sort(function (x, y) { return x.id < y.id ? 1 : -1; })[0];
+    var o = ROWS.filter(is.offer).sort(byBiz), g = ROWS.filter(is.give).sort(byBiz), v = ROWS.filter(is.view).sort(function (x, y) { return x.body.date < y.body.date ? 1 : -1; });
+    var more = [o.length ? fold("offers", "Offers", o.length, group(o.map(function (r) { return offer(r); }))) : "", g.length ? fold("gives", "What the emails offer", g.length, group(g.map(function (r) { return give(r); }))) : "", v.length ? fold("views", "Written pieces", v.length, group(v.map(function (r) { return view(r); }))) : ""]
+      .concat(lists(), listings(), all.review ? [line("review", "Why nobody is answering", "", review(all.review))] : [], all.change ? [line("change", "One change for next week", "", "<p>" + esc(all.change) + "</p>")] : []).filter(Boolean);
+    $("page").innerHTML = nums(all.week) + needs() + '<section id="biz"><h2 class="s tri" style="padding:0 41px 0 14px"><span style="font-size:16px;color:var(--ink)">Each business</span><span>Sent</span><span>Replies</span><span>Calls</span></h2>' + group(ORDER.map(biz)) + "</section>" + release(b, of("email").filter(function (r) { return !hers(r); })) + '<section id="more"><h2 class="s">Everything else</h2>' + group(more) + "</section>";
+  }
+  [].forEach.call($("page").querySelectorAll("details[data-k]"), function (d) { if (open.indexOf(d.dataset.k) > -1) d.open = true; });
 }
+document.querySelector(".tabs").addEventListener("click", function (e) { var t = e.target.closest("[data-tab]"); if (!t) return; TAB = t.dataset.tab; history.replaceState(null, "", location.pathname + (TAB === "research" ? "#research" : "")); draw(); scrollTo(0, 0); });
 $("page").addEventListener("click", function (e) {
   var t = e.target.closest("button"); if (!t) return;
   if (t.dataset.f) { FILTER = t.dataset.f; return draw(); }
