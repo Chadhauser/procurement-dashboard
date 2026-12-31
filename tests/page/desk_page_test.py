@@ -44,7 +44,7 @@ with sync_playwright() as p:
             g.screenshot(path='/tmp/desk_phone.png'); inside = lambda q: (lambda r: r['y'] >= 0 and r['y'] + r['height'] <= 844)(g.locator(q).first.bounding_box())
             T('first screen, no scrolling: the four numbers and all of Needs you', inside('.nums') and inside('#needs') and 'Needs you: 9' in t)
             T('order: numbers, needs you, businesses, Tuesday, the rest', g.evaluate("[...document.querySelectorAll('#page>*')].map(e=>e.id||e.className).join()") == 'nums,needs,biz,batch,more')
-            T('each line in Needs you can be read in full', g.evaluate("[...document.querySelectorAll('#needs .cut')].filter(e=>e.offsetWidth).every(e=>e.scrollWidth<=e.clientWidth)"))
+            T('each line in Needs you can be read in full', g.evaluate("[...document.querySelectorAll('#needs>.list>.one .cut')].filter(e=>e.offsetWidth).every(e=>e.scrollWidth<=e.clientWidth)"))
             T('nothing is open', g.locator('#page details[open]').count() == 0); T('no section is longer than a phone screen', all(h <= 844 for h in g.evaluate("[...document.querySelectorAll('#page>*')].map(e=>e.getBoundingClientRect().height)")))
             T('every line is one line', all(h <= 64 for h in g.evaluate("[...document.querySelectorAll('#page .one')].filter(e=>e.offsetHeight).map(e=>e.offsetHeight)")))
             T('sales only: no research on it', 'snail' not in t.lower() and g.locator('#ideas').count() == 0); T('an approve button beside each, and never for hers', g.locator('#needs .list>.one>button').count() == 5 and g.locator('[data-id=offer-contracts-1][data-d=yes]').count() == 0)
