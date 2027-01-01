@@ -180,7 +180,7 @@ function inbox() {
   if (t.length) rows.push(fold("in-tammy", "From Tammy", t.length, group(t.map(inboxRow))));
   rows.push(line("in-noise", "Noise", top.noise.length + " on " + when(top.date).replace(/ \d{4}$/, ""), days.map(function (x) { return "<b>" + when(x.date) + ": " + x.noise.length + "</b><ul>" + x.noise.map(function (y) { return "<li>" + esc(y[0]) + ": " + esc(y[1]) + "</li>"; }).join("") + "</ul>"; }).join("") || NONE));
   if (past.length) rows.push(fold("in-past", "Dealt with", past.length, group(past.map(inboxRow))));
-  return '<section id="inbox"><h2 class="s">Your inbox: ' + n.length + "</h2>" + group(rows) + (d.body.yes ? "" : '<p class="mut" style="padding:0 14px">Sorting only, since ' + when(d.body.began) + ". Nothing can be sent until you switch Yes on.</p>") + "</section>";
+  return '<section id="inbox"><h2 class="s">Your inbox: ' + n.length + "</h2>" + group(rows) + (d.body.read_at ? '<p class="mut" style="padding:0 14px;margin-bottom:4px">Last read ' + when(d.body.read_at.slice(0, 10)).replace(/ \d{4}$/, "") + ", " + new Date(d.body.read_at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) + ".</p>" : "") + (d.body.yes ? "" : '<p class="mut" style="padding:0 14px">Sorting only, since ' + when(d.body.began) + ". Nothing can be sent until you switch Yes on.</p>") + "</section>";
 }
 function linked(t) { return esc(t).replace(/https?:\/\/[^\s<)]+/g, function (u) { return '<a href="' + u + '" target="_blank" rel="noopener">' + u.replace(/^https?:\/\/(www\.)?/, "").slice(0, 40) + "</a>"; }); }
 function reports() {      // the five reports that used to be emails (1 Jan 2027): newest of each, opened on a tap
