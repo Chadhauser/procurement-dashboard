@@ -182,6 +182,10 @@ function inbox() {
   if (past.length) rows.push(fold("in-past", "Dealt with", past.length, group(past.map(inboxRow))));
   return '<section id="inbox"><h2 class="s">Your inbox: ' + n.length + "</h2>" + group(rows) + (d.body.yes ? "" : '<p class="mut" style="padding:0 14px">Sorting only, since ' + when(d.body.began) + ". Nothing can be sent until you switch Yes on.</p>") + "</section>";
 }
+function linked(t) { return esc(t).replace(/https?:\/\/[^\s<)]+/g, function (u) { return '<a href="' + u + '" target="_blank" rel="noopener">' + u.replace(/^https?:\/\/(www\.)?/, "").slice(0, 40) + "</a>"; }); }
+function reports() {      // the five reports that used to be emails (1 Jan 2027): newest of each, opened on a tap
+  return ROWS.filter(function (r) { return r.id.indexOf("list-mail-") === 0; }).sort(function (a, b) { return a.body.date < b.body.date ? 1 : -1; }).map(function (r) { var b = r.body; return line(r.id, b.title, when(b.date).replace(/ \d{4}$/, ""), "<b>" + esc(b.subject) + '</b><pre style="overflow-wrap:anywhere">' + linked(b.text) + "</pre>"); });
+}
 function jobs() {
   var r = ROWS.filter(function (x) { return x.id === "list-jobs"; })[0]; if (!r) return "";
   return line("jobs", "Jobs you gave us", r.body.rows.filter(function (x) { return x.done; }).length + " of " + r.body.rows.length + " done", "<ol>" + r.body.rows.map(function (x) { return "<li><b>" + esc(x.what) + "</b>: " + esc(x.words) + "</li>"; }).join("") + "</ol>");
@@ -277,7 +281,7 @@ function draw() {
   else {
     var all = (of("counts", "all")[0] || { body: {} }).body, b = of("batch", "all").sort(function (x, y) { return x.id < y.id ? 1 : -1; })[0];
     var o = ROWS.filter(is.offer).sort(byBiz), g = ROWS.filter(is.give).sort(byBiz), v = ROWS.filter(is.view).sort(function (x, y) { return x.body.date < y.body.date ? 1 : -1; });
-    var more = [jobs(), fc()].concat(ROWS.filter(function (r) { return is.samples(r) && r.decision; }).map(function (r) { return samples(r, ""); }), [ o.length ? fold("offers", "Offers", o.length, group(o.map(function (r) { return offer(r); }))) : "", g.length ? fold("gives", "What the emails offer", g.length, group(g.map(function (r) { return give(r); }))) : "", ROWS.some(is.fee) ? fold("fees", "Councils and charities: prices", ROWS.filter(is.fee).length, group(ROWS.filter(is.fee).sort(byBiz).map(function (r) { return fee(r); }))) : "", v.length ? fold("views", "Written pieces", v.length, group(v.map(function (r) { return view(r); }))) : ""],
+    var more = [jobs()].concat(reports(), [fc()], ROWS.filter(function (r) { return is.samples(r) && r.decision; }).map(function (r) { return samples(r, ""); }), [ o.length ? fold("offers", "Offers", o.length, group(o.map(function (r) { return offer(r); }))) : "", g.length ? fold("gives", "What the emails offer", g.length, group(g.map(function (r) { return give(r); }))) : "", ROWS.some(is.fee) ? fold("fees", "Councils and charities: prices", ROWS.filter(is.fee).length, group(ROWS.filter(is.fee).sort(byBiz).map(function (r) { return fee(r); }))) : "", v.length ? fold("views", "Written pieces", v.length, group(v.map(function (r) { return view(r); }))) : ""],
       lists(), listings(), all.review ? [line("review", "Why nobody is answering", "", review(all.review))] : [], all.change ? [line("change", "One change for next week", "", "<p>" + esc(all.change) + "</p>")] : []).filter(Boolean);
     $("page").innerHTML = nums(all.week) + needs() + inbox() + crm(all.people) + '<section id="biz"><h2 class="s tri" style="padding:0 41px 0 14px"><span style="font-size:16px;color:var(--ink)">Each business</span><span>Sent</span><span>Replies</span><span>Calls</span></h2>' + group(ORDER.map(biz)) + aiLine() + "</section>" + release(b, of("email").filter(function (r) { return !hers(r); })) + '<section id="more"><h2 class="s">Everything else</h2>' + group(more) + "</section>";
   }
