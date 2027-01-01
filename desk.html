@@ -32,7 +32,7 @@ button.main{background:var(--ink);color:var(--onink);border-color:var(--ink);fon
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:10px 0;padding:12px;border-radius:9px;background:var(--bg)}
 summary{cursor:pointer;color:var(--link);padding:10px 0}a{color:var(--link);overflow-wrap:anywhere}ul{padding-left:20px}li{margin-bottom:8px}
 .t{display:inline-block;font-size:12px;font-weight:600;border:1px solid currentColor;border-radius:5px;padding:0 6px;margin:0 6px 4px 0}.t.g{color:var(--good)}.t.w{color:var(--warn)}.t.b{color:var(--bad)}
-.notice{border:1px solid var(--warn);background:var(--panel);padding:10px 13px;border-radius:9px;margin:12px 0}
+.bad{color:var(--bad)}.notice{border:1px solid var(--warn);background:var(--panel);padding:10px 13px;border-radius:9px;margin:12px 0}
 .four{margin:12px 0 0}.four>div{border-top:1px solid var(--line);padding:9px 0}.four dt{font-size:14px;color:var(--dim)}.four dd{margin:2px 0 0;overflow-wrap:anywhere}.four q{display:block;font-size:14px;color:var(--dim);margin-top:3px}.on{font-size:15px}#ideas h4{margin:18px 0 2px}
 #ideas .four b{font-size:16px}#ideas details details{border-top:1px solid var(--line);padding:8px 0}
 section{scroll-margin-top:60px}
@@ -131,7 +131,7 @@ function view(r, b1) {
 function samples(r, b1) {
   var b = r.body; return line(r.id, b.buyer, r.decision === "yes" ? "approved" : r.decision === "no" ? "being written again" : "read them first", b.emails.map(function (e) { return '<div class="mut">To ' + esc(e.person) + ", " + esc(e.buyer) + ", " + e.people + ' people. <a href="' + web(e.found_at) + '" target="_blank" rel="noopener">Where the address is printed</a><br>Subject: <b>' + esc(e.subject) + "</b></div><pre>" + esc(e.text) + "</pre>"; }).join("") + "<p><b>If they say yes, they get this page:</b></p><pre>" + esc(b.outline) + '</pre><p class="mut">' + esc(b.terms) + " " + (b.ready || 0) + " firms are ready to write to.</p>" + yesNo(r, ["Yes, use these", "Yes. They go in Monday's batch"], ["No, write another two", "Two more are coming"]), b1).replace('class="one"', 'class="one two"');
 }
-var is = { fc: function (r) { return r.kind === "reply" && r.body.fc; }, samples: function (r) { return r.kind === "reply" && r.body.samples; }, offer: function (r) { return r.kind === "reply" && r.body.offer; }, give: function (r) { return r.kind === "reply" && r.body.give; }, view: function (r) { return r.kind === "reply" && r.body.view; }, fee: function (r) { return r.kind === "reply" && r.body.fee && !r.body.test; }, said: function (r) { return r.kind === "reply" && !r.body.fee && !r.body.offer && !r.body.give && !r.body.view && !r.body.samples && !r.body.fc; } };
+var is = { fc: function (r) { return r.kind === "reply" && r.body.fc; }, samples: function (r) { return r.kind === "reply" && r.body.samples; }, offer: function (r) { return r.kind === "reply" && r.body.offer; }, give: function (r) { return r.kind === "reply" && r.body.give; }, view: function (r) { return r.kind === "reply" && r.body.view; }, fee: function (r) { return r.kind === "reply" && r.body.fee && !r.body.test; }, said: function (r) { return r.kind === "reply" && !r.body.fee && !r.body.offer && !r.body.give && !r.body.view && !r.body.samples && !r.body.fc && !r.body.inbox; } };
 var SHORT = { glebe: "Glebe", ai: "AI set-up", passcyber: "PassCyber", insight: "Insight", charity: "Charities", contracts: "Contracts" };
 function byBiz(a, b) { var k = ORDER.concat(["contracts"]); return k.indexOf(a.business) - k.indexOf(b.business); }
 function needs() {
@@ -162,6 +162,25 @@ function fc() {      // Finance Clearly link emails: the week in one line; the r
 }
 function fcAsk(r, b1) {
   var b = r.body; return line(r.id, b.buyer, r.decision ? (r.decision === "yes" ? "yes" : "no") : b.gist, (b.restart ? "<p>" + esc(b.said) + ".</p><p>" + esc(b.draft) + "</p>" : '<div class="mut">They wrote:</div><pre>' + esc(b.said) + '</pre><div class="mut">Our answer, if you say yes:</div><pre>' + esc(b.draft) + "</pre>") + yesNo(r, ["Yes", "Yes"], ["No", "No"]), b1);
+}
+// His inbox (1 Jan 2027): who, what they want, any date. The email and our reply on a tap; prices, promises and bank details in red
+function reds(text, list) { var h = esc(text); (list || []).forEach(function (x) { h = h.split(esc(x.words)).join('<b class="bad">' + esc(x.words) + "</b>"); }); return h; }
+function inboxRow(r) {
+  var b = r.body, st = b.status || (r.decision === "yes" ? "goes within 15 minutes" : ""), open = !st && !r.decision, tam = b.pile === "tammy";
+  var full = '<div class="mut">' + esc(b.subject) + (b.files && b.files.length ? "<br>Attached, not opened: " + esc(b.files.join(", ")) : "") + "</div>" + (b.careful ? '<p class="notice">Careful. ' + esc(b.careful) + "</p>" : "") + "<pre>" + esc(b.said) + "</pre>" +
+    (b.draft && !tam ? '<div class="mut">Our reply, to ' + esc(b.to) + ":</div><pre>" + reds(b.edited || b.draft, b.edited ? [] : b.red) + "</pre>" + (b.red && b.red.length && !b.edited ? '<p class="bad">Check the red words: ' + esc(b.red.map(function (x) { return x.what; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).join(", ")) + ".</p>" : "") : tam ? "" : '<p class="mut">No reply written.</p>') +
+    (open && can(r) ? '<div class="row">' + (b.yes && b.draft && !tam ? btn(r, "yes", "Yes, send it") : "") + btn(r, "no", b.yes && b.draft && !tam ? "No" : "Clear it", "small no") + "</div>" + (b.yes && !tam ? '<details class="in2"><summary>Change</summary><textarea id="ed-' + esc(r.id) + '" rows="8" style="width:100%;font:inherit;box-sizing:border-box;margin:8px 0">' + esc(b.draft) + '</textarea><button class="small" data-edit="' + esc(r.id) + '">Send this instead</button></details>' : "") : "");
+  return line(r.id, b.buyer, (b.deadline ? "by " + when(b.deadline) + ": " : "") + (st || b.wants), full);
+}
+function inbox() {
+  if (ROLE !== "peter") return ""; var d = ROWS.filter(function (r) { return r.id === "inbox-days"; })[0]; if (!d) return "";
+  var all = ROWS.filter(function (r) { return r.kind === "reply" && r.body.inbox; }).sort(function (a, b) { return a.body.at < b.body.at ? 1 : -1; }), fresh = all.filter(function (r) { return !r.decision && !r.body.status; }), past = all.filter(function (r) { return fresh.indexOf(r) < 0; });
+  var n = fresh.filter(function (r) { return r.body.pile === "needs"; }).sort(function (a, b) { return (a.body.deadline || "9") < (b.body.deadline || "9") ? -1 : (a.body.deadline || "9") > (b.body.deadline || "9") ? 1 : 0; }), t = fresh.filter(function (r) { return r.body.pile === "tammy"; }), days = d.body.days, top = days[0] || { date: d.body.began, noise: [] };
+  var rows = n.slice(0, 5).map(inboxRow); if (n.length > 5) rows.push(fold("in-more", "The other", n.length - 5, group(n.slice(5).map(inboxRow))));
+  if (t.length) rows.push(fold("in-tammy", "From Tammy", t.length, group(t.map(inboxRow))));
+  rows.push(line("in-noise", "Noise", top.noise.length + " on " + when(top.date).replace(/ \d{4}$/, ""), days.map(function (x) { return "<b>" + when(x.date) + ": " + x.noise.length + "</b><ul>" + x.noise.map(function (y) { return "<li>" + esc(y[0]) + ": " + esc(y[1]) + "</li>"; }).join("") + "</ul>"; }).join("") || NONE));
+  if (past.length) rows.push(fold("in-past", "Dealt with", past.length, group(past.map(inboxRow))));
+  return '<section id="inbox"><h2 class="s">Your inbox: ' + n.length + "</h2>" + group(rows) + (d.body.yes ? "" : '<p class="mut" style="padding:0 14px">Sorting only, since ' + when(d.body.began) + ". Nothing can be sent until you switch Yes on.</p>") + "</section>";
 }
 function jobs() {
   var r = ROWS.filter(function (x) { return x.id === "list-jobs"; })[0]; if (!r) return "";
@@ -260,7 +279,7 @@ function draw() {
     var o = ROWS.filter(is.offer).sort(byBiz), g = ROWS.filter(is.give).sort(byBiz), v = ROWS.filter(is.view).sort(function (x, y) { return x.body.date < y.body.date ? 1 : -1; });
     var more = [jobs(), fc()].concat(ROWS.filter(function (r) { return is.samples(r) && r.decision; }).map(function (r) { return samples(r, ""); }), [ o.length ? fold("offers", "Offers", o.length, group(o.map(function (r) { return offer(r); }))) : "", g.length ? fold("gives", "What the emails offer", g.length, group(g.map(function (r) { return give(r); }))) : "", ROWS.some(is.fee) ? fold("fees", "Councils and charities: prices", ROWS.filter(is.fee).length, group(ROWS.filter(is.fee).sort(byBiz).map(function (r) { return fee(r); }))) : "", v.length ? fold("views", "Written pieces", v.length, group(v.map(function (r) { return view(r); }))) : ""],
       lists(), listings(), all.review ? [line("review", "Why nobody is answering", "", review(all.review))] : [], all.change ? [line("change", "One change for next week", "", "<p>" + esc(all.change) + "</p>")] : []).filter(Boolean);
-    $("page").innerHTML = nums(all.week) + needs() + crm(all.people) + '<section id="biz"><h2 class="s tri" style="padding:0 41px 0 14px"><span style="font-size:16px;color:var(--ink)">Each business</span><span>Sent</span><span>Replies</span><span>Calls</span></h2>' + group(ORDER.map(biz)) + aiLine() + "</section>" + release(b, of("email").filter(function (r) { return !hers(r); })) + '<section id="more"><h2 class="s">Everything else</h2>' + group(more) + "</section>";
+    $("page").innerHTML = nums(all.week) + needs() + inbox() + crm(all.people) + '<section id="biz"><h2 class="s tri" style="padding:0 41px 0 14px"><span style="font-size:16px;color:var(--ink)">Each business</span><span>Sent</span><span>Replies</span><span>Calls</span></h2>' + group(ORDER.map(biz)) + aiLine() + "</section>" + release(b, of("email").filter(function (r) { return !hers(r); })) + '<section id="more"><h2 class="s">Everything else</h2>' + group(more) + "</section>";
   }
   [].forEach.call($("page").querySelectorAll("details[data-k]"), function (d) { if (open.indexOf(d.dataset.k) > -1) d.open = true; });
 }
@@ -276,8 +295,9 @@ $("page").addEventListener("click", function (e) {
   if (t.dataset.f) { FILTER = t.dataset.f; return draw(); }
   if (t.dataset.copy != null) return navigator.clipboard.writeText(t.dataset.copy).then(function () { t.textContent = "Copied"; }, function () { say("Copying is blocked on this phone. Press and hold the text instead."); });
   if (t.dataset.own) { var n = ($("in-" + t.dataset.own).value || "").replace(/[£, ]/g, ""); if (!/^\d{2,5}$/.test(n)) return say("Put the price in whole pounds, such as 650."); t.dataset.id = t.dataset.own; t.dataset.d = "fee:" + n; }
+  var own = null; if (t.dataset.edit) { own = $("ed-" + t.dataset.edit).value.trim(); if (own.length < 2) return say("Write the reply first."); t.dataset.id = t.dataset.edit; t.dataset.d = "yes"; }
   if (!t.dataset.id) return; t.disabled = true; say(""); var id = t.dataset.id, d = t.dataset.d;
-  api("desk_items?id=eq." + encodeURIComponent(id), { method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ decision: d, decided_by: EMAIL, decided_at: new Date().toISOString() }) })
+  api("desk_items?id=eq." + encodeURIComponent(id), { method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify(Object.assign({ decision: d, decided_by: EMAIL, decided_at: new Date().toISOString() }, own ? { answer: own } : {})) })
     .then(function (r) { return r.json(); }).then(function (x) { if (!x.length) throw new Error("Not saved. This sign-in may not decide that."); ROWS.forEach(function (r) { if (r.id === id) { r.decision = d; r.decided_at = x[0].decided_at || new Date().toISOString(); } }); draw(); })
     .catch(function (er) { t.disabled = false; say(er.message); });
 });
