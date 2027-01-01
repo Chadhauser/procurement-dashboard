@@ -129,7 +129,7 @@ function view(r, b1) {
 }
 // two samples for a new list: one Yes passes the emails, the page they offer and his prices. Nothing is built before it
 function samples(r, b1) {
-  var b = r.body; return line(r.id, b.buyer, r.decision === "yes" ? "approved" : r.decision === "no" ? "being written again" : "read them first", b.emails.map(function (e) { return '<div class="mut">To ' + esc(e.person) + ", " + esc(e.buyer) + ", " + e.people + ' people. <a href="' + web(e.found_at) + '" target="_blank" rel="noopener">Where the address is printed</a><br>Subject: <b>' + esc(e.subject) + "</b></div><pre>" + esc(e.text) + "</pre>"; }).join("") + "<p><b>If they say yes, they get this page:</b></p><pre>" + esc(b.outline) + '</pre><p class="mut">' + esc(b.terms) + " " + (b.ready || 0) + " firms are ready to write to.</p>" + yesNo(r, ["Yes, build the 40", "Yes. The 40 are built on Monday"], ["No, write another two", "Two more are coming"]), b1).replace('class="one"', 'class="one two"');
+  var b = r.body; return line(r.id, b.buyer, r.decision === "yes" ? "approved" : r.decision === "no" ? "being written again" : "read them first", b.emails.map(function (e) { return '<div class="mut">To ' + esc(e.person) + ", " + esc(e.buyer) + ", " + e.people + ' people. <a href="' + web(e.found_at) + '" target="_blank" rel="noopener">Where the address is printed</a><br>Subject: <b>' + esc(e.subject) + "</b></div><pre>" + esc(e.text) + "</pre>"; }).join("") + "<p><b>If they say yes, they get this page:</b></p><pre>" + esc(b.outline) + '</pre><p class="mut">' + esc(b.terms) + " " + (b.ready || 0) + " firms are ready to write to.</p>" + yesNo(r, ["Yes, use these", "Yes. They go in Monday's batch"], ["No, write another two", "Two more are coming"]), b1).replace('class="one"', 'class="one two"');
 }
 var is = { samples: function (r) { return r.kind === "reply" && r.body.samples; }, offer: function (r) { return r.kind === "reply" && r.body.offer; }, give: function (r) { return r.kind === "reply" && r.body.give; }, view: function (r) { return r.kind === "reply" && r.body.view; }, fee: function (r) { return r.kind === "reply" && r.body.fee && !r.body.test; }, said: function (r) { return r.kind === "reply" && !r.body.fee && !r.body.offer && !r.body.give && !r.body.view && !r.body.samples; } };
 var SHORT = { glebe: "Glebe", ai: "AI set-up", passcyber: "PassCyber", insight: "Insight", charity: "Charities", contracts: "Contracts" };
@@ -139,7 +139,7 @@ function needs() {
   var rows = [].concat(w.filter(is.samples).map(function (r) { return samples(r, ""); }), w.filter(function (r) { return is.said(r) && !r.body.test; }).map(function (r) { return reply(r, b1(r, "Yes")); }), w.filter(is.give).sort(byBiz).map(function (r) { return give(r, b1(r, "Approve")); }), w.filter(is.fee).sort(byBiz).map(function (r) { return fee(r, r.body.suggest ? b1(r, "Yes " + gbp(r.body.suggest)) : ""); }),
     w.filter(function (r) { return is.offer(r) && !r.body.held; }).sort(byBiz).map(function (r) { return offer(r, b1(r, "Approve")); }), w.filter(function (r) { return is.view(r) && !r.body.live && !r.body.held; }).map(function (r) { return view(r, b1(r, "Publish")); }));
   var more = rows.slice(5), h = rows.slice(0, 5); if (more.length) h.push('<details class="line" data-k="needs-more" style="padding:0 14px"><summary>Show the other ' + more.length + '</summary><div style="margin:0 -14px">' + more.join("") + "</div></details>");
-  return '<section id="needs"><h2 class="s">Needs you: ' + rows.length + "</h2>" + (rows.length ? group(h) : '<div class="list"><p class="none">Nothing is waiting for you</p></div>') + "</section>";
+  return '<section id="needs"><h2 class="s">Needs you: ' + rows.length + "</h2>" + (rows.length ? group(h) : '<div class="list"><p class="none">Nothing is waiting for you</p></div>') + sender() + "</section>";
 }
 function when(d) { return new Date(d + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); }
 function fold(k, title, n, full) { return line(k, title, String(n), full); }
@@ -150,6 +150,10 @@ function lists() {
   if (W) h.push(fold("words", "Words buyers use", W.body.rows.length, '<p class="mut">Copied from their own papers. The writer reads this list.</p>' + ORDER.concat(["contracts"]).map(function (b) {
     var x = W.body.rows.filter(function (r) { return r.business === b; }); return x.length ? '<details class="line" data-k="words-' + b + '"><summary>' + NAMES[b] + ": " + x.length + "</summary><ul>" + x.map(function (r) { return "<li>&ldquo;" + esc(r.phrase) + "&rdquo;<br><span class=\"mut\">" + esc(r.who) + ", " + esc(r.kind) + (r.url ? ' <a href="' + web(r.url) + '" target="_blank" rel="noopener">Source</a>' : "") + "</span></li>"; }).join("") + "</ul></details>" : ""; }).join("")));
   return h;
+}
+function sender() {      // the domain check in one line; when a batch is stopped, that comes first
+  var r = ROWS.filter(function (x) { return x.id === "list-sender"; })[0]; if (!r) return "";
+  var b = r.body; return '<div id="sender" style="margin:8px 14px 0">' + (b.stopped ? '<p style="color:#b3261e;margin:0 0 6px"><b>' + esc(b.stopped) + "</b></p>" : "") + (b.check ? '<p class="mut" style="margin:0">' + esc(b.check) + (b.ok ? "" : " Nothing can be sent until all three pass.") + "</p>" : "") + "</div>";
 }
 function jobs() {
   var r = ROWS.filter(function (x) { return x.id === "list-jobs"; })[0]; if (!r) return "";
