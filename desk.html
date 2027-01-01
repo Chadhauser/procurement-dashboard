@@ -232,7 +232,11 @@ function koerner() {      // the podcast reading: ten lines, each with its count
     b.uk.map(function (u, i) { return line("ko-uk" + i, "In the UK", u.what, u.firms.length ? u.firms.map(function (f) { return "<h4>" + esc(f.name) + '</h4><dl class="four">' + [["who", "What they do"], ["charges", "What they charge"], ["clients", "How they get clients"]].map(function (k) { var c = f.cells[k[0]] || { v: "not found" }; return cell({ k: k[1], v: c.v, q: c.q, u: c.u }); }).join("") + "</dl>"; }).join("") : "<p>Nothing proved yet.</p>"); }).join("") +
     line("ko-how", "How this was read", "", ul(b.notes)) + "</div></section>";
 }
-function research() { return koerner() + gapsFound(); }
+function skills() {       // what public skill sets do that ours do not: nine lines, he answers with the numbers he wants
+  var b = (ROWS.filter(function (r) { return r.id === "research-skills"; })[0] || {}).body; if (!b) return "";
+  return '<section id="skills"><dl class="asks card"><dt>Asked</dt><dd>' + esc(b.asked) + "</dd><dt>Found</dt><dd>" + esc(b.found) + "</dd><dt>Needs from you</dt><dd><b>" + esc(b.needs) + '</b></dd></dl><ol class="card ten">' + b.lines.map(function (l) { var i = l.indexOf(": "); return "<li><b>" + esc(l.slice(0, i)) + ":</b> " + esc(l.slice(i + 2)) + "</li>"; }).join("") + '</ol><p class="mut" style="padding:0 14px">' + esc(b.note) + "</p></section>";
+}
+function research() { return skills() + koerner() + gapsFound(); }
 function gapsFound() {
   var b = (ROWS.filter(function (r) { return r.id === "research-gaps"; })[0] || {}).body; if (!b) return koerner() ? "" : group([]);
   var list = function (t, x) { return x && x.length ? "<h4>" + t + "</h4><ul>" + x.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ul>" : ""; };
