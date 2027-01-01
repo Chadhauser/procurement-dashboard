@@ -32,7 +32,7 @@ button.main{background:var(--ink);color:var(--onink);border-color:var(--ink);fon
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:10px 0;padding:12px;border-radius:9px;background:var(--bg)}
 summary{cursor:pointer;color:var(--link);padding:10px 0}a{color:var(--link);overflow-wrap:anywhere}ul{padding-left:20px}li{margin-bottom:8px}
 .t{display:inline-block;font-size:12px;font-weight:600;border:1px solid currentColor;border-radius:5px;padding:0 6px;margin:0 6px 4px 0}.t.g{color:var(--good)}.t.w{color:var(--warn)}.t.b{color:var(--bad)}
-.bad{color:var(--bad)}.notice{border:1px solid var(--warn);background:var(--panel);padding:10px 13px;border-radius:9px;margin:12px 0}
+.bad{color:var(--bad)}.ten{margin:12px 0 0;padding:12px 14px 12px 34px}.ten li{margin:0 0 7px}#koerner h4{margin:14px 0 2px}#koerner+#ideas{margin-top:28px}.notice{border:1px solid var(--warn);background:var(--panel);padding:10px 13px;border-radius:9px;margin:12px 0}
 .four{margin:12px 0 0}.four>div{border-top:1px solid var(--line);padding:9px 0}.four dt{font-size:14px;color:var(--dim)}.four dd{margin:2px 0 0;overflow-wrap:anywhere}.four q{display:block;font-size:14px;color:var(--dim);margin-top:3px}.on{font-size:15px}#ideas h4{margin:18px 0 2px}
 #ideas .four b{font-size:16px}#ideas details details{border-top:1px solid var(--line);padding:8px 0}
 section{scroll-margin-top:60px}
@@ -223,8 +223,18 @@ function cell(x) {
   return "<div><dt>" + esc(x.k) + "</dt><dd>" + (x.v === "not found" ? "<b>not found</b>" : esc(x.v)) + (x.u ? ' <a href="' + web(x.u) + '" target="_blank" rel="noopener" aria-label="Source: ' + esc(x.k) + '">Source</a>' : "") + (x.q ? '<q>' + esc(x.q) + "</q>" : "") +
     (x.list && x.list.length ? '<details><summary>Show them</summary><ul>' + x.list.map(function (s) { return '<li><a href="' + web(s.u) + '" target="_blank" rel="noopener">' + esc(s.t) + "</a></li>"; }).join("") + "</ul></details>" : "") + "</dd></div>";
 }
-function research() {
-  var b = (ROWS.filter(function (r) { return r.id === "research-gaps"; })[0] || {}).body; if (!b) return group([]);
+function koerner() {      // the podcast reading: ten lines, each with its count; everything behind them on a tap
+  var b = (ROWS.filter(function (r) { return r.id === "research-koerner"; })[0] || {}).body; if (!b) return "";
+  var ul = function (x) { return "<ul>" + x.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ul>"; };
+  return '<section id="koerner"><dl class="asks card"><dt>Asked</dt><dd>' + esc(b.asked) + "</dd><dt>Found</dt><dd>" + esc(b.found) + "</dd><dt>Needs from you</dt><dd><b>" + esc(b.needs) + '</b></dd></dl><ol class="card ten">' + b.lines.map(function (l) { var i = l.indexOf(": "); return "<li><b>" + esc(l.slice(0, i)) + ":</b> " + esc(l.slice(i + 2)) + "</li>"; }).join("") + "</ol>" +
+    '<div class="list" style="margin-top:12px">' + b.full.map(function (f, i) { return line("ko-" + i, f.k, "", ul(f.v)); }).join("") +
+    (b.top.length ? line("ko-top", "The ten that fit you best", "", (b.shared.length ? "<p><b>They share:</b></p>" + ul(b.shared) : "") + group(b.top.map(function (t, i) { return line("ko-t" + i, (i + 1) + ". " + t.title, t.score + " of 6, " + t.line, '<p class="mut">' + esc(t.ep) + "</p>" + (t.why ? "<p>" + esc(t.why) + "</p>" : "") + ul(t.tests) + ul(t.facts)); }))) : "") +
+    b.uk.map(function (u, i) { return line("ko-uk" + i, "In the UK", u.what, u.firms.length ? u.firms.map(function (f) { return "<h4>" + esc(f.name) + '</h4><dl class="four">' + [["who", "What they do"], ["charges", "What they charge"], ["clients", "How they get clients"]].map(function (k) { var c = f.cells[k[0]] || { v: "not found" }; return cell({ k: k[1], v: c.v, q: c.q, u: c.u }); }).join("") + "</dl>"; }).join("") : "<p>Nothing proved yet.</p>"); }).join("") +
+    line("ko-how", "How this was read", "", ul(b.notes)) + "</div></section>";
+}
+function research() { return koerner() + gapsFound(); }
+function gapsFound() {
+  var b = (ROWS.filter(function (r) { return r.id === "research-gaps"; })[0] || {}).body; if (!b) return koerner() ? "" : group([]);
   var list = function (t, x) { return x && x.length ? "<h4>" + t + "</h4><ul>" + x.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ul>" : ""; };
   return '<section id="ideas"><dl class="asks card"><dt>Asked</dt><dd>' + esc(b.asked) + "</dd><dt>Found</dt><dd>" + esc(b.found) + "</dd><dt>Needs from you</dt><dd><b>" + esc(b.needs) + "</b></dd></dl>" +
     (b.gaps.length ? '<div class="list">' + b.gaps.map(function (g, i) {
