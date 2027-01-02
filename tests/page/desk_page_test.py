@@ -64,6 +64,8 @@ with sync_playwright() as p:
         if signed: g.evaluate("localStorage.setItem('sb_refresh','r')")
         g.goto(URL); g.wait_for_timeout(800); t = g.inner_text('body')
         if case == 'signed in':
+            f = g.evaluate("(()=>{var b=ROWS.find(r=>r.id==='list-fc').body,o={...b};Object.assign(b,{ever:{sent:0,replies:0,won:0},first:'2027-01-04',signin:{'peter@snail.example':'2027-01-02T10:00Z','info@snail.example':'2027-01-02T10:01Z'}});var d=document.createElement('div');d.innerHTML=fc();Object.keys(b).forEach(k=>delete b[k]);Object.assign(b,o);return d.textContent})()")
+            T('Finance Clearly before the first send: both mailboxes sign in, and the date', 'both mailboxes sign in, first send Monday 4 January' in f and 'peter@ and info@ both sign in, checked Saturday 2 January at 10:00' in f)
             g.screenshot(path='/tmp/desk_phone.png'); inside = lambda q: (lambda r: r['y'] >= 0 and r['y'] + r['height'] <= 844)(g.locator(q).first.bounding_box())
             T('first screen, no scrolling: the four numbers and all of Needs you', inside('.nums') and inside('#needs') and 'Needs you: 12' in t)
             T('order: numbers, needs you, his inbox, buyers talking to us, businesses, Tuesday, the rest', g.evaluate("[...document.querySelectorAll('#page>*')].map(e=>e.id||e.className).join()") == 'nums,needs,inbox,social,crm,biz,batch,more')
